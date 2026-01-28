@@ -1,0 +1,2 @@
+1. flex writes lex.yy.c
+2. the executable is named lex because I told it to compile to that
