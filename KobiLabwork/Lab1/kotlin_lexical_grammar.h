@@ -1,5 +1,5 @@
-enum keywords {
-    ABSTRACT = 500,
+enum KotlinToken {
+    ABSTRACT = 502,      // keywords
     ACTUAL,
     ANNOTATION,
     AS,
@@ -39,7 +39,7 @@ enum keywords {
     INTERFACE,
     INTERNAL,
     IS,
-    LATE_INIT,
+    LATEINIT,
     OBJECT,
     OPEN,
     OPERATOR,
@@ -74,11 +74,8 @@ enum keywords {
     VAR,
     VARARG,
     WHEN,
-    WHILE
-};
-
-extern enum operators {
-    ADD = 600,
+    WHILE,
+    ADD,     //operators
     SUB,
     INCR,
     DECR,
@@ -88,7 +85,11 @@ extern enum operators {
     CONJ,
     DISJ,
     EXCL_WS,
+    EXCL_NO_WS,
     COLON,
+    COLONCOLON,
+    SEMICOLON,
+    DOUBLE_SEMICOLON,
     ASSIGNMENT,
     ADD_ASSIGNMENT,
     SUB_ASSIGNMENT,
@@ -105,6 +106,7 @@ extern enum operators {
     EQEQEQ,
     RANGE,
     QUEST_WS,
+    QUEST_NO_WS,
     DOT,
     COMMA,
     LPAREN,
@@ -116,5 +118,37 @@ extern enum operators {
     ARROW,
     DOUBLE_ARROW,
     HASH,
-    AT_NO_WS
+    AT_NO_WS,
+    AT_POST_WS,
+    AT_PRE_WS,
+    AT_BOTH_WS,
+    SINGLE_QUOTE,
+    RESERVED, // whitespace
+    ShebangLine,
+    DelimitedComment,
+    LineComment,
+    WS,
+    NL, // literals
+    RealLiteral,
+    IntegerLiteral,
+    HexLiteral,
+    BinLiteral,
+    UnsignedLiteral,
+    LongLiteral,
+    BooleanLiteral,
+    NullLiteral,
+    CharacterLiteral, // identifiers
+    IDENTIFIER, // strings
+    QUOTE_OPEN,
+    QUOTE_CLOSE,
+    TRIPLE_QUOTE_OPEN,
+    TRIPLE_QUOTE_CLOSE,
+    LineStrRef,
+    LineStrText,
+    LineStrEscapedChar,
+    LineStrExprStart,
+    MultiLineStrQuote,
+    MultiLineStrRef,
+    MultiLineStrText,
+    MultiLineStrExprStart
 };
