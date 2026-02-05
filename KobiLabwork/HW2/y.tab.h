@@ -1,5 +1,5 @@
-enum KotlinToken { // starting with tokens in k0; add 500 to line num to get code
-    BREAK = 502,      // keywords
+enum KotlinToken { // starting with tokens in k0; add 300 to line num to get code
+    BREAK = 302,      // keywords
     CLASS,
     CONTINUE,
     DO,
@@ -62,6 +62,7 @@ enum KotlinToken { // starting with tokens in k0; add 500 to line num to get cod
     ARROW,
     ShebangLine, // whitespace
     DelimitedComment,
+    DelimitedCommentInProgress,
     LineComment,
     WS,
     NL, // literals
@@ -148,6 +149,7 @@ enum KotlinToken { // starting with tokens in k0; add 500 to line num to get cod
     RESERVED,
     UnsignedLiteral, // literals
     LongLiteral,
+    UnicodeChar,
     LineStrRef, // strings
     LineStrExprStart,
     MultiLineStrRef,
@@ -157,5 +159,9 @@ enum KotlinToken { // starting with tokens in k0; add 500 to line num to get cod
     BAD_CHAR_ERROR,
     BAD_ESCAPE_ERROR,
     UNFINISHED_STRING_ERROR,
-    MULTILINE_ESCAPE_ERROR
+    UNFINISHED_MULTILINE_STRING_ERROR,
+    UNFINISHED_COMMENT_ERROR,
+    MULTILINE_COMMENT_ERROR,
+    MEMORY_ERROR,
+    LEXICAL_ERROR
 };

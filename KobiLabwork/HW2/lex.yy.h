@@ -1,7 +1,14 @@
-#include <stdio.h>
-#include <stdbool.h>
+#define INITIAL 0
+#define STRING_MODE 1
+#define MULTILINE_STRING_MODE 2
+#define MULTILINE_COMMENT_MODE 3
 
-extern int yylex();
-extern bool inword;
-extern FILE* yyin;
-extern char* yytext;
+struct Token {
+    int category;
+    char* text;
+    int lineno;
+    char* filename;
+    int ival;
+    double dval;
+    char* sval;
+};

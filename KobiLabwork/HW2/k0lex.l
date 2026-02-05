@@ -1,38 +1,117 @@
 %x STRING_MODE
 %x MULTILINE_STRING_MODE
+%x MULTILINE_COMMENT_MODE
+
 /* -*-bison-*- */
 /* Simple wc implementation in Flex */
 %option noyywrap
 %option noinput
 %option nounput
+%option yylineno
 %{
     #include "y.tab.h"
+    #include "lex.yy.h"
     #include <stdbool.h>
-	int rows = 0, words = 0, chars = 0;
+    #include <stdio.h>
     bool inword = false;
-    void countwords(char* str) {
-        bool inwordstr = false;
-        int count = 0;
-        for (int i = 0; str[i] != '\0'; i++) {
-            if (str[i] == ' ') {
-                inwordstr = false;
+    char* commentBuffer = "XX";
+    struct Token yytoken;
+    char* yyfilename;
+
+    int getMode() {
+        return YY_START;
+    }
+
+    int commentNestingNum = 0;
+
+    void pushComment() {
+        commentNestingNum++;
+    }
+
+    void popComment() {
+        commentNestingNum--;
+        if (commentNestingNum == 0) {
+            BEGIN(0);
+        }
+    }
+
+    // remember to free concatenated char later
+    char* concat(char* str1, char* str2) {
+        size_t length = strlen(str1) + strlen(str2) + 1;
+        char* newstr = (char*)malloc(length * sizeof(char));
+        if (!newstr) {
+            // TODO: error
+        }
+        strcpy(newstr, str1);
+        strcat(newstr, str2);
+        return newstr;
+    }
+
+    char* deescape(char* str) {
+        int length = strlen(str) + 1;
+        char* newstr = (char*)malloc(length * sizeof(char));
+        if (!newstr) {
+            // TODO: error
+        }
+        int index = 0;
+        for (unsigned i = 0; i < length-1; i++) {
+            char add;
+            if (str[i] == '\\') {
+                i++;
+                switch(str[i]) {
+                    case 't':
+                        add = '\t';
+                        break;
+                    case 'b':
+                        add = '\b';
+                        break;
+                    case 'r':
+                        add= '\r';
+                    case 'n':
+                        add = '\n';
+                        break;
+                    case '\'':
+                        add = '\'';
+                        break;
+                    case '\"':
+                        add = '\"';
+                        break;
+                    case '\\':
+                        add = '\\';
+                        break;
+                    case '$':
+                        add = '$';
+                        break;
+                    default:
+                        add = str[i];
+                }
             }
             else {
-                if (!inwordstr) {
-                    count++;
-                    inwordstr = true;
-                }
-            }  
+                add = str[i];
+            }
+            newstr[index] = add;
+            index++;
         }
-        words += count;
+        newstr[index] = '\0';
+        return newstr;
+    }
+
+    void setToken(int cat) {
+        yytoken.category = cat;
+        yytoken.text = (char*)malloc((strlen(yytext)+1)*sizeof(char));
+        if(!yytoken.text) {
+            // TODO: memory error
+        }
+        strcpy(yytoken.text, yytext);
+        yytoken.lineno = yylineno;
+        yytoken.filename = yyfilename;
     }
 %}
 
 ws ([ \t\f])
 nl (\n|(\r[\n]?))
-delimcom (\/\*.*\*\/)
-linecom (\/\/[^\n\r]*)
-hidden ({delimcom}|{linecom}|{ws})
+linecom ((\/\/|\#)[^\n\r]*)
+hidden (\/\*|{linecom}|{ws})
 decdigits ([0-9][0-9\_]*[0-9]|[0-9])
 doubleexp ([eE][\+\-]?{decdigits})
 doublelit ({decdigits}?\.{decdigits}{doubleexp}?|{decdigits}{doubleexp})
@@ -98,195 +177,204 @@ suspend ("suspend")
 identorsoft ({identifier}|{abstract}|{annotation}|{by}|{catch}|{companion}|{constructor}|{crossinline}|{data}|{dynamic}|{enum}|{external}|{final}|{finally}|{import}|{infix}|{init}|{inline}|{inner}|{internal}|{lateinit}|{noinline}|{open}|{operator}|{out}|{override}|{private}|{protected}|{public}|{reified}|{sealed}|{tailrec}|{vararg}|{where}|{get}|{set}|{field}|{property}|{receiver}|{param}|{setparam}|{delegate}|{file}|{expect}|{actual}|{const}|{suspend})
 
 fieldident (\${identorsoft})
-escident ("\\[tbrn\'\"\\\$]")
+escident (\\[tbrn\'\"\\\$])
 unicharlit ("\\u[0-9a-fA-F]{4}")
 escseq ({unicharlit}|{escident})
 mlstrquote ("\"\"\"[\"]*")
 
 %%
-<STRING_MODE>"\""   { chars += strlen(yytext); BEGIN(INITIAL); return QUOTE_CLOSE; }
-<STRING_MODE>{fieldident}   { chars += strlen(yytext); return LineStrRef; }
-<STRING_MODE>([^\\\"\n\$]*|\$)    { chars += strlen(yytext); countwords(yytext); return LineStrText; }
-<STRING_MODE>{escident}|{unicharlit}    { chars += strlen(yytext); return LineStrEscapedChar; }
-<STRING_MODE>(\$\{)     { chars += strlen(yytext); return LineStrExprStart; }
-<STRING_MODE>(\\.)      { return BAD_ESCAPE_ERROR; }
-<STRING_MODE>{nl}       { return UNFINISHED_STRING_ERROR; }
+<STRING_MODE>"\""                                                   { BEGIN(INITIAL); return QUOTE_CLOSE; }
+<STRING_MODE>{fieldident}                                           { return LineStrRef; }
+<STRING_MODE>([^\\\"\n\$]*|\$)                                      { setToken(LineStrText); yytoken.sval = deescape(yytext); return LineStrText; }
+<STRING_MODE>({escident}|{unicharlit})                              { return LineStrEscapedChar; }
+<STRING_MODE>(\$\{)                                                 { return LineStrExprStart; }
+<STRING_MODE>(\\.)                                                  { BEGIN(INITIAL); return BAD_ESCAPE_ERROR; }
+<STRING_MODE>{nl}                                                   { BEGIN(INITIAL); return UNFINISHED_STRING_ERROR; }
 
-<MULTILINE_STRING_MODE>{mlstrquote}?"\"\"\""    { chars += strlen(yytext); BEGIN(INITIAL); return TRIPLE_QUOTE_CLOSE; }
-<MULTILINE_STRING_MODE>{mlstrquote}  { chars += strlen(yytext); return MultiLineStrQuote; }
-<MULTILINE_STRING_MODE>{fieldident}     { chars += strlen(yytext); return MultiLineStrRef; }
-<MULTILINE_STRING_MODE>[^\"\$]*|\$  { chars += strlen(yytext); return MultiLineStrText; }
-<MULTILINE_STRING_MODE>(\$\{)       { chars += strlen(yytext); return MultiLineStrExprStart; }
-<MULTILINE_STRING_MODE>(\\.)        { return MULTILINE_ESCAPE_ERROR; }
+<MULTILINE_STRING_MODE>{mlstrquote}?"\"\"\""                        { BEGIN(INITIAL); return TRIPLE_QUOTE_CLOSE; }
+<MULTILINE_STRING_MODE>{mlstrquote}                                 { return MultiLineStrQuote; }
+<MULTILINE_STRING_MODE>{fieldident}                                 { return MultiLineStrRef; }
+<MULTILINE_STRING_MODE>[^\"\$]*|\$                                  { return MultiLineStrText; }
+<MULTILINE_STRING_MODE>(\$\{)                                       { return MultiLineStrExprStart; }
 
-%{
-// Tokens
+<MULTILINE_COMMENT_MODE>(\*\/)                                      { char* newText = concat(commentBuffer, yytext); yytext = newText; free(commentBuffer); BEGIN(INITIAL); return DelimitedComment; }
+<MULTILINE_COMMENT_MODE>([^\*\/]*)                                  { commentBuffer = concat(commentBuffer, yytext); return DelimitedCommentInProgress; }
+<MULTILINE_COMMENT_MODE>(.|\n)                                      { BEGIN(INITIAL); return MULTILINE_COMMENT_ERROR; }
 
-// keywords
-%}
-"abstract"    { inword = true; chars += strlen(yytext); return ABSTRACT; }
-"actual"    { inword = true; chars += strlen(yytext); return ACTUAL; }
-"annotation"    { inword = true; chars += strlen(yytext); return ANNOTATION; }
-"as"    { inword = true; chars += strlen(yytext); return AS; }
-"as?"    { inword = true; chars += strlen(yytext); return AS_SAFE; }
-"break"    { inword = true; chars += strlen(yytext); return BREAK; }
-"break@"{identifier}    { inword = true; chars += strlen(yytext); return BREAK_AT; }
-"by"    { inword = true; chars += strlen(yytext); return BY; }
-"catch"    { inword = true; chars += strlen(yytext); return CATCH; }
-"class"    { inword = true; chars += strlen(yytext); return CLASS; }
-"companion"    { inword = true; chars += strlen(yytext); return COMPANION; }
-"const"    { inword = true; chars += strlen(yytext); return CONST; }
-"continue"    { inword = true; chars += strlen(yytext); return CONTINUE; }
-"continue@"{identifier}    { inword = true; chars += strlen(yytext); return CONTINUE_AT; }
-"crossinline"    { inword = true; chars += strlen(yytext); return CROSSINLINE; }
-"data"    { inword = true; chars += strlen(yytext); return DATA; }
-"delegate"    { inword = true; chars += strlen(yytext); return DELEGATE; }
-"do"    { inword = true; chars += strlen(yytext); return DO; }
-"dynamic"    { inword = true; chars += strlen(yytext); return DYNAMIC; }
-"else"    { inword = true; chars += strlen(yytext); return ELSE; }
-"enum"    { inword = true; chars += strlen(yytext); return ENUM; }
-"expect"    { inword = true; chars += strlen(yytext); return EXPECT; }
-"external"    { inword = true; chars += strlen(yytext); return EXTERNAL; }
-"field"    { inword = true; chars += strlen(yytext); return FIELD; }
-"file"    { inword = true; chars += strlen(yytext); return FILE_KEYWORD; }
-"final"    { inword = true; chars += strlen(yytext); return FINAL; }
-"finally"    { inword = true; chars += strlen(yytext); return FINALLY; }
-"for"    { inword = true; chars += strlen(yytext); return FOR; }
-"fun"    { inword = true; chars += strlen(yytext); return FUN; }
-"get"    { inword = true; chars += strlen(yytext); return GET; }
-"if"    { inword = true; chars += strlen(yytext); return IF; }
-"import"    { inword = true; chars += strlen(yytext); return IMPORT; }
-"in"    { inword = true; chars += strlen(yytext); return IN; }
-"init"    { inword = true; chars += strlen(yytext); return INIT; }
-"inline"    { inword = true; chars += strlen(yytext); return INLINE; }
-"infix"    { inword = true; chars += strlen(yytext); return INFIX; }
-"inner"    { inword = true; chars += strlen(yytext); return INNER; }
-"interface"    { inword = true; chars += strlen(yytext); return INTERFACE; }
-"internal"    { inword = true; chars += strlen(yytext); return INTERNAL; }
-"is"    { inword = true; chars += strlen(yytext); return IS; }
-"lateinit"    { inword = true; chars += strlen(yytext); return LATEINIT; }
-"object"    { inword = true; chars += strlen(yytext); return OBJECT; }
-"open"    { inword = true; chars += strlen(yytext); return OPEN; }
-"operator"    { inword = true; chars += strlen(yytext); return OPERATOR; }
-"out"    { inword = true; chars += strlen(yytext); return OUT; }
-"override"    { inword = true; chars += strlen(yytext); return OVERRIDE; }
-"noinline"    { inword = true; chars += strlen(yytext); return NOINLINE; }
-\!in({hidden}|{nl})    { inword = true; chars += strlen(yytext); return NOT_IN; }
-\!is({hidden}|{nl})    { inword = true; chars += strlen(yytext); return NOT_IS; }
-"param"    { inword = true; chars += strlen(yytext); return PARAM; }
-"private"    { inword = true; chars += strlen(yytext); return PRIVATE; }
-"protected"    { inword = true; chars += strlen(yytext); return PROTECTED; }
-"public"    { inword = true; chars += strlen(yytext); return PUBLIC; }
-"receiver"    { inword = true; chars += strlen(yytext); return RECEIVER; }
-"reified"    { inword = true; chars += strlen(yytext); return REIFIED; }
-"return"    { inword = true; chars += strlen(yytext); return RETURN; }
-"return@"{identifier}    { inword = true; chars += strlen(yytext); return RETURN_AT; }
-"property"    { inword = true; chars += strlen(yytext); return PROPERTY; }
-"sealed"    { inword = true; chars += strlen(yytext); return SEALED; }
-"set"    { inword = true; chars += strlen(yytext); return SET; }
-"setparam"    { inword = true; chars += strlen(yytext); return SETPARAM; }
-"super"    { inword = true; chars += strlen(yytext); return SUPER; }
-"super@"{identifier}    { inword = true; chars += strlen(yytext); return SUPER_AT; }
-"suspend"    { inword = true; chars += strlen(yytext); return SUSPEND; }
-"tailrec"    { inword = true; chars += strlen(yytext); return TAILREC; }
-"this"    { inword = true; chars += strlen(yytext); return THIS; }
-%{// "this@"{identifier}    { inword = true; chars += strlen(yytext); return THIS_AT; } %}
-"throw"    { inword = true; chars += strlen(yytext); return THROW; }
-"try"    { inword = true; chars += strlen(yytext); return TRY; }
-"typealias"    { inword = true; chars += strlen(yytext); return TYPE_ALIAS; }
-"typeof"    { inword = true; chars += strlen(yytext); return TYPEOF; }
-"val"    { inword = true; chars += strlen(yytext); return VAL; }
-"var"    { inword = true; chars += strlen(yytext); return VAR; }
-"vararg"    { inword = true; chars += strlen(yytext); return VARARG; }
-"when"    { inword = true; chars += strlen(yytext); return WHEN; }
-"while"    { inword = true; chars += strlen(yytext); return WHILE; }
+%{                                      
+// Tokens                                       
 
-%{
-//operators
-%}
-"+"    { inword = true; chars += strlen(yytext); return ADD; }
-"-"    { inword = true; chars += strlen(yytext); return SUB; }
-"++"    { inword = true; chars += strlen(yytext); return INCR; }
-"--"    { inword = true; chars += strlen(yytext); return DECR; }
-"/"    { inword = true; chars += strlen(yytext); return DIV; }
-"*"    { inword = true; chars += strlen(yytext); return MULT; }
-"%"    { inword = true; chars += strlen(yytext); return MOD; }
-"&&"    { inword = true; chars += strlen(yytext); return CONJ; }
-"||"    { inword = true; chars += strlen(yytext); return DISJ; }
-"!"{hidden}    { inword = true; chars += strlen(yytext); return EXCL_WS; }
-"!"    { inword = true; chars += strlen(yytext); return EXCL_NO_WS; }
-":"    { inword = true; chars += strlen(yytext); return COLON; }
-"::"    { inword = true; chars += strlen(yytext); return COLONCOLON; }
-";"    { inword = true; chars += strlen(yytext); return SEMICOLON; }
-";;"    { inword = true; chars += strlen(yytext); return DOUBLE_SEMICOLON; }
-"="    { inword = true; chars += strlen(yytext); return ASSIGNMENT; }
-"+="    { inword = true; chars += strlen(yytext); return ADD_ASSIGNMENT; }
-"-="    { inword = true; chars += strlen(yytext); return SUB_ASSIGNMENT; }
-"*="    { inword = true; chars += strlen(yytext); return MULT_ASSIGNMENT; }
-"/="    { inword = true; chars += strlen(yytext); return DIV_ASSIGNMENT; }
-"%="    { inword = true; chars += strlen(yytext); return MOD_ASSIGNMENT; }
-"<"    { inword = true; chars += strlen(yytext); return LANGLE; }
-">"    { inword = true; chars += strlen(yytext); return RANGLE; }
-"<="    { inword = true; chars += strlen(yytext); return LE; }
-">="    { inword = true; chars += strlen(yytext); return GE; }
-"!="    { inword = true; chars += strlen(yytext); return EXCL_EQ; }
-"!=="    { inword = true; chars += strlen(yytext); return EXCL_EQEQ; }
-"=="    { inword = true; chars += strlen(yytext); return EQEQ; }
-"==="    { inword = true; chars += strlen(yytext); return EQEQEQ; }
-".."    { inword = true; chars += strlen(yytext); return RANGE; }
-"?"{hidden}    { inword = true; chars += strlen(yytext); return QUEST_WS; }
-"?"    { inword = true; chars += strlen(yytext); return QUEST_NO_WS; }
-"."    { inword = true; chars += strlen(yytext); return DOT; }
-","    { inword = true; chars += strlen(yytext); return COMMA; }
-"("    { inword = true; chars += strlen(yytext); return LPAREN; }
-")"    { inword = true; chars += strlen(yytext); return RPAREN; }
-"["    { inword = true; chars += strlen(yytext); return LSQUARE; }
-"]"    { inword = true; chars += strlen(yytext); return RSQUARE; }
-"{"    { inword = true; chars += strlen(yytext); return LCURL; }
-"}"    { inword = true; chars += strlen(yytext); return RCURL; }
-"->"    { inword = true; chars += strlen(yytext); return ARROW; }
-"=>"    { inword = true; chars += strlen(yytext); return DOUBLE_ARROW; }
-"#"    { inword = true; chars += strlen(yytext); return HASH; }
-"@"    { inword = true; chars += strlen(yytext); return AT_BOTH_WS; }
-"@"({hidden}|{nl})    { inword = true; chars += strlen(yytext); return AT_POST_WS; }
-({hidden}|{nl})"@"    { inword = true; chars += strlen(yytext); return AT_PRE_WS; }
-({hidden}|{nl})"@"({hidden}|{nl})    { inword = true; chars += strlen(yytext); return AT_NO_WS; }
+// keywords                                     
+%}                                      
+"abstract"                                                          { setToken(ABSTRACT); return ABSTRACT; }
+"actual"                                                            { setToken(ACTUAL); return ACTUAL; }
+"annotation"                                                        { setToken(ANNOTATION); return ANNOTATION; }
+"as"                                                                { setToken(AS); return AS; }
+"as?"                                                               { setToken(AS_SAFE); return AS_SAFE; }
+"break"                                                             { setToken(BREAK); return BREAK; }
+"break@"{identifier}                                                { setToken(BREAK_AT); return BREAK_AT; }
+"by"                                                                { setToken(BY); return BY; }
+"catch"                                                             { setToken(CATCH); return CATCH; }
+"class"                                                             { setToken(CLASS); return CLASS; }
+"companion"                                                         { setToken(COMPANION); return COMPANION; }
+"const"                                                             { setToken(CONST); return CONST; }
+"continue"                                                          { setToken(CONTINUE); return CONTINUE; }
+"continue@"{identifier}                                             { setToken(CONTINUE_AT); return CONTINUE_AT; }
+"crossinline"                                                       { setToken(CROSSINLINE); return CROSSINLINE; }
+"data"                                                              { setToken(DATA); return DATA; }
+"delegate"                                                          { setToken(DELEGATE); return DELEGATE; }
+"do"                                                                { setToken(DO); return DO; }
+"dynamic"                                                           { setToken(DYNAMIC); return DYNAMIC; }
+"else"                                                              { setToken(ELSE); return ELSE; }
+"enum"                                                              { setToken(ENUM); return ENUM; }
+"expect"                                                            { setToken(EXPECT); return EXPECT; }
+"external"                                                          { setToken(EXTERNAL); return EXTERNAL; }
+"field"                                                             { setToken(FIELD); return FIELD; }
+"file"                                                              { setToken(FILE_KEYWORD); return FILE_KEYWORD; }
+"final"                                                             { setToken(FINAL); return FINAL; }
+"finally"                                                           { setToken(FINALLY); return FINALLY; }
+"for"                                                               { setToken(FOR); return FOR; }
+"fun"                                                               { setToken(FUN); return FUN; }
+"get"                                                               { setToken(GET); return GET; }
+"if"                                                                { setToken(IF); return IF; }
+"import"                                                            { setToken(IMPORT); return IMPORT; }
+"in"                                                                { setToken(IN); return IN; }
+"init"                                                              { setToken(INIT); return INIT; }
+"inline"                                                            { setToken(INLINE); return INLINE; }
+"infix"                                                             { setToken(INFIX); return INFIX; }
+"inner"                                                             { setToken(INNER); return INNER; }
+"interface"                                                         { setToken(INTERFACE); return INTERFACE; }
+"internal"                                                          { setToken(INTERNAL); return INTERNAL; }
+"is"                                                                { setToken(IS); return IS; }
+"lateinit"                                                          { setToken(LATEINIT); return LATEINIT; }
+"object"                                                            { setToken(OBJECT); return OBJECT; }
+"open"                                                              { setToken(OPEN); return OPEN; }
+"operator"                                                          { setToken(OPERATOR); return OPERATOR; }
+"out"                                                               { setToken(OUT); return OUT; }
+"override"                                                          { setToken(OVERRIDE); return OVERRIDE; }
+"noinline"                                                          { setToken(NOINLINE); return NOINLINE; }
+\!in({hidden}|{nl})                                                 { setToken(NOT_IN); return NOT_IN; }
+\!is({hidden}|{nl})                                                 { setToken(NOT_IS); return NOT_IS; }
+"param"                                                             { setToken(PARAM); return PARAM; }
+"private"                                                           { setToken(PRIVATE); return PRIVATE; }
+"protected"                                                         { setToken(PROTECTED); return PROTECTED; }
+"public"                                                            { setToken(PUBLIC); return PUBLIC; }
+"receiver"                                                          { setToken(RECEIVER); return RECEIVER; }
+"reified"                                                           { setToken(REIFIED); return REIFIED; }
+"return"                                                            { setToken(RETURN); return RETURN; }
+"return@"{identifier}                                               { setToken(RETURN_AT); return RETURN_AT; }
+"property"                                                          { setToken(PROPERTY); return PROPERTY; }
+"sealed"                                                            { setToken(SEALED); return SEALED; }
+"set"                                                               { setToken(SET); return SET; }
+"setparam"                                                          { setToken(SETPARAM); return SETPARAM; }
+"super"                                                             { setToken(SUPER); return SUPER; }
+"super@"{identifier}                                                { setToken(SUPER_AT); return SUPER_AT; }
+"suspend"                                                           { setToken(SUSPEND); return SUSPEND; }
+"tailrec"                                                           { setToken(TAILREC); return TAILREC; }
+"this"                                                              { setToken(THIS); return THIS; }
+"this@"{identifier}                                                 { setToken(THIS_AT); return THIS_AT; }
+"throw"                                                             { setToken(THROW); return THROW; }
+"try"                                                               { setToken(TRY); return TRY; }
+"typealias"                                                         { setToken(TYPE_ALIAS); return TYPE_ALIAS; }
+"typeof"                                                            { setToken(TYPEOF); return TYPEOF; }
+"val"                                                               { setToken(VAL); return VAL; }
+"var"                                                               { setToken(VAR); return VAR; }
+"vararg"                                                            { setToken(VARARG); return VARARG; }
+"when"                                                              { setToken(WHEN); return WHEN; }
+"while"                                                             { setToken(WHILE); return WHILE; }
 
-%{
-// literals
-%}
-{floatlit}|{doublelit}    { inword = true; chars += strlen(yytext); return RealLiteral; }
-{intlit}    { inword = true; chars += strlen(yytext); return IntegerLiteral; }
-{hexlit}    { inword = true; chars += strlen(yytext); return HexLiteral; }
-{binlit}    { inword = true; chars += strlen(yytext); return BinLiteral; }
-({intlit}|{hexlit}|{binlit})[uU][L]?    { inword = true; chars += strlen(yytext); return UnsignedLiteral; }
-({intlit}|{hexlit}|{binlit})[L]    { inword = true; chars += strlen(yytext); return LongLiteral; }
-({floatlit}|{doublelit}|{intlit}|{hexlit}|{binlit})[^ \t\f\n\r]+        { return BAD_NUMBER_ERROR; }
-(true|false)    { inword = true; chars += strlen(yytext); return BooleanLiteral; }
-"null"    { inword = true; chars += strlen(yytext); return NullLiteral; }
-\'({unicharlit}|{escident}|[^\r\n\'\\])\'    { inword = true; chars += strlen(yytext); return CharacterLiteral; }
+%{                                      
+//operators                                     
+%}                                      
+"+"                                                                 { setToken(ADD); return ADD; }
+"-"                                                                 { setToken(SUB); return SUB; }
+"++"                                                                { setToken(INCR); return INCR; }
+"--"                                                                { setToken(DECR); return DECR; }
+"/"                                                                 { setToken(DIV); return DIV; }
+"*"                                                                 { setToken(MULT); return MULT; }
+"%"                                                                 { setToken(MOD); return MOD; }
+"&&"                                                                { setToken(CONJ); return CONJ; }
+"||"                                                                { setToken(DISJ); return DISJ; }
+"!"{hidden}                                                         { setToken(EXCL_WS); return EXCL_WS; }
+":"                                                                 { setToken(COLON); return COLON; }
+"!"                                                                 { setToken(EXCL_NO_WS); return EXCL_NO_WS; }
+"::"                                                                { setToken(COLONCOLON); return COLONCOLON; }
+";"                                                                 { setToken(SEMICOLON); return SEMICOLON; }
+";;"                                                                { setToken(DOUBLE_SEMICOLON); return DOUBLE_SEMICOLON; }
+"="                                                                 { setToken(ASSIGNMENT); return ASSIGNMENT; }
+"+="                                                                { setToken(ADD_ASSIGNMENT); return ADD_ASSIGNMENT; }
+"-="                                                                { setToken(SUB_ASSIGNMENT); return SUB_ASSIGNMENT; }
+"*="                                                                { setToken(MULT_ASSIGNMENT); return MULT_ASSIGNMENT; }
+"/="                                                                { setToken(DIV_ASSIGNMENT); return DIV_ASSIGNMENT; }
+"%="                                                                { setToken(MOD_ASSIGNMENT); return MOD_ASSIGNMENT; }
+"<"                                                                 { setToken(LANGLE); return LANGLE; }
+">"                                                                 { setToken(RANGLE); return RANGLE; }
+"<="                                                                { setToken(LE); return LE; }
+">="                                                                { setToken(GE); return GE; }
+"!="                                                                { setToken(EXCL_EQ); return EXCL_EQ; }
+"!=="                                                               { setToken(EXCL_EQEQ); return EXCL_EQEQ; }
+"=="                                                                { setToken(EQEQ); return EQEQ; }
+"==="                                                               { setToken(EQEQEQ); return EQEQEQ; }
+".."                                                                { setToken(RANGE); return RANGE; }
+"?"{hidden}                                                         { setToken(QUEST_WS); return QUEST_WS; }
+"?"                                                                 { setToken(QUEST_NO_WS); return QUEST_NO_WS; }
+"."                                                                 { setToken(DOT); return DOT; }
+","                                                                 { setToken(COMMA); return COMMA; }
+"("                                                                 { setToken(LPAREN); return LPAREN; }
+")"                                                                 { setToken(RPAREN); return RPAREN; }
+"["                                                                 { setToken(LSQUARE); return LSQUARE; }
+"]"                                                                 { setToken(RSQUARE); return RSQUARE; }
+"{"                                                                 { setToken(LCURL); return LCURL; }
+"}"                                                                 { setToken(RCURL); return RCURL; }
+"->"                                                                { setToken(ARROW); return ARROW; }
+"=>"                                                                { setToken(DOUBLE_ARROW); return DOUBLE_ARROW; }
+"#"                                                                 { setToken(HASH); return HASH; }
+"@"                                                                 { setToken(AT_BOTH_WS); return AT_BOTH_WS; }
+"@"({hidden}|{nl})                                                  { setToken(AT_POST_WS); return AT_POST_WS; }
+({hidden}|{nl})"@"                                                  { setToken(AT_PRE_WS); return AT_PRE_WS; }
+({hidden}|{nl})"@"({hidden}|{nl})                                   { setToken(AT_NO_WS); return AT_NO_WS; }
 
-\'    { inword = true; chars += strlen(yytext); return SINGLE_QUOTE; }
-"..."    { inword = true; chars += strlen(yytext); return RESERVED; }
+%{              
+// literals             
+%}              
+{floatlit}|{doublelit}                                              { setToken(RealLiteral); yytoken.dval = strtod(yytext, NULL); return RealLiteral; }
+{intlit}                                                            { setToken(IntegerLiteral); yytoken.ival = strtol(yytext, NULL, 10); return IntegerLiteral; }
+{hexlit}                                                            { setToken(HexLiteral); yytoken.ival = strtol(yytext+2, NULL, 16); return HexLiteral; }
+{binlit}                                                            { setToken(BinLiteral); yytoken.ival = strtol(yytext+2, NULL, 2); return BinLiteral; }
+({intlit}|{hexlit}|{binlit})[uU][L]?                                { setToken(UnsignedLiteral); return UnsignedLiteral; }
+({intlit}|{hexlit}|{binlit})[L]                                     { setToken(LongLiteral); return LongLiteral; }
+({floatlit}|{doublelit}|{intlit}|{hexlit}|{binlit})({letter})+      { setToken(BAD_NUMBER_ERROR); return BAD_NUMBER_ERROR; }
+(true|false)                                                        { setToken(BooleanLiteral); return BooleanLiteral; }
+"null"                                                              { setToken(NullLiteral); return NullLiteral; }
+\'{unicharlit}\'                                                    { setToken(UnicodeChar); return UnicodeChar; }
+\'{escident}\'                                                      { setToken(CharacterLiteral); char* escStr = deescape(yytext); yytoken.ival = escStr[1]; free(escStr); return CharacterLiteral; }
+\'[^\r\n\'\\]\'                                                     { setToken(CharacterLiteral); yytoken.ival = yytext[1]; return CharacterLiteral; }
+
+\'                                                                  { setToken(SINGLE_QUOTE); return SINGLE_QUOTE; }
+"..."                                                               { setToken(RESERVED); return RESERVED; }
 
 %{
 // whitespace
 %}
-\#\![^\r\n]*    { chars += strlen(yytext); return ShebangLine; }
-{delimcom}    { chars += strlen(yytext); return DelimitedComment; }
-{linecom}    { chars += strlen(yytext); return LineComment; }
-{ws}    { if (inword) words++; inword = false; chars += strlen(yytext); return WS; }
-{nl}    { if (inword) words++; inword = false; rows++; chars += strlen(yytext); return NL; }
+\#\![^\r\n]*                                                        { setToken(ShebangLine); return ShebangLine; }
+(\/\*)                                                              { commentBuffer = "/*"; BEGIN(MULTILINE_COMMENT_MODE); return DelimitedCommentInProgress; }
+{linecom}                                                           { setToken(LineComment); return LineComment; }
+{ws}                                                                { setToken(WS); return WS; }
+{nl}                                                                { setToken(NL); return NL; }
 
 %{
 // strings
 %}
-\"    { chars += strlen(yytext); BEGIN(STRING_MODE); return QUOTE_OPEN; }
-\"\"\"    { chars += strlen(yytext); BEGIN(MULTILINE_STRING_MODE); return TRIPLE_QUOTE_OPEN; }
+\"                                                                  { BEGIN(STRING_MODE); setToken(QUOTE_OPEN); return QUOTE_OPEN; }
+\"\"\"                                                              { BEGIN(MULTILINE_STRING_MODE); setToken(TRIPLE_QUOTE_OPEN); return TRIPLE_QUOTE_OPEN; }
 
 %{
 // identifiers
 %}
-{identifier}    { inword = true; chars += strlen(yytext); return IDENTIFIER; }
+{identifier}                                                        { setToken(IDENTIFIER); return IDENTIFIER; }
 
+%{
+// default
+%}
+.|\n                                                                { setToken(LEXICAL_ERROR); return LEXICAL_ERROR; }
 %%

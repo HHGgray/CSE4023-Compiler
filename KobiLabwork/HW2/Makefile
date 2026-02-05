@@ -1,8 +1,8 @@
 lex: lex.o main.o
-	gcc lex.o main.o -o lex
+	gcc -g lex.o main.o -o lex
 
 lex.o: lex.yy.c
-	gcc -c lex.yy.c -o lex.o
+	gcc -g -c lex.yy.c -o lex.o
 
 lex.yy.c: k0lex.l
 	flex k0lex.l
