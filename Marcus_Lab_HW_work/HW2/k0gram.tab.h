@@ -33,8 +33,20 @@ enum yytokentype {
 #include <errno.h>
 #include <stdlib.h>
 
+struct token {
+    int category;
+    char *text;
+    int lineno;
+    char *filename;
+    int ival;
+    double dval;
+    char *sval;
+};
+
 extern int yylex (void);
 
 extern FILE *yyin, *yyout;
+
+extern struct token *yytoken;
 
 #endif

@@ -14,33 +14,65 @@ int lasttoken;
 int savedtoken;
 int saw_newline;
 int isender(int);
+int isbeginner(int);
 int tok(int);
 
-struct token {
-    int category;
-    char *text;
-    int lineno;
-    char *filename;
-    int ival;
-    double dval;
-    char *sval;
-  };
+struct token *yytoken;
+int comment_nesting = 0;
 
-struct token* newtoken;
-newtoken = (struct token*)malloc(sizeof(struct token));
+static char *escape(const char *text) {
+  size_t len = strlen(text);
+  char *dst = malloc(len + 1);
+  char *out = dst;
+
+  for (const char *p = text; *p; p++) {
+    if (*p == '\\') {
+      p++;
+      switch (*p) {
+        case 'n':  *out++ = '\n'; break;
+        case 't':  *out++ = '\t'; break;
+        case 'r':  *out++ = '\r'; break;
+        case '\\': *out++ = '\\'; break;
+        case '"':  *out++ = '"';  break;
+        default:
+          *out++ = '\\';
+          *out++ = *p;
+      }
+    } else {
+      *out++ = *p;
+    }
+  }
+  *out = '\0';
+  return dst;
+}
+
+static void lexical_error(const char *text) {
+  fprintf(stderr, "Lexical Error: %s (%s:%d)\n", text, yytoken->filename, yylineno);
+  exit(1);
+}
 
 %}
 
 %option noyywrap
+%option yylineno
+%x NEST_COMMENT
 
 %%
 
-"\n"					{ /* newtoken->lineno++; */
-					  saw_newline = 1;
-                                        }
+\r\n|\r|\n					{ saw_newline = 1; }
 [\t\f\v\r ]+				{ /* Ignore whitespace. */ }
 
 "//".*		{ /* delete comment */ }
+
+"/*"            { BEGIN(NEST_COMMENT); }
+<NEST_COMMENT>{
+  "/*"          { ++comment_nesting; }
+  "*"+"/"       { if(comment_nesting) --comment_nesting; else BEGIN(INITIAL); }
+  "*"+          ;
+  [^/*\n]+      ;
+  [/]           ;
+  \n            ;
+}
 
 "var"           { return tok(VAR); }
 "fun"           { return tok(FUN); }
@@ -63,10 +95,36 @@ newtoken = (struct token*)malloc(sizeof(struct token));
 ","             { return tok(COMMA); }
 "."             { return tok(DOT); }
 "?"             { return tok(QUEST); }
-[0-9]+"."[0-9]* { newtoken->ival = atoi(yytext) return tok(REALLITERAL); }
-[0-9]+          { return tok(INTEGERLITERAL); }
-"\""[^\"]*"\""	{ return tok(STRINGLITERAL); }
+[0-9]+"."[0-9]* { yytoken = malloc(sizeof(struct token));
+                  yytoken->category = REALLITERAL;
+                  yytoken->text = strdup(yytext);
+                  yytoken->lineno = yylineno;
+                  yytoken->dval = atof(yytext);
+                  yytoken->ival = 0;
+                  yytoken->sval = NULL;  
+                  return REALLITERAL; }
+[0-9]+          { yytoken = malloc(sizeof(struct token));
+                  yytoken->category = INTEGERLITERAL;
+                  yytoken->text = strdup(yytext);
+                  yytoken->lineno = yylineno;
+                  yytoken->dval = 0.0;
+                  yytoken->ival = atoi(yytext);
+                  yytoken->sval = NULL;   
+                  return INTEGERLITERAL; }
+"\""[^\"]*"\""	{ yytoken = malloc(sizeof(struct token));
+                  yytoken->category = REALLITERAL;
+                  yytoken->text = strdup(yytext);
+                  yytoken->lineno = yylineno;
+                  yytoken->dval = 0.0;
+                  yytoken->ival = 0;
+                  yytoken->sval = strndup(yytext + 1, strlen(yytext) - 2);
+                  yytoken->sval = escape(yytoken->sval);
+                  return STRINGLITERAL; }
 "\'"[^\']*"\'"	{ return tok(CHARACTERLITERAL); }
+[0-9]*"."[0-9]*"."[0-9]*  { lexical_error("incorrect real literal"); }
+[0-9]+[a-zA-Z_][a-zA-Z0-9_]*  {lexical_error("incorrect integer literal"); }
+\"\"\"          { lexical_error("triple-quoted strings not supported in k0"); }
+.               { lexical_error("illegal character"); }
 
 %%
 
@@ -99,6 +157,14 @@ int isbeginner(int i)
 
 int tok(int i)
 {
+   yytoken = malloc(sizeof(struct token));
+   yytoken->category = i;
+   yytoken->text = strdup(yytext);
+   yytoken->lineno = yylineno;
+   yytoken->ival = 0;
+   yytoken->dval = 0.0;
+   yytoken->sval = NULL;
+   yytoken->filename = NULL;
    return i;
 }
 
