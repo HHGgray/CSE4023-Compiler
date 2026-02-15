@@ -1,0 +1,39 @@
+1. Flex writes lex.yy.c
+
+2. 
+nnws.l: In function ‘yylex’:
+nnws.l:3:10: error: ‘NAME’ undeclared (first use in this function)
+    3 | [a-zA-Z]+   { return NAME; }
+      |          ^~~~
+nnws.l:3:10: note: each undeclared identifier is reported only once for each function it appears in
+nnws.l:4:10: error: ‘NUMBER’ undeclared (first use in this function)
+    4 | [0-9]+      { return NUMBER; }
+      |          ^~~~~~
+
+3. Bison writes ns.tab.c
+
+4. The command is gcc -c ns.tab.c
+
+5. Bison generates ns.tab.h
+
+6. Got lex.yy.o
+
+7. error due to missing yyerror function
+
+8. compiles now
+
+9. added to makefile
+
+10. command is:
+ns: lex.yy.o ns.tab.o main.o
+	gcc -g lex.yy.o ns.tab.o main.o -o ns
+with relevant rules for making each object file
+
+11:
+bad char
+syntax error
+
+12.
+got a name-number pair
+got a name-number pair
+yyparse returns 0
