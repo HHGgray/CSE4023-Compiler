@@ -35,7 +35,18 @@
         }
     }
 
-    // remember to free concatenated char later
+    // remember to free
+    char* cpy(char* str) {
+        size_t length = strlen(str) + 1;
+        char* newstr = (char*)malloc(length * sizeof(char));
+        if (!newstr) {
+            // TODO: error
+        }
+        strcpy(newstr, str);
+        return newstr;
+    }
+
+    // remember to free
     char* concat(char* str1, char* str2) {
         size_t length = strlen(str1) + strlen(str2) + 1;
         char* newstr = (char*)malloc(length * sizeof(char));
@@ -183,18 +194,18 @@ escseq ({unicharlit}|{escident})
 mlstrquote ("\"\"\"[\"]*")
 
 %%
-<STRING_MODE>"\""                                                   { BEGIN(INITIAL); return QUOTE_CLOSE; }
+<STRING_MODE>"\""                                                   { BEGIN(INITIAL); setToken(QUOTE_CLOSE); return QUOTE_CLOSE; }
 <STRING_MODE>{fieldident}                                           { return LineStrRef; }
 <STRING_MODE>([^\\\"\n\$]*|\$)                                      { setToken(LineStrText); yytoken.sval = deescape(yytext); return LineStrText; }
-<STRING_MODE>({escident}|{unicharlit})                              { return LineStrEscapedChar; }
+<STRING_MODE>({escident}|{unicharlit})                              { setToken(LineStrEscapedChar); char* escStr = deescape(yytext); yytoken.ival = escStr[0]; free(escStr); return LineStrEscapedChar; }
 <STRING_MODE>(\$\{)                                                 { return LineStrExprStart; }
 <STRING_MODE>(\\.)                                                  { BEGIN(INITIAL); return BAD_ESCAPE_ERROR; }
 <STRING_MODE>{nl}                                                   { BEGIN(INITIAL); return UNFINISHED_STRING_ERROR; }
 
-<MULTILINE_STRING_MODE>{mlstrquote}?"\"\"\""                        { BEGIN(INITIAL); return TRIPLE_QUOTE_CLOSE; }
-<MULTILINE_STRING_MODE>{mlstrquote}                                 { return MultiLineStrQuote; }
+<MULTILINE_STRING_MODE>{mlstrquote}?"\"\"\""                        { BEGIN(INITIAL); setToken(TRIPLE_QUOTE_CLOSE); return TRIPLE_QUOTE_CLOSE; }
+<MULTILINE_STRING_MODE>{mlstrquote}                                 { setToken(MultiLineStrQuote); return MultiLineStrQuote; }
 <MULTILINE_STRING_MODE>{fieldident}                                 { return MultiLineStrRef; }
-<MULTILINE_STRING_MODE>[^\"\$]*|\$                                  { return MultiLineStrText; }
+<MULTILINE_STRING_MODE>[^\"\$]*|\$                                  { setToken(MultiLineStrText); yytoken.sval = cpy(yytext); return MultiLineStrText; }
 <MULTILINE_STRING_MODE>(\$\{)                                       { return MultiLineStrExprStart; }
 
 <MULTILINE_COMMENT_MODE>(\*\/)                                      { char* newText = concat(commentBuffer, yytext); yytext = newText; free(commentBuffer); BEGIN(INITIAL); return DelimitedComment; }

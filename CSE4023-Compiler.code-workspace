@@ -1,0 +1,12 @@
+{
+	"folders": [
+		{
+			"path": "."
+		}
+	],
+	"settings": {
+		"terminal.integrated.env.linux": {
+        	"PATH": "${env:PATH}:home/hxhdrn/Compilers/git/CSE4023-Compiler/KobiLabwork/tau"
+    	}
+	}
+}

@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <stdbool.h>
 #include <stdlib.h>
+#include <ctype.h>
 
 extern int yylineno;
 extern bool inword;
@@ -51,6 +52,8 @@ void printError(int code) {
 }
 
 int main(int argc, char** argv) {
+    yytoken.sval = NULL;
+    yytoken.text = NULL;
     yyfilename = argv[1];
     yyin = fopen(argv[1], "r");
     struct TokenList* tokenList = (struct TokenList*)malloc(sizeof(*tokenList));
@@ -75,16 +78,16 @@ int main(int argc, char** argv) {
             printf("Language error: \"%s\" is valid in Kotlin but isn't in k0. Halting.\n", yytext);
             break;
         }
-        else if (code == DelimitedCommentInProgress || code == QUOTE_OPEN || code == QUOTE_CLOSE || code == TRIPLE_QUOTE_OPEN || code == TRIPLE_QUOTE_CLOSE || code == DelimitedComment || code == WS || code == NL || code == LineComment) {
+        else if (code == DelimitedCommentInProgress || code == DelimitedComment || code == WS || code == NL || code == LineComment) {
             // do nothing
         }
         else {
             // print token info
             printf("%-10d %-30s %-8d %-20s", yytoken.category, yytoken.text, yytoken.lineno, yytoken.filename);
-            if (code == IntegerLiteral || code == HexLiteral || code == BinLiteral || code == CharacterLiteral) {
+            if (code == IntegerLiteral || code == HexLiteral || code == BinLiteral || code == CharacterLiteral || code == LineStrEscapedChar) {
                 printf("%-30d\n", yytoken.ival);
             }
-            else if (code == LineStrText) {
+            else if (code == LineStrText || code == MultiLineStrText) {
                 printf("%-30s\n", yytoken.sval);
             }
             else if (code == RealLiteral) {
@@ -102,6 +105,7 @@ int main(int argc, char** argv) {
             if (!currentTokenNode->t) return 1;
             *currentTokenNode->t = yytoken;
         }
+        yytoken.sval = NULL;
         code = yylex();
     }
 
@@ -117,8 +121,17 @@ int main(int argc, char** argv) {
     }
 
     fclose(yyin);
+
+    free(yytoken.sval);
+    free(yytoken.text);
+
     while (tokenList) {
-        free(tokenList->t);
+        if (tokenList->t) {
+            free((tokenList->t)->text);
+            free((tokenList->t)->sval);
+            free(tokenList->t);
+        }
+
         struct TokenList* temp = tokenList->next;
         free(tokenList);
         tokenList = temp;

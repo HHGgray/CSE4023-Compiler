@@ -8,7 +8,7 @@ lex.yy.c: k0lex.l
 	flex k0lex.l
 
 main.o: main.c
-	gcc -c main.c -o main.o
+	gcc -c -g main.c -o main.o
 
 clean:
 	rm -f main.o lex.yy.c lex.o lex
