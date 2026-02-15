@@ -1,1 +1,13 @@
-
+1. Creates the lex.yy.c file.
+2. When I run the lex.yy.c file, I get an error saying that #include "ns.tab.h" has no such file or directory.
+3. The output file I get is ns.tab.c
+4. Did the command line gcc -c ns.tab.c -o ns.tab.o and I fixed the warnings by adding extern int to both yylex
+and yyerror, and included void in the yylex() function.
+5. bison -d ns.y generates the ns.tab.h file.
+6. #include "ns.tab.h" was already included when I downloaded the file.
+7.
+8.
+9.
+10.
+11.
+12.
