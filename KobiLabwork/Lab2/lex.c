@@ -11,9 +11,10 @@ extern bool inword;
 extern char* yytext;
 extern FILE* yyin;
 extern int yylex();
-extern int getMode();
+extern int get_mode();
 extern struct Token yytoken;
 extern char* yyfilename;
+extern void set_token(int cat);
 
 struct TokenList* tokenList;
 struct TokenList* currentTokenNode;
@@ -24,6 +25,11 @@ void print_error(int code) {
         case BAD_NUMBER_ERROR:
             printf("Number Lexical Error: %s is not allowed\n", yytext);
             break;
+        case EMPTY_CHAR_ERROR:
+            printf("Character Lexical Error: empty character literal\n");
+            break;
+        case LONG_CHAR_ERROR:
+            printf("Character Lexical Error: %s is too long\n", yytext);
         case BAD_CHAR_ERROR:
             printf("Character Lexical Error: %s is not allowed\n", yytext);
             break;
@@ -51,9 +57,12 @@ void print_error(int code) {
     }
 }
 
-bool initialize_lex(char* filename) {
+bool initialize_yytoken() {
     yytoken.sval = NULL;
     yytoken.text = NULL;
+}
+
+bool initialize_file(char* filename) {
     yyfilename = filename;
     yyin = fopen(filename, "r");
     if(!yyin) {
@@ -96,13 +105,7 @@ void print_token(struct Token token) {
 }
 
 enum Status check_token(int code) {
-    if (code >= ERROR_THRESHOLD) {
-        print_error(code);
-        printf("Halting program.\n");
-        return FAIL;
-    }
-    else if (code >= KO_THRESHOLD) {
-        printf("Language error: \"%s\" is valid in Kotlin but isn't in k0. Halting.\n", yytext);
+    if (code >= K0_THRESHOLD) {
         return FAIL;
     }
     else if (code == DelimitedCommentInProgress || code == DelimitedComment || code == WS || code == NL || code == LineComment) {
@@ -134,16 +137,19 @@ void free_tokens() {
 }
 
 bool check_ending_mode() {
-    int mode = getMode();
+    int mode = get_mode();
     if (mode == MULTILINE_STRING_MODE) {
+        set_token(UNFINISHED_MULTILINE_STRING_ERROR);
         print_error(UNFINISHED_MULTILINE_STRING_ERROR);
         return false;
     }
     else if (mode == STRING_MODE) {
+        set_token(UNFINISHED_STRING_ERROR);
         print_error(UNFINISHED_STRING_ERROR);
         return false;
     }
     else if (mode == MULTILINE_COMMENT_MODE) {
+        set_token(UNFINISHED_COMMENT_ERROR);
         print_error(UNFINISHED_COMMENT_ERROR);
         return false;
     }
@@ -151,7 +157,8 @@ bool check_ending_mode() {
 }
 
 bool setup(char* filename) {
-    if (!initialize_lex(filename)) {
+    initialize_yytoken();
+    if (!initialize_file(filename)) {
         return false;
     }
 
@@ -160,13 +167,30 @@ bool setup(char* filename) {
     return true;
 }
 
-void print_token_list() {
+void print_token_list(struct TokenList* head) {
     print_header();
-    struct TokenList* node = tokenList;
+    struct TokenList* node = head;
     while (node) {
         print_token(node->t);
         node = node->next;
     }
+}
+
+bool add_token(struct Token token) {
+    struct TokenList* newNode = allocate_token();
+    if (!newNode) {
+        print_error(MEMORY_ERROR);
+        return false;
+    }
+    if (!tokenList) {
+        tokenList = newNode;
+    }
+    else {
+        currentTokenNode->next = newNode;
+    }
+    currentTokenNode = newNode;
+    currentTokenNode->t = token;
+    return true;
 }
 
 bool build_token_list() {
@@ -174,22 +198,18 @@ bool build_token_list() {
     while(code) {
         enum Status status = check_token(code);
         if (status == FAIL) {
-            return false;
-        }
-        else if (status == SUCCESS) {
-            struct TokenList* newNode = allocate_token();
-            if (!newNode) {
-                print_error(MEMORY_ERROR);
+            if (code >= ERROR_THRESHOLD) {
+                print_error(code);
+                printf("Halting program.\n");
                 return false;
             }
-            if (!tokenList) {
-                tokenList = newNode;
+            else if (code >= K0_THRESHOLD) {
+                printf("Language error: \"%s\" is valid in Kotlin but isn't in k0. Halting.\n", yytext);
+                return false;
             }
-            else {
-                currentTokenNode->next = newNode;
-            }
-            currentTokenNode = newNode;
-            currentTokenNode->t = yytoken;
+        }
+        else if (status == SUCCESS) {
+            if (!add_token(yytoken)) return false;
         }
         // else do nothing
 
@@ -213,7 +233,7 @@ int lex(char* filename) {
 
     if (success) {
         printf("Lexical analysis completed successfully\n");
-        print_token_list();
+        print_token_list(tokenList);
     }
 
     teardown();

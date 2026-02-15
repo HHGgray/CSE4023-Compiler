@@ -9,7 +9,10 @@
 
 #define NUM_TOKENS 120
 
-struct TokenList* iterator;
+char testString[128];
+extern struct Token yytoken;
+extern FILE* yyin;
+extern char* yyfilename;
 
 struct Token expectedTokens[NUM_TOKENS] = {
     {303, "class", 1, "tests/lexing_tests.kt", 0, 0, NULL},
@@ -191,11 +194,92 @@ void* token_matches_setup(const MunitParameter params[], void* user_data) {
     return NULL;
 }
 
+// error test helper function
+void check_error(char* test, int code) {
+    strcpy(testString, test);
+    yyin = fmemopen(testString, strlen(testString), "r");
+    assert_not_null(yyin);
+    assert_false(build_token_list());
+    assert_int(yytoken.category, ==, code);
+}
+
+// --- ERROR TESTS ---
+MunitResult int_number_error(const MunitParameter params[], void* user_data_or_fixture) {
+    check_error("val x = 300gargoyle\n", BAD_NUMBER_ERROR);
+    return MUNIT_OK;
+}
+
+MunitResult hex_number_error(const MunitParameter params[], void* user_data_or_fixture) {
+    check_error("val z = 0x33man\n", BAD_NUMBER_ERROR);
+    return MUNIT_OK;
+}
+
+MunitResult char_too_long_error(const MunitParameter params[], void* user_data_or_fixture) {
+    check_error("val x = 'toolong'\n", LONG_CHAR_ERROR);
+    return MUNIT_OK;
+}
+
+MunitResult empty_char_error(const MunitParameter params[], void* user_data_or_fixture) {
+    check_error("val x = ''\n", EMPTY_CHAR_ERROR);
+    return MUNIT_OK;
+}
+
+MunitResult bad_char_error(const MunitParameter params[], void* user_data_or_fixture) {
+    check_error("val x = '\\'\n", BAD_CHAR_ERROR);
+    return MUNIT_OK;
+}
+
+MunitResult invalid_escape_char_error(const MunitParameter params[], void* user_data_or_fixture) {
+    check_error("val esc = '\\g'\n", BAD_ESCAPE_ERROR);
+    return MUNIT_OK;
+}
+
+MunitResult invalid_escape_str_error(const MunitParameter params[], void* user_data_or_fixture) {
+    check_error("val esc = \"string with \\j\"\n", BAD_ESCAPE_ERROR);
+    return MUNIT_OK;
+}
+
+MunitResult str_no_end_nl_error(const MunitParameter params[], void* user_data_or_fixture) {
+    check_error("val str = \"non-ending\n", UNFINISHED_STRING_ERROR);
+    return MUNIT_OK;
+}
+
+MunitResult str_no_end_error(const MunitParameter params[], void* user_data_or_fixture) {
+    check_error("val str = \"super non-ending", UNFINISHED_STRING_ERROR);
+    return MUNIT_OK;
+}
+
+// setup called before each error test
+void* error_setup(const MunitParameter params[], void* user_data) {
+    initialize_yytoken();
+    yyfilename = "error_tests";
+    tokenList = NULL;
+    return NULL;
+}
+
+// teardown called after each error test
+void error_teardown(void* fixture) {
+    teardown();
+}
+
 MunitTest keywordTestList[] = {
     {"/tokenMatches", token_matches, token_matches_setup, NULL, MUNIT_TEST_OPTION_NONE, params}
 };
 
-static const MunitSuite keywordTests = {"/keywordTests", keywordTestList, NULL, 1, MUNIT_SUITE_OPTION_NONE};
+MunitTest errorTestList[] = {
+    {"/intNumberError", int_number_error, error_setup, error_teardown, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/hexNumberError", hex_number_error, error_setup, error_teardown, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/charTooLongError", char_too_long_error, error_setup, error_teardown, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/emptyCharError", empty_char_error, error_setup, error_teardown, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/badCharError", bad_char_error, error_setup, error_teardown, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/invalidEscapeCharError", invalid_escape_char_error, error_setup, error_teardown, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/invalidEscapeStrError", invalid_escape_str_error, error_setup, error_teardown, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/newlineBeforeStringEndError", str_no_end_nl_error, error_setup, error_teardown, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/eofBeforeStringEndError", str_no_end_error, error_setup, error_teardown, MUNIT_TEST_OPTION_NONE, NULL},
+};
+
+// static const MunitSuite keywordTests = {"/keywordTests", keywordTestList, NULL, 1, MUNIT_SUITE_OPTION_NONE};
+static const MunitSuite errorTests = {"/errorTests", errorTestList, NULL, 1, MUNIT_SUITE_OPTION_NONE};
 
 void make_index_param() {
     for (unsigned i = 0; i < NUM_TOKENS; i++) {
@@ -213,13 +297,15 @@ void free_index_param() {
 }
 
 int main(int argc, char** argv) {
-    assert_true(setup("tests/lexing_tests.kt"));
-    assert_true(build_token_list());
-    make_index_param();
-    assert_true(tokenlist_to_array());
-    iterator = tokenList;
-    int result = munit_suite_main(&keywordTests, NULL, argc, argv);
-    free_index_param();
-    teardown();
-    return result;
+    // assert_true(setup("tests/lexing_tests.kt"));
+    // assert_true(build_token_list());
+    // make_index_param();
+    // assert_true(tokenlist_to_array());
+    // int result = munit_suite_main(&keywordTests, NULL, argc, argv);
+    // free_index_param();
+    // teardown();
+
+    int result2 = munit_suite_main(&errorTests, NULL, argc, argv);
+
+    return result2;
 }

@@ -80,7 +80,7 @@ enum KotlinToken { // starting with tokens in k0; add 300 to line num to get cod
     LineStrText,
     LineStrEscapedChar,
     MultiLineStrText,
-    KO_THRESHOLD, // use this to check whether token is in k0
+    K0_THRESHOLD, // use this to check whether token is in k0
     ABSTRACT,
     ACTUAL,
     ANNOTATION,
@@ -156,6 +156,8 @@ enum KotlinToken { // starting with tokens in k0; add 300 to line num to get cod
     MultiLineStrQuote,
     ERROR_THRESHOLD,    // use this to tell if code is an error
     BAD_NUMBER_ERROR,
+    EMPTY_CHAR_ERROR,
+    LONG_CHAR_ERROR,
     BAD_CHAR_ERROR,
     BAD_ESCAPE_ERROR,
     UNFINISHED_STRING_ERROR,

@@ -18,13 +18,13 @@
     struct Token yytoken;
     char* yyfilename;
 
-    int getMode() {
+    int get_mode() {
         return YY_START;
     }
 
     int commentNestingNum = 0;
 
-    void pushComment() {
+    /* void pushComment() {
         commentNestingNum++;
     }
 
@@ -33,7 +33,7 @@
         if (commentNestingNum == 0) {
             BEGIN(0);
         }
-    }
+    } */
 
     // remember to free
     char* cpy(char* str) {
@@ -107,7 +107,7 @@
         return newstr;
     }
 
-    void setToken(int cat) {
+    void set_token(int cat) {
         yytoken.category = cat;
         yytoken.text = (char*)malloc((strlen(yytext)+1)*sizeof(char));
         if(!yytoken.text) {
@@ -195,200 +195,202 @@ escseq ({unicharlit}|{escident})
 mlstrquote ("\"\"\"[\"]*")
 
 %%
-<STRING_MODE>"\""                                                   { BEGIN(INITIAL); setToken(QUOTE_CLOSE); return QUOTE_CLOSE; }
-<STRING_MODE>{fieldident}                                           { setToken(LineStrRef); return LineStrRef; }
-<STRING_MODE>([^\\\"\n\$]*|\$)                                      { setToken(LineStrText); yytoken.sval = deescape(yytext); return LineStrText; }
-<STRING_MODE>({escident}|{unicharlit})                              { setToken(LineStrEscapedChar); char* escStr = deescape(yytext); yytoken.ival = escStr[0]; free(escStr); return LineStrEscapedChar; }
-<STRING_MODE>(\$\{)                                                 { setToken(LineStrExprStart); return LineStrExprStart; }
-<STRING_MODE>(\\.)                                                  { BEGIN(INITIAL); setToken(BAD_ESCAPE_ERROR); return BAD_ESCAPE_ERROR; }
-<STRING_MODE>{nl}                                                   { BEGIN(INITIAL); setToken(UNFINISHED_STRING_ERROR); return UNFINISHED_STRING_ERROR; }
+<STRING_MODE>"\""                                                   { BEGIN(INITIAL); set_token(QUOTE_CLOSE); return QUOTE_CLOSE; }
+<STRING_MODE>{fieldident}                                           { set_token(LineStrRef); return LineStrRef; }
+<STRING_MODE>([^\\\"\n\$]*|\$)                                      { set_token(LineStrText); yytoken.sval = deescape(yytext); return LineStrText; }
+<STRING_MODE>({escident}|{unicharlit})                              { set_token(LineStrEscapedChar); char* escStr = deescape(yytext); yytoken.ival = escStr[0]; free(escStr); return LineStrEscapedChar; }
+<STRING_MODE>(\$\{)                                                 { set_token(LineStrExprStart); return LineStrExprStart; }
+<STRING_MODE>(\\.)                                                  { BEGIN(INITIAL); set_token(BAD_ESCAPE_ERROR); return BAD_ESCAPE_ERROR; }
+<STRING_MODE>{nl}                                                   { BEGIN(INITIAL); set_token(UNFINISHED_STRING_ERROR); return UNFINISHED_STRING_ERROR; }
 
-<MULTILINE_STRING_MODE>{mlstrquote}?"\"\"\""                        { BEGIN(INITIAL); setToken(TRIPLE_QUOTE_CLOSE); return TRIPLE_QUOTE_CLOSE; }
-<MULTILINE_STRING_MODE>{mlstrquote}                                 { setToken(MultiLineStrQuote); return MultiLineStrQuote; }
-<MULTILINE_STRING_MODE>{fieldident}                                 { setToken(MultiLineStrRef); return MultiLineStrRef; }
-<MULTILINE_STRING_MODE>[^\"\$]*|\$                                  { setToken(MultiLineStrText); yytoken.sval = cpy(yytext); return MultiLineStrText; }
-<MULTILINE_STRING_MODE>(\$\{)                                       { setToken(MultiLineStrExprStart); return MultiLineStrExprStart; }
+<MULTILINE_STRING_MODE>{mlstrquote}?"\"\"\""                        { BEGIN(INITIAL); set_token(TRIPLE_QUOTE_CLOSE); return TRIPLE_QUOTE_CLOSE; }
+<MULTILINE_STRING_MODE>{mlstrquote}                                 { set_token(MultiLineStrQuote); return MultiLineStrQuote; }
+<MULTILINE_STRING_MODE>{fieldident}                                 { set_token(MultiLineStrRef); return MultiLineStrRef; }
+<MULTILINE_STRING_MODE>[^\"\$]*|\$                                  { set_token(MultiLineStrText); yytoken.sval = cpy(yytext); return MultiLineStrText; }
+<MULTILINE_STRING_MODE>(\$\{)                                       { set_token(MultiLineStrExprStart); return MultiLineStrExprStart; }
 
-<MULTILINE_COMMENT_MODE>(\*\/)                                      { char* newText = concat(commentBuffer, yytext); yytext = newText; free(commentBuffer); BEGIN(INITIAL); setToken(DelimitedComment); return DelimitedComment; }
+<MULTILINE_COMMENT_MODE>(\*\/)                                      { char* newText = concat(commentBuffer, yytext); yytext = newText; free(commentBuffer); BEGIN(INITIAL); set_token(DelimitedComment); return DelimitedComment; }
 <MULTILINE_COMMENT_MODE>([^\*\/]*)                                  { commentBuffer = concat(commentBuffer, yytext); return DelimitedCommentInProgress; }
-<MULTILINE_COMMENT_MODE>(.|\n)                                      { BEGIN(INITIAL); setToken(MULTILINE_COMMENT_ERROR); return MULTILINE_COMMENT_ERROR; }
+<MULTILINE_COMMENT_MODE>(.|\n)                                      { BEGIN(INITIAL); set_token(MULTILINE_COMMENT_ERROR); return MULTILINE_COMMENT_ERROR; }
 
 %{                                      
 // Tokens                                       
 
 // keywords                                     
 %}                                      
-"abstract"                                                          { setToken(ABSTRACT); return ABSTRACT; }
-"actual"                                                            { setToken(ACTUAL); return ACTUAL; }
-"annotation"                                                        { setToken(ANNOTATION); return ANNOTATION; }
-"as"                                                                { setToken(AS); return AS; }
-"as?"                                                               { setToken(AS_SAFE); return AS_SAFE; }
-"break"                                                             { setToken(BREAK); return BREAK; }
-"break@"{identifier}                                                { setToken(BREAK_AT); return BREAK_AT; }
-"by"                                                                { setToken(BY); return BY; }
-"catch"                                                             { setToken(CATCH); return CATCH; }
-"class"                                                             { setToken(CLASS); return CLASS; }
-"companion"                                                         { setToken(COMPANION); return COMPANION; }
-"const"                                                             { setToken(CONST); return CONST; }
-"continue"                                                          { setToken(CONTINUE); return CONTINUE; }
-"continue@"{identifier}                                             { setToken(CONTINUE_AT); return CONTINUE_AT; }
-"crossinline"                                                       { setToken(CROSSINLINE); return CROSSINLINE; }
-"data"                                                              { setToken(DATA); return DATA; }
-"delegate"                                                          { setToken(DELEGATE); return DELEGATE; }
-"do"                                                                { setToken(DO); return DO; }
-"dynamic"                                                           { setToken(DYNAMIC); return DYNAMIC; }
-"else"                                                              { setToken(ELSE); return ELSE; }
-"enum"                                                              { setToken(ENUM); return ENUM; }
-"expect"                                                            { setToken(EXPECT); return EXPECT; }
-"external"                                                          { setToken(EXTERNAL); return EXTERNAL; }
-"field"                                                             { setToken(FIELD); return FIELD; }
-"file"                                                              { setToken(FILE_KEYWORD); return FILE_KEYWORD; }
-"final"                                                             { setToken(FINAL); return FINAL; }
-"finally"                                                           { setToken(FINALLY); return FINALLY; }
-"for"                                                               { setToken(FOR); return FOR; }
-"fun"                                                               { setToken(FUN); return FUN; }
-"get"                                                               { setToken(GET); return GET; }
-"if"                                                                { setToken(IF); return IF; }
-"import"                                                            { setToken(IMPORT); return IMPORT; }
-"in"                                                                { setToken(IN); return IN; }
-"init"                                                              { setToken(INIT); return INIT; }
-"inline"                                                            { setToken(INLINE); return INLINE; }
-"infix"                                                             { setToken(INFIX); return INFIX; }
-"inner"                                                             { setToken(INNER); return INNER; }
-"interface"                                                         { setToken(INTERFACE); return INTERFACE; }
-"internal"                                                          { setToken(INTERNAL); return INTERNAL; }
-"is"                                                                { setToken(IS); return IS; }
-"lateinit"                                                          { setToken(LATEINIT); return LATEINIT; }
-"object"                                                            { setToken(OBJECT); return OBJECT; }
-"open"                                                              { setToken(OPEN); return OPEN; }
-"operator"                                                          { setToken(OPERATOR); return OPERATOR; }
-"out"                                                               { setToken(OUT); return OUT; }
-"override"                                                          { setToken(OVERRIDE); return OVERRIDE; }
-"noinline"                                                          { setToken(NOINLINE); return NOINLINE; }
-\!in({hidden}|{nl})                                                 { setToken(NOT_IN); return NOT_IN; }
-\!is({hidden}|{nl})                                                 { setToken(NOT_IS); return NOT_IS; }
-"param"                                                             { setToken(PARAM); return PARAM; }
-"private"                                                           { setToken(PRIVATE); return PRIVATE; }
-"protected"                                                         { setToken(PROTECTED); return PROTECTED; }
-"public"                                                            { setToken(PUBLIC); return PUBLIC; }
-"receiver"                                                          { setToken(RECEIVER); return RECEIVER; }
-"reified"                                                           { setToken(REIFIED); return REIFIED; }
-"return"                                                            { setToken(RETURN); return RETURN; }
-"return@"{identifier}                                               { setToken(RETURN_AT); return RETURN_AT; }
-"property"                                                          { setToken(PROPERTY); return PROPERTY; }
-"sealed"                                                            { setToken(SEALED); return SEALED; }
-"set"                                                               { setToken(SET); return SET; }
-"setparam"                                                          { setToken(SETPARAM); return SETPARAM; }
-"super"                                                             { setToken(SUPER); return SUPER; }
-"super@"{identifier}                                                { setToken(SUPER_AT); return SUPER_AT; }
-"suspend"                                                           { setToken(SUSPEND); return SUSPEND; }
-"tailrec"                                                           { setToken(TAILREC); return TAILREC; }
-"this"                                                              { setToken(THIS); return THIS; }
-"this@"{identifier}                                                 { setToken(THIS_AT); return THIS_AT; }
-"throw"                                                             { setToken(THROW); return THROW; }
-"try"                                                               { setToken(TRY); return TRY; }
-"typealias"                                                         { setToken(TYPE_ALIAS); return TYPE_ALIAS; }
-"typeof"                                                            { setToken(TYPEOF); return TYPEOF; }
-"val"                                                               { setToken(VAL); return VAL; }
-"var"                                                               { setToken(VAR); return VAR; }
-"vararg"                                                            { setToken(VARARG); return VARARG; }
-"when"                                                              { setToken(WHEN); return WHEN; }
-"while"                                                             { setToken(WHILE); return WHILE; }
+"abstract"                                                          { set_token(ABSTRACT); return ABSTRACT; }
+"actual"                                                            { set_token(ACTUAL); return ACTUAL; }
+"annotation"                                                        { set_token(ANNOTATION); return ANNOTATION; }
+"as"                                                                { set_token(AS); return AS; }
+"as?"                                                               { set_token(AS_SAFE); return AS_SAFE; }
+"break"                                                             { set_token(BREAK); return BREAK; }
+"break@"{identifier}                                                { set_token(BREAK_AT); return BREAK_AT; }
+"by"                                                                { set_token(BY); return BY; }
+"catch"                                                             { set_token(CATCH); return CATCH; }
+"class"                                                             { set_token(CLASS); return CLASS; }
+"companion"                                                         { set_token(COMPANION); return COMPANION; }
+"const"                                                             { set_token(CONST); return CONST; }
+"continue"                                                          { set_token(CONTINUE); return CONTINUE; }
+"continue@"{identifier}                                             { set_token(CONTINUE_AT); return CONTINUE_AT; }
+"crossinline"                                                       { set_token(CROSSINLINE); return CROSSINLINE; }
+"data"                                                              { set_token(DATA); return DATA; }
+"delegate"                                                          { set_token(DELEGATE); return DELEGATE; }
+"do"                                                                { set_token(DO); return DO; }
+"dynamic"                                                           { set_token(DYNAMIC); return DYNAMIC; }
+"else"                                                              { set_token(ELSE); return ELSE; }
+"enum"                                                              { set_token(ENUM); return ENUM; }
+"expect"                                                            { set_token(EXPECT); return EXPECT; }
+"external"                                                          { set_token(EXTERNAL); return EXTERNAL; }
+"field"                                                             { set_token(FIELD); return FIELD; }
+"file"                                                              { set_token(FILE_KEYWORD); return FILE_KEYWORD; }
+"final"                                                             { set_token(FINAL); return FINAL; }
+"finally"                                                           { set_token(FINALLY); return FINALLY; }
+"for"                                                               { set_token(FOR); return FOR; }
+"fun"                                                               { set_token(FUN); return FUN; }
+"get"                                                               { set_token(GET); return GET; }
+"if"                                                                { set_token(IF); return IF; }
+"import"                                                            { set_token(IMPORT); return IMPORT; }
+"in"                                                                { set_token(IN); return IN; }
+"init"                                                              { set_token(INIT); return INIT; }
+"inline"                                                            { set_token(INLINE); return INLINE; }
+"infix"                                                             { set_token(INFIX); return INFIX; }
+"inner"                                                             { set_token(INNER); return INNER; }
+"interface"                                                         { set_token(INTERFACE); return INTERFACE; }
+"internal"                                                          { set_token(INTERNAL); return INTERNAL; }
+"is"                                                                { set_token(IS); return IS; }
+"lateinit"                                                          { set_token(LATEINIT); return LATEINIT; }
+"object"                                                            { set_token(OBJECT); return OBJECT; }
+"open"                                                              { set_token(OPEN); return OPEN; }
+"operator"                                                          { set_token(OPERATOR); return OPERATOR; }
+"out"                                                               { set_token(OUT); return OUT; }
+"override"                                                          { set_token(OVERRIDE); return OVERRIDE; }
+"noinline"                                                          { set_token(NOINLINE); return NOINLINE; }
+\!in({hidden}|{nl})                                                 { set_token(NOT_IN); return NOT_IN; }
+\!is({hidden}|{nl})                                                 { set_token(NOT_IS); return NOT_IS; }
+"param"                                                             { set_token(PARAM); return PARAM; }
+"private"                                                           { set_token(PRIVATE); return PRIVATE; }
+"protected"                                                         { set_token(PROTECTED); return PROTECTED; }
+"public"                                                            { set_token(PUBLIC); return PUBLIC; }
+"receiver"                                                          { set_token(RECEIVER); return RECEIVER; }
+"reified"                                                           { set_token(REIFIED); return REIFIED; }
+"return"                                                            { set_token(RETURN); return RETURN; }
+"return@"{identifier}                                               { set_token(RETURN_AT); return RETURN_AT; }
+"property"                                                          { set_token(PROPERTY); return PROPERTY; }
+"sealed"                                                            { set_token(SEALED); return SEALED; }
+"set"                                                               { set_token(SET); return SET; }
+"setparam"                                                          { set_token(SETPARAM); return SETPARAM; }
+"super"                                                             { set_token(SUPER); return SUPER; }
+"super@"{identifier}                                                { set_token(SUPER_AT); return SUPER_AT; }
+"suspend"                                                           { set_token(SUSPEND); return SUSPEND; }
+"tailrec"                                                           { set_token(TAILREC); return TAILREC; }
+"this"                                                              { set_token(THIS); return THIS; }
+"this@"{identifier}                                                 { set_token(THIS_AT); return THIS_AT; }
+"throw"                                                             { set_token(THROW); return THROW; }
+"try"                                                               { set_token(TRY); return TRY; }
+"typealias"                                                         { set_token(TYPE_ALIAS); return TYPE_ALIAS; }
+"typeof"                                                            { set_token(TYPEOF); return TYPEOF; }
+"val"                                                               { set_token(VAL); return VAL; }
+"var"                                                               { set_token(VAR); return VAR; }
+"vararg"                                                            { set_token(VARARG); return VARARG; }
+"when"                                                              { set_token(WHEN); return WHEN; }
+"while"                                                             { set_token(WHILE); return WHILE; }
 
 %{                                      
 //operators                                     
 %}                                      
-"+"                                                                 { setToken(ADD); return ADD; }
-"-"                                                                 { setToken(SUB); return SUB; }
-"++"                                                                { setToken(INCR); return INCR; }
-"--"                                                                { setToken(DECR); return DECR; }
-"/"                                                                 { setToken(DIV); return DIV; }
-"*"                                                                 { setToken(MULT); return MULT; }
-"%"                                                                 { setToken(MOD); return MOD; }
-"&&"                                                                { setToken(CONJ); return CONJ; }
-"||"                                                                { setToken(DISJ); return DISJ; }
-"!"{hidden}                                                         { setToken(EXCL_WS); return EXCL_WS; }
-":"                                                                 { setToken(COLON); return COLON; }
-"!"                                                                 { setToken(EXCL_NO_WS); return EXCL_NO_WS; }
-"::"                                                                { setToken(COLONCOLON); return COLONCOLON; }
-";"                                                                 { setToken(SEMICOLON); return SEMICOLON; }
-";;"                                                                { setToken(DOUBLE_SEMICOLON); return DOUBLE_SEMICOLON; }
-"="                                                                 { setToken(ASSIGNMENT); return ASSIGNMENT; }
-"+="                                                                { setToken(ADD_ASSIGNMENT); return ADD_ASSIGNMENT; }
-"-="                                                                { setToken(SUB_ASSIGNMENT); return SUB_ASSIGNMENT; }
-"*="                                                                { setToken(MULT_ASSIGNMENT); return MULT_ASSIGNMENT; }
-"/="                                                                { setToken(DIV_ASSIGNMENT); return DIV_ASSIGNMENT; }
-"%="                                                                { setToken(MOD_ASSIGNMENT); return MOD_ASSIGNMENT; }
-"<"                                                                 { setToken(LANGLE); return LANGLE; }
-">"                                                                 { setToken(RANGLE); return RANGLE; }
-"<="                                                                { setToken(LE); return LE; }
-">="                                                                { setToken(GE); return GE; }
-"!="                                                                { setToken(EXCL_EQ); return EXCL_EQ; }
-"!=="                                                               { setToken(EXCL_EQEQ); return EXCL_EQEQ; }
-"=="                                                                { setToken(EQEQ); return EQEQ; }
-"==="                                                               { setToken(EQEQEQ); return EQEQEQ; }
-".."                                                                { setToken(RANGE); return RANGE; }
-"?"{hidden}                                                         { setToken(QUEST_WS); return QUEST_WS; }
-"?"                                                                 { setToken(QUEST_NO_WS); return QUEST_NO_WS; }
-"."                                                                 { setToken(DOT); return DOT; }
-","                                                                 { setToken(COMMA); return COMMA; }
-"("                                                                 { setToken(LPAREN); return LPAREN; }
-")"                                                                 { setToken(RPAREN); return RPAREN; }
-"["                                                                 { setToken(LSQUARE); return LSQUARE; }
-"]"                                                                 { setToken(RSQUARE); return RSQUARE; }
-"{"                                                                 { setToken(LCURL); return LCURL; }
-"}"                                                                 { setToken(RCURL); return RCURL; }
-"->"                                                                { setToken(ARROW); return ARROW; }
-"=>"                                                                { setToken(DOUBLE_ARROW); return DOUBLE_ARROW; }
-"#"                                                                 { setToken(HASH); return HASH; }
-"@"                                                                 { setToken(AT_BOTH_WS); return AT_BOTH_WS; }
-"@"({hidden}|{nl})                                                  { setToken(AT_POST_WS); return AT_POST_WS; }
-({hidden}|{nl})"@"                                                  { setToken(AT_PRE_WS); return AT_PRE_WS; }
-({hidden}|{nl})"@"({hidden}|{nl})                                   { setToken(AT_NO_WS); return AT_NO_WS; }
+"+"                                                                 { set_token(ADD); return ADD; }
+"-"                                                                 { set_token(SUB); return SUB; }
+"++"                                                                { set_token(INCR); return INCR; }
+"--"                                                                { set_token(DECR); return DECR; }
+"/"                                                                 { set_token(DIV); return DIV; }
+"*"                                                                 { set_token(MULT); return MULT; }
+"%"                                                                 { set_token(MOD); return MOD; }
+"&&"                                                                { set_token(CONJ); return CONJ; }
+"||"                                                                { set_token(DISJ); return DISJ; }
+"!"{hidden}                                                         { set_token(EXCL_WS); return EXCL_WS; }
+":"                                                                 { set_token(COLON); return COLON; }
+"!"                                                                 { set_token(EXCL_NO_WS); return EXCL_NO_WS; }
+"::"                                                                { set_token(COLONCOLON); return COLONCOLON; }
+";"                                                                 { set_token(SEMICOLON); return SEMICOLON; }
+";;"                                                                { set_token(DOUBLE_SEMICOLON); return DOUBLE_SEMICOLON; }
+"="                                                                 { set_token(ASSIGNMENT); return ASSIGNMENT; }
+"+="                                                                { set_token(ADD_ASSIGNMENT); return ADD_ASSIGNMENT; }
+"-="                                                                { set_token(SUB_ASSIGNMENT); return SUB_ASSIGNMENT; }
+"*="                                                                { set_token(MULT_ASSIGNMENT); return MULT_ASSIGNMENT; }
+"/="                                                                { set_token(DIV_ASSIGNMENT); return DIV_ASSIGNMENT; }
+"%="                                                                { set_token(MOD_ASSIGNMENT); return MOD_ASSIGNMENT; }
+"<"                                                                 { set_token(LANGLE); return LANGLE; }
+">"                                                                 { set_token(RANGLE); return RANGLE; }
+"<="                                                                { set_token(LE); return LE; }
+">="                                                                { set_token(GE); return GE; }
+"!="                                                                { set_token(EXCL_EQ); return EXCL_EQ; }
+"!=="                                                               { set_token(EXCL_EQEQ); return EXCL_EQEQ; }
+"=="                                                                { set_token(EQEQ); return EQEQ; }
+"==="                                                               { set_token(EQEQEQ); return EQEQEQ; }
+".."                                                                { set_token(RANGE); return RANGE; }
+"?"{hidden}                                                         { set_token(QUEST_WS); return QUEST_WS; }
+"?"                                                                 { set_token(QUEST_NO_WS); return QUEST_NO_WS; }
+"."                                                                 { set_token(DOT); return DOT; }
+","                                                                 { set_token(COMMA); return COMMA; }
+"("                                                                 { set_token(LPAREN); return LPAREN; }
+")"                                                                 { set_token(RPAREN); return RPAREN; }
+"["                                                                 { set_token(LSQUARE); return LSQUARE; }
+"]"                                                                 { set_token(RSQUARE); return RSQUARE; }
+"{"                                                                 { set_token(LCURL); return LCURL; }
+"}"                                                                 { set_token(RCURL); return RCURL; }
+"->"                                                                { set_token(ARROW); return ARROW; }
+"=>"                                                                { set_token(DOUBLE_ARROW); return DOUBLE_ARROW; }
+"#"                                                                 { set_token(HASH); return HASH; }
+"@"                                                                 { set_token(AT_BOTH_WS); return AT_BOTH_WS; }
+"@"({hidden}|{nl})                                                  { set_token(AT_POST_WS); return AT_POST_WS; }
+({hidden}|{nl})"@"                                                  { set_token(AT_PRE_WS); return AT_PRE_WS; }
+({hidden}|{nl})"@"({hidden}|{nl})                                   { set_token(AT_NO_WS); return AT_NO_WS; }
 
 %{              
 // literals             
 %}              
-{floatlit}|{doublelit}                                              { setToken(RealLiteral); yytoken.dval = strtod(yytext, NULL); return RealLiteral; }
-{intlit}                                                            { setToken(IntegerLiteral); yytoken.ival = strtol(yytext, NULL, 10); return IntegerLiteral; }
-{hexlit}                                                            { setToken(HexLiteral); yytoken.ival = strtol(yytext+2, NULL, 16); return HexLiteral; }
-{binlit}                                                            { setToken(BinLiteral); yytoken.ival = strtol(yytext+2, NULL, 2); return BinLiteral; }
-({intlit}|{hexlit}|{binlit})[uU][L]?                                { setToken(UnsignedLiteral); return UnsignedLiteral; }
-({intlit}|{hexlit}|{binlit})[L]                                     { setToken(LongLiteral); return LongLiteral; }
-({floatlit}|{doublelit}|{intlit}|{hexlit}|{binlit})({letter})+      { setToken(BAD_NUMBER_ERROR); return BAD_NUMBER_ERROR; }
-(true|false)                                                        { setToken(BooleanLiteral); return BooleanLiteral; }
-"null"                                                              { setToken(NullLiteral); return NullLiteral; }
-\'{unicharlit}\'                                                    { setToken(UnicodeChar); return UnicodeChar; }
-\'{escident}\'                                                      { setToken(CharacterLiteral); char* escStr = deescape(yytext); yytoken.ival = escStr[1]; free(escStr); return CharacterLiteral; }
-\'[^\r\n\'\\]\'                                                     { setToken(CharacterLiteral); yytoken.ival = yytext[1]; return CharacterLiteral; }
-\'\\.\'                                                             { setToken(BAD_ESCAPE_ERROR); return BAD_ESCAPE_ERROR; }
-\'[.\n]+\'                                                          { setToken(BAD_CHAR_ERROR); return BAD_CHAR_ERROR; }
+{floatlit}|{doublelit}                                              { set_token(RealLiteral); yytoken.dval = strtod(yytext, NULL); return RealLiteral; }
+{intlit}                                                            { set_token(IntegerLiteral); yytoken.ival = strtol(yytext, NULL, 10); return IntegerLiteral; }
+{hexlit}                                                            { set_token(HexLiteral); yytoken.ival = strtol(yytext+2, NULL, 16); return HexLiteral; }
+{binlit}                                                            { set_token(BinLiteral); yytoken.ival = strtol(yytext+2, NULL, 2); return BinLiteral; }
+({intlit}|{hexlit}|{binlit})[uU][L]?                                { set_token(UnsignedLiteral); return UnsignedLiteral; }
+({intlit}|{hexlit}|{binlit})[L]                                     { set_token(LongLiteral); return LongLiteral; }
+({floatlit}|{doublelit}|{intlit}|{hexlit}|{binlit})({letter})+      { set_token(BAD_NUMBER_ERROR); return BAD_NUMBER_ERROR; }
+(true|false)                                                        { set_token(BooleanLiteral); return BooleanLiteral; }
+"null"                                                              { set_token(NullLiteral); return NullLiteral; }
+\'{unicharlit}\'                                                    { set_token(UnicodeChar); return UnicodeChar; }
+\'{escident}\'                                                      { set_token(CharacterLiteral); char* escStr = deescape(yytext); yytoken.ival = escStr[1]; free(escStr); return CharacterLiteral; }
+\'[^\r\n\'\\]\'                                                     { set_token(CharacterLiteral); yytoken.ival = yytext[1]; return CharacterLiteral; }
+\'\\.\'                                                             { set_token(BAD_ESCAPE_ERROR); return BAD_ESCAPE_ERROR; }
+\'[^\'][^\']+\'                                                    { set_token(LONG_CHAR_ERROR); return LONG_CHAR_ERROR; }
+\'[\r\n\'\\]\'                                                          { set_token(BAD_CHAR_ERROR); return BAD_CHAR_ERROR; }
+\'\'                                                                { set_token(EMPTY_CHAR_ERROR); return EMPTY_CHAR_ERROR; }
 
-\'                                                                  { setToken(SINGLE_QUOTE); return SINGLE_QUOTE; }
-"..."                                                               { setToken(RESERVED); return RESERVED; }
+\'                                                                  { set_token(SINGLE_QUOTE); return SINGLE_QUOTE; }
+"..."                                                               { set_token(RESERVED); return RESERVED; }
 
 %{
 // whitespace
 %}
-\#\![^\r\n]*                                                        { setToken(ShebangLine); return ShebangLine; }
-(\/\*)                                                              { commentBuffer = "/*"; BEGIN(MULTILINE_COMMENT_MODE); setToken(DelimitedCommentInProgress); return DelimitedCommentInProgress; }
-{linecom}                                                           { setToken(LineComment); return LineComment; }
-{ws}                                                                { setToken(WS); return WS; }
-{nl}                                                                { setToken(NL); return NL; }
+\#\![^\r\n]*                                                        { set_token(ShebangLine); return ShebangLine; }
+(\/\*)                                                              { commentBuffer = "/*"; BEGIN(MULTILINE_COMMENT_MODE); set_token(DelimitedCommentInProgress); return DelimitedCommentInProgress; }
+{linecom}                                                           { set_token(LineComment); return LineComment; }
+{ws}                                                                { set_token(WS); return WS; }
+{nl}                                                                { set_token(NL); return NL; }
 
 %{
 // strings
 %}
-\"                                                                  { BEGIN(STRING_MODE); setToken(QUOTE_OPEN); return QUOTE_OPEN; }
-\"\"\"                                                              { BEGIN(MULTILINE_STRING_MODE); setToken(TRIPLE_QUOTE_OPEN); return TRIPLE_QUOTE_OPEN; }
+\"                                                                  { BEGIN(STRING_MODE); set_token(QUOTE_OPEN); return QUOTE_OPEN; }
+\"\"\"                                                              { BEGIN(MULTILINE_STRING_MODE); set_token(TRIPLE_QUOTE_OPEN); return TRIPLE_QUOTE_OPEN; }
 
 %{
 // identifiers
 %}
-{identifier}                                                        { setToken(IDENTIFIER); return IDENTIFIER; }
+{identifier}                                                        { set_token(IDENTIFIER); return IDENTIFIER; }
 
 %{
 // default
 %}
-.|\n                                                                { setToken(LEXICAL_ERROR); return LEXICAL_ERROR; }
+.|\n                                                                { set_token(LEXICAL_ERROR); return LEXICAL_ERROR; }
 %%

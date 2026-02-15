@@ -18,7 +18,9 @@ enum Status {
 };
 
 void print_error(int code);
-bool initialize_lex(char* filename);
+void print_token_list();
+bool initialize_yytoken();
+bool initialize_file(char* filename);
 struct TokenList* allocate_token();
 enum Status check_token(int code);
 void free_tokens();
