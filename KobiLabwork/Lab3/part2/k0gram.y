@@ -168,53 +168,321 @@
     // C code
 %}
 %%
+kotlinFile
+  : shebangLine? fileAnnotation* packageHeader EOF
+  ;
+
+script
+  : shebangLine? fileAnnotation* packageHeader (statement semi)* EOF
+  ;
+
+shebangLine
+  : ShebangLine
+  ;
+
+fileAnnotation
+  : FILE_KEYWORD COLON
+  ;
+
+packageHeader
+  : (PACKAGE identifier semi?)?
+  ;
+
+declaration
+  : classDeclaration
+  | functionDeclaration
+  | propertyDeclaration
+  ;
+
+classDeclaration
+  : modifiers? (CLASS | (FUN?))
+    simpleIdentifier typeParameters?
+    primaryConstructor?
+    typeConstraints?
+    (classBody | enumClassBody)?
+  ;
+
+primaryConstructor
+  : (modifiers? CONSTRUCTOR)? classParameters
+  ;
+
+classBody
+  : LCURL classMemberDeclarations RCURL
+  ;
+
+classParameters
+  : LPAREN (classParameter (COMMA classParameter)* commaOrEmpty)? RPAREN
+  ;
+
+classParameter
+  : modifiers? (VAL | VAR)? simpleIdentifier COLON type (ASSIGNMENT expression)?
+  ;
+
+typeParameters
+  : LANGLE typeParameter (COMMA typeParameter)* commaOrEmpty RANGLE
+  ;
+
+typeParameter
+  : typeParameterModifiers? simpleIdentifier (COLON type)?
+  ;
+
+typeConstraints
+  : WHERE typeConstraint (COMMA typeConstraint)*
+  ;
+
+typeConstraint
+  : simpleIdentifier COLON type
+  ;
+
+classMemberDeclarations
+  : (classMemberDeclaration semis?)*
+  ;
+
+classMemberDeclaration
+  : declaration
+  | secondaryConstructor
+  ;
+
+functionValueParameters
+  : LPAREN (functionValueParameter (COMMA functionValueParameter)* commaOrEmpty)? RPAREN
+  ;
+
+functionValueParameter
+  : parameterModifiers? parameter (ASSIGNMENT expression)?
+  ;
+
+functionDeclaration
+  : modifiers? FUN typeParameters?
+    (receiverType DOT)?
+    simpleIdentifier functionValueParameters
+    (COLON type)? typeConstraints?
+    functionBody?
+  ;
+
+functionBody
+  : block
+  | ASSIGNMENT expression
+  ;
+
+variableDeclaration
+  : simpleIdentifier (COLON type)?
+  ;
+
+multiVariableDeclaration
+  : LPAREN variableDeclaration (COMMA variableDeclaration)* commaOrEmpty RPAREN
+  ;
+
+propertyDeclaration
+  : modifiers? (VAL | VAR) typeParameters?
+    (receiverType DOT)?
+    (multiVariableDeclaration | variableDeclaration)
+    typeConstraints?
+    ((ASSIGNMENT expression))? SEMICOLON?
+  ;
+
+parametersWithOptionalType
+  : LPAREN
+    (functionValueParameterWithOptionalType (COMMA functionValueParameterWithOptionalType)* commaOrEmpty)? RPAREN
+  ;
+
+functionValueParameterWithOptionalType
+  : parameterModifiers? parameterWithOptionalType (ASSIGNMENT expression)?
+  ;
+
+parameterWithOptionalType
+  : simpleIdentifier (COLON type)?
+  ;
+
+parameter
+  : simpleIdentifier COLON type
+  ;
+
+enumClassBody
+  : LCURL enumEntries? (SEMICOLON classMemberDeclarations)? RCURL
+  ;
+
+enumEntries
+  : enumEntry (COMMA enumEntry)* commaOrEmpty
+  ;
+
+enumEntry
+  : modifiers? simpleIdentifier valueArguments? classBody?
+  ;
+
+type
+  : typeModifiers?
+    (functionType | parenthesizedType | nullableType | typeReference)
+  ;
+
+typeReference
+  : userType
+  ;
+
+nullableType
+  : (typeReference | parenthesizedType) quest+
+  ;
+
+quest
+  : QUEST_NO_WS
+  | QUEST_WS
+  ;
+
+simpleUserType
+  : simpleIdentifier typeArguments?
+  ;
+
+typeProjection
+  : typeProjectionModifiers? type
+  | MULT
+  ;
+
+typeProjectionModifiers
+  : typeProjectionModifier+
+  ;
+
+typeProjectionModifier
+  : varianceModifier
+  ;
+
+functionType
+  : (receiverType DOT)? functionTypeParameters ARROW type
+  ;
+
+functionTypeParameters
+  : LPAREN (parameter | type)? (COMMA (parameter | type))* commaOrEmpty RPAREN
+  ;
+
+parenthesizedType
+  : LPAREN type RPAREN
+  ;
+
+receiverType
+  : typeModifiers? (parenthesizedType | nullableType | typeReference)
+  ;
+
+parenthesizedUserType
+  : LPAREN (userType | parenthesizedUserType) RPAREN
+  ;
+
+statements
+  : (statement (semis statement)*)? semis?
+  ;
+
+statement
+  : (declaration | assignment | loopStatement | expression)
+  ;
+
+controlStructureBody
+  : block
+  | statement
+  ;
+
+block
+  : LCURL statements RCURL
+  ;
+
+loopStatement
+  : forStatement
+  | whileStatement
+  | doWhileStatement
+  ;
+
+forStatement
+  : FOR
+    LPAREN (variableDeclaration | multiVariableDeclaration) IN expression RPAREN
+    controlStructureBody?
+  ;
+
+whileStatement
+  : WHILE LPAREN expression RPAREN (controlStructureBody | SEMICOLON)
+  ;
+
+doWhileStatement
+  : DO controlStructureBody? WHILE LPAREN expression RPAREN
+  ;
+
+assignment
+  : ((directlyAssignableExpression ASSIGNMENT) | (assignableExpression)) expression
+  ;
+
+semi
+  : SEMICOLON ;
+
+semiOrEmpty
+  : SEMICOLON
+  | ;
+
+semis
+  : semi+ ;
+
 expression
   : disjunction ;
 
 disjunction
-  : conjunction (DISJ conjunction)* ;
+  : conjunction
+  | disjunction DISJ conjunction ;
 
 conjunction
-  : equality (CONJ equality)* ;
+  : equality
+  | conjunction CONJ equality ;
 
 equality
-  : comparison (equalityOperator comparison)* ;
+  : comparison
+  | equality equalityOperator comparison ;
 
 comparison
-  : genericCallLikeComparison (comparisonOperator genericCallLikeComparison)* ;
+  : genericCallLikeComparison
+  | comparison comparisonOperator genericCallLikeComparison ;
 
 genericCallLikeComparison
-   : infixOperation callSuffix* ;
+   : infixOperation 
+   | genericCallLikeComparison callSuffix ;
 
 infixOperation
-   : elvisExpression ((inOperator elvisExpression) | (isOperator type))* ;
+   : elvisExpression
+   | infixOperation infixSuffix ;
+
+infixSuffix
+  : inOperator elvisExpression
+  | isOperator type ;
 
 elvisExpression
-   : infixFunctionCall (elvis infixFunctionCall)* ;
+   : infixFunctionCall
+   | elvisExpression elvis infixFunctionCall ;
 
 elvis
    : QUEST_NO_WS COLON ;
 
 infixFunctionCall
-   : rangeExpression (simpleIdentifier rangeExpression)* ;
+   : rangeExpression
+   | infixFunctionCall simpleIdentifier rangeExpression ;
 
 rangeExpression
-   : additiveExpression ((RANGE | RANGE LANGLE) additiveExpression)* ;
+   : additiveExpression
+   | rangeExpression rangeOperator additiveExpression;
+
+rangeOperator
+  : RANGE
+  | RANGE LANGLE ;
 
 additiveExpression
-   : multiplicativeExpression (additiveOperator multiplicativeExpression)* ;
+   : multiplicativeExpression 
+   | additiveExpression additiveOperator multiplicativeExpression ;
 
 multiplicativeExpression
-   : prefixUnaryExpression (multiplicativeOperator prefixUnaryExpression)* ;
+   : prefixUnaryExpression
+   | multiplicativeExpression multiplicativeOperator prefixUnaryExpression ;
 
 prefixUnaryExpression
-   : unaryPrefix* postfixUnaryExpression ;
+   : postfixUnaryExpression 
+   | unaryPrefix prefixUnaryExpression ;
 
 unaryPrefix
    : prefixUnaryOperator ;
 
 postfixUnaryExpression
-   : primaryExpression postfixUnarySuffix* ;
+   : primaryExpression
+   | postfixUnaryExpression postfixUnarySuffix ;
 
 postfixUnarySuffix
    : postfixUnaryOperator
@@ -244,22 +512,59 @@ assignableSuffix
   | navigationSuffix ;
 
 indexingSuffix
-   : LSQUARE expression (COMMA expression)* COMMA? RSQUARE ;
+   : LSQUARE expression commaExpressionsOrEmpty commaOrEmpty RSQUARE ;
 
 navigationSuffix
-   : memberAccessOperator (simpleIdentifier | parenthesizedExpression | CLASS) ;
+   : memberAccessOperator navSuffixSuffix ;
+
+navSuffixSuffix
+  : simpleIdentifier
+  | parenthesizedExpression
+  | CLASS ;
 
 callSuffix
-   : typeArguments? (valueArguments) ;
+   : typeArgumentsOrEmpty valueArguments ;
+
+typeArgumentsOrEmpty
+  : typeArguments
+  | ;
 
 typeArguments
-   : LANGLE typeProjection (COMMA typeProjection)* COMMA? RANGLE ;
+   : LANGLE typeProjection commaTypeProjsOrEmpty commaOrEmpty RANGLE ;
+
+commaTypeProjsOrEmpty
+  : commaTypeProjs
+  | ;
+
+commaTypeProjs
+  : COMMA typeProjection
+  | commaTypeProjs COMMA typeProjection ;
 
 valueArguments
-   : LPAREN (valueArgument (COMMA valueArgument)* COMMA?)? RPAREN ;
+   : LPAREN valueArgsOrEmpty RPAREN ;
+
+valueArgsOrEmpty
+  : valueArgument commaValueArgsOrempty commaOrEmpty
+  | ;
+
+commaValueArgsOrEmpty
+  : commaValueArgs
+  | ;
+
+commaValueArgs
+  : COMMA valueArgument
+  | commaValueArgs COMMA valueArgument ;
 
 valueArgument
-   : (simpleIdentifier ASSIGNMENT)? MULT? expression ;
+   : identAssignOrEmpty nultOrEmpty expression ;
+
+multOrEmpty
+  : MULT
+  | ;
+
+identAssignOrEmpty
+  : simpleIdentifier ASSIGNMENT
+  | ;
 
 primaryExpression
    : parenthesizedExpression
@@ -276,7 +581,19 @@ parenthesizedExpression
    : LPAREN expression RPAREN ;
 
 collectionLiteral
-   : LSQUARE (expression (COMMA expression)* COMMA?)? RSQUARE ;
+   : LSQUARE collectionLiteralContentOrEmpty RSQUARE ;
+
+collectionLiteralContentOrEmpty
+   : expression commaExpressionsOrEmpty commaOrEmpty
+   | ;
+
+commaExpressionsOrEmpty
+  : commaExpressions
+  | ;
+
+commaExpressions
+  : COMMA expression
+  | commaExpressions COMMA expression ;
 
 literalConstant
    : BooleanLiteral
@@ -292,11 +609,26 @@ stringLiteral
   | multiLineStringLiteral ;
 
 lineStringLiteral
-   : QUOTE_OPEN (lineStringContent)* QUOTE_CLOSE ;
+   : QUOTE_OPEN lineStringContentsOrEmpty QUOTE_CLOSE ;
+
+lineStringContentsOrEmpty
+  : lineStringContents
+  | ;
+
+lineStringContents
+   : lineStringContent
+   | lineStringContents lineStringContent ;
 
 multiLineStringLiteral
-   : TRIPLE_QUOTE_OPEN (multiLineStringContent)*
-    TRIPLE_QUOTE_CLOSE ;
+   : TRIPLE_QUOTE_OPEN multilineStringContentsOrEmpty TRIPLE_QUOTE_CLOSE ;
+
+multilineStringContentsOrEmpty
+  : multilineStringContents
+  | ;
+
+multilineStringContents
+   : multiLineStringContent
+   | multilineStringContents multiLineStringContent ;
 
 lineStringContent
    : LineStrText
@@ -309,18 +641,53 @@ thisExpression
    : THIS ;
 
 ifExpression
-   : IF LPAREN expression RPAREN
-    (controlStructureBody | (controlStructureBody? SEMICOLON? ELSE (controlStructureBody | SEMICOLON)) | SEMICOLON) ;
+   : IF LPAREN expression RPAREN ifBody;
 
-whenSubject
-   : LPAREN (VAL variableDeclaration ASSIGNMENT)? expression RPAREN ;
+ifBody
+   : ifBlock
+   | controlStructureBodyOrEmpty elseBody ;
+
+controlStructureBodyOrEmpty
+  : controlStructureBody
+  | ;
+
+elseBody
+   : semiOrEmpty ELSE ifBlock ;
+
+ifBlock
+   : controlStructureBody
+   | SEMICOLON ;
+
+whenSubjectOrEmpty
+   : LPAREN whenDeclarationOrEmpty expression RPAREN 
+   | ;
+
+whenDeclarationOrEmpty
+   : VAL variableDeclaration ASSIGNMENT
+   | ;
 
 whenExpression
-   : WHEN whenSubject? LCURL whenEntry* RCURL ;
+   : WHEN whenSubjectOrEmpty LCURL whenEntriesOrEmpty RCURL ;
+
+whenEntriesOrEmpty
+  : whenEntries
+  | ;
+
+whenEntries
+   : whenEntry
+   | whenEntries whenEntry ;
 
 whenEntry
-   : whenCondition (COMMA whenCondition)* COMMA? ARROW controlStructureBody semi?
-  | ELSE ARROW controlStructureBody semi? ;
+   : whenConditions commaOrEmpty ARROW controlStructureBody semiOrEmpty
+   | ELSE ARROW controlStructureBody semiOrEmpty;
+
+whenConditions
+   : whenCondition
+   | whenConditions COMMA whenCondition ;
+
+commaOrEmpty
+  : COMMA
+  | ;
 
 whenCondition
    : expression
@@ -334,7 +701,8 @@ typeTest
    : isOperator type ;
 
 jumpExpression
-   : RETURN expression?
+   : RETURN
+   | RETURN expression
   | CONTINUE
   | BREAK ;
 
@@ -392,15 +760,13 @@ excl
 
 memberAccessOperator
    : DOT
-  | safeNav
-  | COLONCOLON ;
+  | safeNav;
 
 safeNav
    : QUEST_NO_WS DOT ;
 
-Modifiers
 modifiers
-   : modifier+ ;
+   : modifier | modifiers modifier ;
 
 parameterModifiers
    : parameterModifier+ ;
@@ -423,7 +789,7 @@ varianceModifier
   | OUT ;
 
 typeParameterModifiers
-   : typeParameterModifier+ ;
+   : typeParameterModifier | typeParameterModifiers typeParameterModifier ;
 
 typeParameterModifier
    : varianceModifier ;
@@ -435,4 +801,5 @@ simpleIdentifier
   | WHERE ;
 
 identifier
-   : simpleIdentifier (DOT simpleIdentifier)* ;
+   : simpleIdentifier | identifier DOT simpleIdentifier ;
+   
