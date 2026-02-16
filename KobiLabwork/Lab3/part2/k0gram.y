@@ -134,6 +134,7 @@
 %token THROW
 %token TRY
 %token TYPE_ALIAS
+%token VALUE
 %token VARARG
 %token EXCL_WS
 %token COLONCOLON
@@ -167,3 +168,271 @@
     // C code
 %}
 %%
+expression
+  : disjunction ;
+
+disjunction
+  : conjunction (DISJ conjunction)* ;
+
+conjunction
+  : equality (CONJ equality)* ;
+
+equality
+  : comparison (equalityOperator comparison)* ;
+
+comparison
+  : genericCallLikeComparison (comparisonOperator genericCallLikeComparison)* ;
+
+genericCallLikeComparison
+   : infixOperation callSuffix* ;
+
+infixOperation
+   : elvisExpression ((inOperator elvisExpression) | (isOperator type))* ;
+
+elvisExpression
+   : infixFunctionCall (elvis infixFunctionCall)* ;
+
+elvis
+   : QUEST_NO_WS COLON ;
+
+infixFunctionCall
+   : rangeExpression (simpleIdentifier rangeExpression)* ;
+
+rangeExpression
+   : additiveExpression ((RANGE | RANGE LANGLE) additiveExpression)* ;
+
+additiveExpression
+   : multiplicativeExpression (additiveOperator multiplicativeExpression)* ;
+
+multiplicativeExpression
+   : prefixUnaryExpression (multiplicativeOperator prefixUnaryExpression)* ;
+
+prefixUnaryExpression
+   : unaryPrefix* postfixUnaryExpression ;
+
+unaryPrefix
+   : prefixUnaryOperator ;
+
+postfixUnaryExpression
+   : primaryExpression postfixUnarySuffix* ;
+
+postfixUnarySuffix
+   : postfixUnaryOperator
+  | typeArguments
+  | callSuffix
+  | indexingSuffix
+  | navigationSuffix ;
+
+directlyAssignableExpression
+   : postfixUnaryExpression assignableSuffix
+  | simpleIdentifier
+  | parenthesizedDirectlyAssignableExpression ;
+
+parenthesizedDirectlyAssignableExpression
+   : LPAREN directlyAssignableExpression RPAREN ;
+
+assignableExpression
+   : prefixUnaryExpression
+  | parenthesizedAssignableExpression ;
+
+parenthesizedAssignableExpression
+   : LPAREN assignableExpression RPAREN ;
+
+assignableSuffix
+   : typeArguments
+  | indexingSuffix
+  | navigationSuffix ;
+
+indexingSuffix
+   : LSQUARE expression (COMMA expression)* COMMA? RSQUARE ;
+
+navigationSuffix
+   : memberAccessOperator (simpleIdentifier | parenthesizedExpression | CLASS) ;
+
+callSuffix
+   : typeArguments? (valueArguments) ;
+
+typeArguments
+   : LANGLE typeProjection (COMMA typeProjection)* COMMA? RANGLE ;
+
+valueArguments
+   : LPAREN (valueArgument (COMMA valueArgument)* COMMA?)? RPAREN ;
+
+valueArgument
+   : (simpleIdentifier ASSIGNMENT)? MULT? expression ;
+
+primaryExpression
+   : parenthesizedExpression
+  | simpleIdentifier
+  | literalConstant
+  | stringLiteral
+  | collectionLiteral
+  | thisExpression
+  | ifExpression
+  | whenExpression
+  | jumpExpression ;
+
+parenthesizedExpression
+   : LPAREN expression RPAREN ;
+
+collectionLiteral
+   : LSQUARE (expression (COMMA expression)* COMMA?)? RSQUARE ;
+
+literalConstant
+   : BooleanLiteral
+  | IntegerLiteral
+  | HexLiteral
+  | BinLiteral
+  | CharacterLiteral
+  | RealLiteral
+  | NullLiteral ;
+
+stringLiteral
+   : lineStringLiteral
+  | multiLineStringLiteral ;
+
+lineStringLiteral
+   : QUOTE_OPEN (lineStringContent)* QUOTE_CLOSE ;
+
+multiLineStringLiteral
+   : TRIPLE_QUOTE_OPEN (multiLineStringContent)*
+    TRIPLE_QUOTE_CLOSE ;
+
+lineStringContent
+   : LineStrText
+  | LineStrEscapedChar ;
+
+multiLineStringContent
+   : MultiLineStrText ;
+
+thisExpression
+   : THIS ;
+
+ifExpression
+   : IF LPAREN expression RPAREN
+    (controlStructureBody | (controlStructureBody? SEMICOLON? ELSE (controlStructureBody | SEMICOLON)) | SEMICOLON) ;
+
+whenSubject
+   : LPAREN (VAL variableDeclaration ASSIGNMENT)? expression RPAREN ;
+
+whenExpression
+   : WHEN whenSubject? LCURL whenEntry* RCURL ;
+
+whenEntry
+   : whenCondition (COMMA whenCondition)* COMMA? ARROW controlStructureBody semi?
+  | ELSE ARROW controlStructureBody semi? ;
+
+whenCondition
+   : expression
+  | rangeTest
+  | typeTest ;
+
+rangeTest
+   : inOperator expression ;
+
+typeTest
+   : isOperator type ;
+
+jumpExpression
+   : RETURN expression?
+  | CONTINUE
+  | BREAK ;
+
+assignmentAndOperator
+   : ADD_ASSIGNMENT
+  | SUB_ASSIGNMENT
+  | MULT_ASSIGNMENT
+  | DIV_ASSIGNMENT
+  | MOD_ASSIGNMENT ;
+
+equalityOperator
+   : EXCL_EQ
+  | EXCL_EQEQ
+  | EQEQ
+  | EQEQEQ ;
+
+comparisonOperator
+   : LANGLE
+  | RANGLE
+  | LE
+  | GE ;
+
+inOperator
+   : IN
+  | NOT_IN ;
+
+isOperator
+   : IS
+  | NOT_IS ;
+
+additiveOperator
+   : ADD
+  | SUB ;
+
+multiplicativeOperator
+   : MULT
+  | DIV
+  | MOD ;
+
+prefixUnaryOperator
+   : INCR
+  | DECR
+  | SUB
+  | ADD
+  | excl ;
+
+postfixUnaryOperator
+   : INCR
+  | DECR
+  | EXCL_NO_WS excl ;
+
+excl
+   : EXCL_NO_WS
+  | EXCL_WS ;
+
+memberAccessOperator
+   : DOT
+  | safeNav
+  | COLONCOLON ;
+
+safeNav
+   : QUEST_NO_WS DOT ;
+
+Modifiers
+modifiers
+   : modifier+ ;
+
+parameterModifiers
+   : parameterModifier+ ;
+
+modifier
+   : classModifier
+  | visibilityModifier ;
+
+classModifier
+   : ENUM ;
+
+visibilityModifier
+   : PUBLIC
+  | PRIVATE
+  | INTERNAL
+  | PROTECTED ;
+
+varianceModifier
+   : IN
+  | OUT ;
+
+typeParameterModifiers
+   : typeParameterModifier+ ;
+
+typeParameterModifier
+   : varianceModifier ;
+
+simpleIdentifier
+   : Identifier
+  | PRIVATE
+  | PROTECTED
+  | WHERE ;
+
+identifier
+   : simpleIdentifier (DOT simpleIdentifier)* ;
