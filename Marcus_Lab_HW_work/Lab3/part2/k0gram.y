@@ -169,11 +169,14 @@
 %%
 
 kotlinFile
-  : shebangLine? fileAnnotation* packageHeader EOF
+  : shebangLine? fileAnnotation kotlinFile? packageHeader? EOF?
+  | fileAnnotation
   ;
 
 script
-  : shebangLine? fileAnnotation* packageHeader (statement semi)* EOF
+  : shebangLine? fileAnnotation kotlinFile? packageHeader? statement semi kotlinFile EOF?
+  | fileAnnotation
+  | statement semi
   ;
 
 shebangLine
@@ -185,7 +188,7 @@ fileAnnotation
   ;
 
 packageHeader
-  : ('package' identifier semi?)?
+  : PACKAGE? identifier? semi?
   ;
 
 declaration
@@ -195,15 +198,14 @@ declaration
   ;
 
 classDeclaration
-  : modifiers? (CLASS | (FUN?))
-    simpleIdentifier typeParameters?
-    primaryConstructor?
-    typeConstraints?
-    (classBody | enumClassBody)?
+  : modifiers? CLASS simpleIdentifier typeParameters? primaryConstructor? typeConstraints? classBody? 
+  | modifiers? CLASS simpleIdentifier typeParameters? primaryConstructor? typeConstraints? enumClassBody?
+  | modifiers? FUN? simpleIdentifier typeParameters? primaryConstructor? typeConstraints? classBody? 
+  | modifiers? FUN? simpleIdentifier typeParameters? primaryConstructor? typeConstraints? classBody?
   ;
 
 primaryConstructor
-  : (modifiers? 'constructor')? classParameters
+  : modifiers? 'constructor'? classParameters
   ;
 
 classBody
@@ -211,23 +213,25 @@ classBody
   ;
 
 classParameters
-  : LPAREN (classParameter (COMMA classParameter)* COMMA?)? RPAREN
+  : LPAREN? classParameter? COMMA? classParameters? COMMA? RPAREN?
+  | classParameter?
   ;
 
 classParameter
-  : modifiers? (VAL | VAR)? simpleIdentifier COLON type ('=' expression)?
+  : modifiers? VAL? simpleIdentifier COLON type ASSIGNMENT? expression? | modifiers? VAR? simpleIdentifier COLON type ASSIGNMENT? expression?
   ;
 
 typeParameters
-  : LANGLE typeParameter (COMMA typeParameter)* COMMA? RANGLE
+  : LANGLE? typeParameter COMMA? typeParameters? COMMA? RANGLE?
+  | typeParameter COMMA?
   ;
 
 typeParameter
-  : typeParameterModifiers? simpleIdentifier (COLON type)?
+  : typeParameterModifiers? simpleIdentifier COLON? type?
   ;
 
 typeConstraints
-  : 'where' typeConstraint (COMMA typeConstraint)*
+  : 'where'? typeConstraint? COMMA typeConstraints
   ;
 
 typeConstraint
@@ -235,7 +239,7 @@ typeConstraint
   ;
 
 classMemberDeclarations
-  : (classMemberDeclaration semis?)*
+  : classMemberDeclaration semis? | classMemberDeclaration semis? classMemberDeclarations
   ;
 
 classMemberDeclaration
@@ -244,53 +248,55 @@ classMemberDeclaration
   ;
 
 functionValueParameters
-  : LPAREN (functionValueParameter (COMMA functionValueParameter)* COMMA?)? RPAREN
+  : LPAREN? functionValueParameter COMMA? functionValueParameters? COMMA? RPAREN?
+  | functionValueParameter
   ;
 
 functionValueParameter
-  : parameterModifiers? parameter ('=' expression)?
+  : parameterModifiers? parameter ASSIGNMENT? expression?
   ;
 
 functionDeclaration
   : modifiers? FUN typeParameters?
-    (receiverType DOT)?
+    receiverType? DOT?
     simpleIdentifier functionValueParameters
-    (COLON type)? typeConstraints?
+    COLON? type? typeConstraints?
     functionBody?
   ;
 
 functionBody
   : block
-  | '=' expression
+  | ASSIGNMENT expression
   ;
 
 variableDeclaration
-  : simpleIdentifier (COLON type)?
+  : simpleIdentifier COLON type?
   ;
 
 multiVariableDeclaration
-  : LPAREN variableDeclaration (COMMA variableDeclaration)* COMMA? RPAREN
+  : LPAREN? variableDeclaration COMMA? multiVariableDeclaration? COMMA? RPAREN?
+  | variableDeclaration
   ;
 
 propertyDeclaration
-  : modifiers? (VAL | VAR) typeParameters?
-    (receiverType DOT)?
-    (multiVariableDeclaration | variableDeclaration)
-    typeConstraints?
-    (('=' expression))? SEMICOLON?
+  : modifiers? VAL typeParameters? receiverType? DOT? multiVariableDeclaration typeConstraints? ASSIGNMENT? expression? SEMICOLON?
+  | modifiers? VAL typeParameters? receiverType? DOT? variableDeclaration typeConstraints? ASSIGNMENT? expression? SEMICOLON?
+  | modifiers? VAR typeParameters? receiverType? DOT? multiVariableDeclaration typeConstraints? ASSIGNMENT? expression? SEMICOLON?
+  | modifiers? VAR typeParameters? receiverType? DOT? variableDeclaration typeConstraints? ASSIGNMENT? expression? SEMICOLON?
   ;
 
 parametersWithOptionalType
-  : LPAREN
-    (functionValueParameterWithOptionalType (COMMA functionValueParameterWithOptionalType)* COMMA?)? RPAREN
+  : LPAREN?
+    functionValueParameterWithOptionalType? COMMA? parametersWithOptionalType? COMMA? RPAREN?
+  | functionValueParameterWithOptionalType
   ;
 
 functionValueParameterWithOptionalType
-  : parameterModifiers? parameterWithOptionalType ('=' expression)?
+  : parameterModifiers? parameterWithOptionalType ASSIGNMENT? expression?
   ;
 
 parameterWithOptionalType
-  : simpleIdentifier (COLON type)?
+  : simpleIdentifier COLON? type?
   ;
 
 parameter
@@ -298,11 +304,11 @@ parameter
   ;
 
 enumClassBody
-  : LCURL enumEntries? (SEMICOLON classMemberDeclarations)? RCURL
+  : LCURL enumEntries? SEMICOLON? classMemberDeclarations? RCURL
   ;
 
 enumEntries
-  : enumEntry (COMMA enumEntry)* COMMA?
+  : enumEntry COMMA enumEntries COMMA? | enumEntry COMMA?
   ;
 
 enumEntry
@@ -310,8 +316,8 @@ enumEntry
   ;
 
 type
-  : typeModifiers?
-    (functionType | parenthesizedType | nullableType | typeReference | definitelyNonNullableType)
+  : typeModifiers? functionType | typeModifiers? parenthesizedType | typeModifiers? nullableType 
+  | typeModifiers? typeReference
   ;
 
 typeReference
@@ -319,7 +325,7 @@ typeReference
   ;
 
 nullableType
-  : (typeReference | parenthesizedType) quest+
+  : typeReference quest+ | parenthesizedType quest+
   ;
 
 quest
@@ -345,11 +351,16 @@ typeProjectionModifier
   ;
 
 functionType
-  : (receiverType DOT)? functionTypeParameters ARROW type
+  : receiverType? DOT? functionTypeParameters ARROW type
   ;
 
 functionTypeParameters
-  : LPAREN (parameter | type)? (COMMA (parameter | type))* COMMA? RPAREN
+  : LPAREN? type COMMA? parameter? functionTypeParameters? COMMA? RPAREN?
+  | LPAREN? type COMMA? type? functionTypeParameters? COMMA? RPAREN?
+  | LPAREN? parameter COMMA? parameter? functionTypeParameters? COMMA? RPAREN?
+  | LPAREN? parameter COMMA? type? functionTypeParameters? COMMA? RPAREN?
+  | parameter
+  | type
   ;
 
 parenthesizedType
@@ -357,24 +368,19 @@ parenthesizedType
   ;
 
 receiverType
-  : typeModifiers? (parenthesizedType | nullableType | typeReference)
+  : typeModifiers? parenthesizedType | typeModifiers? nullableType | typeModifiers? typeReference
   ;
 
 parenthesizedUserType
-  : LPAREN (userType | parenthesizedUserType) RPAREN
-  ;
-
-definitelyNonNullableType
-  : typeModifiers? (userType | parenthesizedUserType) '&' typeModifiers?
-    (userType | parenthesizedUserType)
+  : LPAREN userType RPAREN | LPAREN parenthesizedUserType RPAREN
   ;
 
 statements
-  : (statement (semis statement)*)? semis?
+  : statement? semis? statement? semis? | statement? semis? statements? semis?
   ;
 
 statement
-  : (declaration | assignment | loopStatement | expression)
+  : declaration | assignment | loopStatement | expression
   ;
 
 controlStructureBody
@@ -394,12 +400,12 @@ loopStatement
 
 forStatement
   : FOR
-    LPAREN (variableDeclaration | multiVariableDeclaration) IN expression RPAREN
+    LPAREN variableDeclaration IN expression RPAREN | FOR LPAREN multiVariableDeclaration IN expression RPAREN
     controlStructureBody?
   ;
 
 whileStatement
-  : WHILE LPAREN expression RPAREN (controlStructureBody | SEMICOLON)
+  : WHILE LPAREN expression RPAREN controlStructureBody | WHILE LPAREN expression RPAREN SEMICOLON
   ;
 
 doWhileStatement
@@ -407,13 +413,13 @@ doWhileStatement
   ;
 
 assignment
-  : ((directlyAssignableExpression '=') | (assignableExpression)) expression
+  : directlyAssignableExpression ASSIGNMENT expression | assignableExpression expression
   ;
 
 semi
-  : 
+  : SEMICOLON
   ;
 
 semis
-  : 
+  : SEMICOLON
   ;
