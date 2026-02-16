@@ -14,6 +14,8 @@ extern struct Token yytoken;
 extern FILE* yyin;
 extern char* yyfilename;
 
+// TEST LEXING ENTIRE FILE
+
 struct Token expectedTokens[NUM_TOKENS] = {
     {303, "class", 1, "tests/lexing_tests.kt", 0, 0, NULL},
     {375, "Dragon", 1, "tests/lexing_tests.kt", 0, 0, NULL},         
@@ -137,65 +139,185 @@ struct Token expectedTokens[NUM_TOKENS] = {
     {353, "}", 34, "tests/lexing_tests.kt", 0, 0, NULL}
 };
 
-struct Token actualTokens[NUM_TOKENS];
-char* indexParam[NUM_TOKENS+1];
+char* filenameParam[] = {
+    "tests/lexing_tests.kt", NULL
+};
 
-bool tokenlist_to_array() {
-    struct TokenList* node = tokenList;
-    for (unsigned i = 0; i < NUM_TOKENS; i++) {
-        if (!node) return false;
-        actualTokens[i] = node->t;
-        node = node->next;
-    }
-    return true;
-}
-
-MunitParameterEnum params[] = {
-    { "token", indexParam },
+MunitParameterEnum lex_whole_file_params[] = {
+    { "filename", filenameParam },
     { NULL, NULL }
 };
 
-MunitResult token_matches(const MunitParameter params[], void* user_data_or_fixture) {
-    int index = atoi(munit_parameters_get(params, "token"));
-    assert_int(index, >=, 0);
-    assert_int(index, <, NUM_TOKENS);
-    struct Token expected = expectedTokens[index];
-    assert_int(expected.category, >, 300);
-    struct Token actual = actualTokens[index];
-    assert_int(actual.category, >, 300);
-    assert_int(expected.category, ==, actual.category);
-    assert_string_equal(expected.text, actual.text);
-    assert_int(expected.lineno, ==, actual.lineno);
-    assert_string_equal(expected.filename, actual.filename);
-    switch(expected.category) {
+void assert_token_equal(struct Token t1, struct Token t2) {
+    assert_int(t1.category, ==, t2.category);
+    assert_string_equal(t1.text, t2.text);
+    assert_int(t1.lineno, ==, t2.lineno);
+    assert_string_equal(t1.filename, t2.filename);
+    switch(t1.category) {
         case IntegerLiteral:
         case HexLiteral:
         case BinLiteral:
         case CharacterLiteral:
         case LineStrEscapedChar:
-            assert_int(expected.ival, ==, actual.ival);
+            assert_int(t1.ival, ==, t2.ival);
             break;
         case LineStrText:
         case MultiLineStrText:
-            assert_string_equal(expected.sval, actual.sval);
+            assert_string_equal(t1.sval, t2.sval);
             break;
         case RealLiteral:
-            assert_double_equal(expected.dval, actual.dval, 4);
+            assert_double_equal(t1.dval, t2.dval, 4);
             break;
         default:
             
     }
+}
+
+MunitResult lex_whole_file(const MunitParameter params[], void* user_data_or_fixture) {
+    struct TokenList* node = tokenList;
+    int index = 0;
+    while (node) {
+        assert_int(index, <, NUM_TOKENS);
+        struct Token expected = expectedTokens[index];
+        struct Token actual = node->t;
+        assert_token_equal(expected, actual);
+        node = node->next;
+        index++;
+    }
+    assert_int(index, ==, NUM_TOKENS);
+
     return MUNIT_OK;
 }
 
-void* token_matches_setup(const MunitParameter params[], void* user_data) {
-    int index = atoi(munit_parameters_get(params, "token"));
-    printf("%-3d %-20s ", expectedTokens[index].category, expectedTokens[index].text);
+void* lex_whole_file_setup(const MunitParameter params[], void* user_data_or_fixture) {
+    char filename[128];
+    strcpy(filename, munit_parameters_get(params, "filename"));
+    assert_true(setup(filename));
+    assert_true(build_token_list());
     return NULL;
 }
 
+void lex_whole_file_teardown(void* fixture) {
+    teardown();
+}
+
+MunitTest lexFileTestList[] = {
+    {"/lexWholeFile", lex_whole_file, lex_whole_file_setup, lex_whole_file_teardown, MUNIT_TEST_OPTION_NONE, lex_whole_file_params}
+};
+
+static const MunitSuite lexWholeFileTests = {"/lexWholeFileTests", lexFileTestList, NULL, 1, MUNIT_SUITE_OPTION_NONE};
+
+// TOKEN UNIT TESTING
+
+struct TokenList* find_token(int indexOfToken) {
+    int index = 0;
+    struct TokenList* node = tokenList;
+    while (index < indexOfToken) {
+        node = node->next;
+        assert_not_null(node);
+    }
+    return node;
+}
+
+void test_token(char* test, struct Token expected, int indexOfToken) {
+    strcpy(testString, test);
+    yyin = fmemopen(testString, strlen(testString), "r");
+    assert_not_null(yyin);
+    assert_true(build_token_list());
+    print_token_list();
+    assert_not_null(tokenList);
+
+    struct TokenList* node = find_token(indexOfToken);
+    assert_token_equal(expected, node->t);
+}
+
+// --- TOKEN TESTS ---
+
+MunitResult break_token(const MunitParameter params[], void* user_data_or_fixture) {
+    struct Token expected = {BREAK, "break", 1, "token_tests", 0, 0, NULL};
+    test_token("        break;", expected, 0);
+    return MUNIT_OK;
+}
+
+MunitResult class_token(const MunitParameter params[], void* user_data_or_fixture) {
+    struct Token expected = {CLASS, "class", 1, "token_tests", 0, 0, NULL};
+    test_token("class Dragon {\n", expected, 0);
+    return MUNIT_OK;
+}
+
+MunitResult continue_token(const MunitParameter params[], void* user_data_or_fixture) {
+    struct Token expected = {CONTINUE, "continue", 1, "token_tests", 0, 0, NULL};
+    test_token("        continue\n", expected, 0);
+    return MUNIT_OK;
+}
+
+MunitResult do_token(const MunitParameter params[], void* user_data_or_fixture) {
+    struct Token expected = {DO, "do", 1, "token_tests", 0, 0, NULL};
+    test_token("do {\n", expected, 0);
+    return MUNIT_OK;
+}
+
+MunitResult else_token(const MunitParameter params[], void* user_data_or_fixture) {
+    struct Token expected = {ELSE, "else", 1, "token_tests", 0, 0, NULL};
+    test_token("\nelse {\n", expected, 0);
+    return MUNIT_OK;
+}
+
+MunitResult enum_token(const MunitParameter params[], void* user_data_or_fixture) {
+    struct Token expected = {ENUM, "enum", 1, "token_tests", 0, 0, NULL};
+    test_token("enum class WingType {\n", expected, 0);
+    return MUNIT_OK;
+}
+
+MunitResult for_token(const MunitParameter params[], void* user_data_or_fixture) {
+    struct Token expected = {FOR, "for", 1, "token_tests", 0, 0, NULL};
+    test_token("for (i in map) {\n", expected, 0);
+    return MUNIT_OK;
+}
+
+MunitResult fun_token(const MunitParameter params[], void* user_data_or_fixture) {
+    struct Token expected = {FUN, "fun", 1, "token_tests", 0, 0, NULL};
+    test_token("fun main() {\n", expected, 0);
+    return MUNIT_OK;
+}
+
+MunitResult if_token(const MunitParameter params[], void* user_data_or_fixture) {
+    struct Token expected = {IF, "if", 1, "token_tests", 0, 0, NULL};
+    test_token("if (3 < 4) {\n", expected, 0);
+    return MUNIT_OK;
+}
+
+// setup called before each token test
+void* token_setup(const MunitParameter params[], void* user_data) {
+    initialize_yytoken();
+    yyfilename = "token_tests";
+    tokenList = NULL;
+    return NULL;
+}
+
+// teardown called after each token test
+void token_teardown(void* fixture) {
+    teardown();
+}
+
+MunitTest tokenTestList[] = {
+    {"/breakToken", break_token, token_setup, token_teardown, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/classToken", class_token, token_setup, token_teardown, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/continueToken", continue_token, token_setup, token_teardown, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/doToken", do_token, token_setup, token_teardown, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/elseToken", else_token, token_setup, token_teardown, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/enumToken", enum_token, token_setup, token_teardown, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/forToken", for_token, token_setup, token_teardown, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/funToken", fun_token, token_setup, token_teardown, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/ifToken", if_token, token_setup, token_teardown, MUNIT_TEST_OPTION_NONE, NULL},
+};
+
+static const MunitSuite tokenTests = {"/tokenTests", tokenTestList, NULL, 1, MUNIT_SUITE_OPTION_NONE};
+
+// ERROR TESTING
+
 // error test helper function
-void check_error(char* test, int code) {
+void test_error(char* test, int code) {
     strcpy(testString, test);
     yyin = fmemopen(testString, strlen(testString), "r");
     assert_not_null(yyin);
@@ -205,47 +327,47 @@ void check_error(char* test, int code) {
 
 // --- ERROR TESTS ---
 MunitResult int_number_error(const MunitParameter params[], void* user_data_or_fixture) {
-    check_error("val x = 300gargoyle\n", BAD_NUMBER_ERROR);
+    test_error("val x = 300gargoyle\n", BAD_NUMBER_ERROR);
     return MUNIT_OK;
 }
 
 MunitResult hex_number_error(const MunitParameter params[], void* user_data_or_fixture) {
-    check_error("val z = 0x33man\n", BAD_NUMBER_ERROR);
+    test_error("val z = 0x33man\n", BAD_NUMBER_ERROR);
     return MUNIT_OK;
 }
 
 MunitResult char_too_long_error(const MunitParameter params[], void* user_data_or_fixture) {
-    check_error("val x = 'toolong'\n", LONG_CHAR_ERROR);
+    test_error("val x = 'toolong'\n", LONG_CHAR_ERROR);
     return MUNIT_OK;
 }
 
 MunitResult empty_char_error(const MunitParameter params[], void* user_data_or_fixture) {
-    check_error("val x = ''\n", EMPTY_CHAR_ERROR);
+    test_error("val x = ''\n", EMPTY_CHAR_ERROR);
     return MUNIT_OK;
 }
 
 MunitResult bad_char_error(const MunitParameter params[], void* user_data_or_fixture) {
-    check_error("val x = '\\'\n", BAD_CHAR_ERROR);
+    test_error("val x = '\\'\n", BAD_CHAR_ERROR);
     return MUNIT_OK;
 }
 
 MunitResult invalid_escape_char_error(const MunitParameter params[], void* user_data_or_fixture) {
-    check_error("val esc = '\\g'\n", BAD_ESCAPE_ERROR);
+    test_error("val esc = '\\g'\n", BAD_ESCAPE_ERROR);
     return MUNIT_OK;
 }
 
 MunitResult invalid_escape_str_error(const MunitParameter params[], void* user_data_or_fixture) {
-    check_error("val esc = \"string with \\j\"\n", BAD_ESCAPE_ERROR);
+    test_error("val esc = \"string with \\j\"\n", BAD_ESCAPE_ERROR);
     return MUNIT_OK;
 }
 
 MunitResult str_no_end_nl_error(const MunitParameter params[], void* user_data_or_fixture) {
-    check_error("val str = \"non-ending\n", UNFINISHED_STRING_ERROR);
+    test_error("val str = \"non-ending\n", UNFINISHED_STRING_ERROR);
     return MUNIT_OK;
 }
 
 MunitResult str_no_end_error(const MunitParameter params[], void* user_data_or_fixture) {
-    check_error("val str = \"super non-ending", UNFINISHED_STRING_ERROR);
+    test_error("val str = \"super non-ending", UNFINISHED_STRING_ERROR);
     return MUNIT_OK;
 }
 
@@ -262,10 +384,6 @@ void error_teardown(void* fixture) {
     teardown();
 }
 
-MunitTest keywordTestList[] = {
-    {"/tokenMatches", token_matches, token_matches_setup, NULL, MUNIT_TEST_OPTION_NONE, params}
-};
-
 MunitTest errorTestList[] = {
     {"/intNumberError", int_number_error, error_setup, error_teardown, MUNIT_TEST_OPTION_NONE, NULL},
     {"/hexNumberError", hex_number_error, error_setup, error_teardown, MUNIT_TEST_OPTION_NONE, NULL},
@@ -278,34 +396,12 @@ MunitTest errorTestList[] = {
     {"/eofBeforeStringEndError", str_no_end_error, error_setup, error_teardown, MUNIT_TEST_OPTION_NONE, NULL},
 };
 
-// static const MunitSuite keywordTests = {"/keywordTests", keywordTestList, NULL, 1, MUNIT_SUITE_OPTION_NONE};
 static const MunitSuite errorTests = {"/errorTests", errorTestList, NULL, 1, MUNIT_SUITE_OPTION_NONE};
 
-void make_index_param() {
-    for (unsigned i = 0; i < NUM_TOKENS; i++) {
-        char* str = (char*)malloc(sizeof(char)*4);
-        sprintf(str, "%d", i);
-        indexParam[i] = str;
-    }
-    indexParam[NUM_TOKENS] = NULL;
-}
-
-void free_index_param() {
-    for (unsigned i = 0; i < NUM_TOKENS; i++) {
-        free(indexParam[i]);
-    }
-}
-
 int main(int argc, char** argv) {
-    // assert_true(setup("tests/lexing_tests.kt"));
-    // assert_true(build_token_list());
-    // make_index_param();
-    // assert_true(tokenlist_to_array());
-    // int result = munit_suite_main(&keywordTests, NULL, argc, argv);
-    // free_index_param();
-    // teardown();
+    int lexWholeFileResult = munit_suite_main(&lexWholeFileTests, NULL, argc, argv);
+    int tokenResult = munit_suite_main(&tokenTests, NULL, argc, argv);
+    int errorResult = munit_suite_main(&errorTests, NULL, argc, argv);
 
-    int result2 = munit_suite_main(&errorTests, NULL, argc, argv);
-
-    return result2;
+    return lexWholeFileResult && tokenResult && errorResult;
 }

@@ -5,7 +5,6 @@ enum KotlinToken { // starting with tokens in k0; add 300 to line num to get cod
     DO,
     ELSE,
     ENUM,
-    FILE_KEYWORD,
     FOR,
     FUN,
     IF,
@@ -80,7 +79,6 @@ enum KotlinToken { // starting with tokens in k0; add 300 to line num to get cod
     TRIPLE_QUOTE_CLOSE,
     LineStrText,
     LineStrEscapedChar,
-    MultiLineStrQuote,
     MultiLineStrText,
     KO_THRESHOLD, // use this to check whether token is in k0
     ABSTRACT,
@@ -101,6 +99,7 @@ enum KotlinToken { // starting with tokens in k0; add 300 to line num to get cod
     EXPECT,
     EXTERNAL,
     FIELD,
+    FILE_KEYWORD,
     FINAL,
     FINALLY,
     GET,
@@ -135,6 +134,7 @@ enum KotlinToken { // starting with tokens in k0; add 300 to line num to get cod
     THROW,
     TRY,
     TYPE_ALIAS,
+    VALUE,
     VARARG,
     EXCL_WS, // operators
     COLONCOLON,
@@ -152,6 +152,7 @@ enum KotlinToken { // starting with tokens in k0; add 300 to line num to get cod
     UnicodeChar,
     LineStrRef, // strings
     LineStrExprStart,
+    MultiLineStrQuote,
     MultiLineStrRef,
     MultiLineStrExprStart,
     ERROR_THRESHOLD,    // use this to tell if code is an error

@@ -4,6 +4,7 @@
 #include <stdbool.h>
 #include <stdlib.h>
 #include <ctype.h>
+#include <string.h>
 #include "lex.h"
 
 extern int yylineno;
@@ -63,7 +64,8 @@ bool initialize_yytoken() {
 }
 
 bool initialize_file(char* filename) {
-    yyfilename = filename;
+    yyfilename = (char*)malloc(strlen(filename)+1);
+    strcpy(yyfilename, filename);
     yyin = fopen(filename, "r");
     if(!yyin) {
         printf("Error: Invalid filename");
