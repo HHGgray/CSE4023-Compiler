@@ -193,10 +193,10 @@ declaration
   | propertyDeclaration ;
 
 classDeclaration
-  : modifiersOrEmpty CLASS simpleIdentifier typeParameters? primaryConstructor? typeConstraints? classBodyOrEmpty 
-  | modifiersOrEmpty CLASS simpleIdentifier typeParameters? primaryConstructor? typeConstraints? enumclassBodyOrEmpty
-  | modifiersOrEmpty FUN? simpleIdentifier typeParameters? primaryConstructor? typeConstraints? classBodyOrEmpty 
-  | modifiersOrEmpty FUN? simpleIdentifier typeParameters? primaryConstructor? typeConstraints? classBodyOrEmpty
+  : modifiersOrEmpty CLASS simpleIdentifier primaryConstructor? typeConstraints? classBodyOrEmpty 
+  | modifiersOrEmpty CLASS simpleIdentifier primaryConstructor? typeConstraints? enumclassBodyOrEmpty
+  | modifiersOrEmpty FUN? simpleIdentifier primaryConstructor? typeConstraints? classBodyOrEmpty 
+  | modifiersOrEmpty FUN? simpleIdentifier primaryConstructor? typeConstraints? classBodyOrEmpty
   ;
 
 primaryConstructor
@@ -207,7 +207,7 @@ classBodyOrEmpty
   | ;
 
 classBody
-  : LCURL classMemberDeclarations RCURL ;
+  : LCURL classMemberDeclarationsOrEmpty RCURL ;
 
 classParameters
   : LPAREN? classParameter? commaOrEmpty classParameters? commaOrEmpty RPAREN?
@@ -215,9 +215,6 @@ classParameters
 
 classParameter
   : modifiersOrEmpty VAL? simpleIdentifier COLON type ASSIGNMENT? expression? | modifiersOrEmpty VAR? simpleIdentifier COLON type ASSIGNMENT? expression\? ;
-
-typeParameters
-  : LANGLE typeParamList commaOrEmpty RANGLE ;
 
 langleOrEmpty
   : LANGLE
@@ -230,11 +227,12 @@ typeParamList
 typeParameter
   : simpleIdentifier COLON? type? ;
 
-typeConstraints
-  : WHERE? typeConstraint? COMMA typeConstraints ;
-
 typeConstraint
   : simpleIdentifier COLON type ;
+
+classMemberDeclarationsOrEmpty
+  : classMemberDeclarations
+  | ;
 
 classMemberDeclarations
   : classMemberDeclaration semisOrEmpty | classMemberDeclaration semisOrEmpty classMemberDeclarations ;
@@ -250,35 +248,53 @@ functionValueParameter
   : parameter ASSIGNMENT? expression\? ;
 
 functionDeclaration
-  : modifiersOrEmpty FUN typeParameters?
+  : modifiersOrEmpty FUN
     receiverType? DOT?
     simpleIdentifier functionValueParameters
-    COLON? type? typeConstraints?
-    functionBody\? ;
+    COLON? type?
+    functionBody? ;
 
 functionBody
   : block
   | ASSIGNMENT expression ;
 
+anyVariableDeclaration
+  : variableDeclaration
+  | multiVariableDeclaration ;
+
 variableDeclaration
-  : simpleIdentifier COLON type\? ;
+  : simpleIdentifier COLON type ;
 
 multiVariableDeclaration
-  : LPAREN? variableDeclaration commaOrEmpty multiVariableDeclaration? commaOrEmpty RPAREN?
-  | variableDeclaration ;
+  : LPAREN variableDeclaration commaVarDecsOrEmpty commaOrEmpty RPAREN ;
+
+commaVarDecsOrEmpty
+  : commaVarDecs
+  | ;
+
+commaVarDecs
+  : COMMA variableDeclaration
+  | commaVarDecs COMMA variableDeclaration
 
 propertyDeclaration
-  : modifiersOrEmpty VAL typeParameters? receiverType? DOT? multiVariableDeclaration typeConstraints? ASSIGNMENT? expression? semiOrEmpty
-  | modifiersOrEmpty VAL typeParameters? receiverType? DOT? variableDeclaration typeConstraints? ASSIGNMENT? expression? semiOrEmpty
-  | modifiersOrEmpty VAR typeParameters? receiverType? DOT? multiVariableDeclaration typeConstraints? ASSIGNMENT? expression? semiOrEmpty
-  | modifiersOrEmpty VAR typeParameters? receiverType? DOT? variableDeclaration typeConstraints? ASSIGNMENT? expression? semiOrEmpty
-  ;
+  : modifiersOrEmpty valOrVar anyVariableDeclaration assignmentExpressionOrEmpty semiOrEmpty ;
+
+assignmentExpressionOrEmpty
+  : assignmentExpression
+  | ;
+
+assignmentExpression
+  : ASSIGNMENT expression ;
+
+valOrVar
+  : VAL
+  | VAR ;
 
 parameter
   : simpleIdentifier COLON type ;
 
 enumClassBody
-  : LCURL enumEntriesOrEmpty semiOrEmpty classMemberDeclarations? RCURL ;
+  : LCURL enumEntriesOrEmpty semiOrEmpty classMemberDeclarationsOrEmpty RCURL ;
 
 enumEntriesOrEmpty
   : enumEntries
@@ -394,10 +410,14 @@ forStatement
     controlStructureBodyOrEmpty ;
 
 whileStatement
-  : WHILE LPAREN expression RPAREN controlStructureBody | WHILE LPAREN expression RPAREN SEMICOLON ;
+  : WHILE LPAREN expression RPAREN controlStructureBodyOrSemi ;
+
+controlStructureBodyOrSemi
+  : controlStructureBody
+  | semi ;
 
 doWhileStatement
-  : DO controlStructureBody? WHILE LPAREN expression RPAREN ;
+  : DO controlStructureBodyOrEmpty WHILE LPAREN expression RPAREN ;
 
 assignment
   : directlyAssignableExpression ASSIGNMENT expression | assignableExpression expression ;
