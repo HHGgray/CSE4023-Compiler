@@ -21,28 +21,11 @@
 %token VAR
 %token WHEN
 %token WHILE
-%left ADD
-%left SUB
 %token INCR
 %token DECR
-%left DIV
-%left MULT
-%left MOD
-%left CONJ
-%left DISJ
 %token EXCL_NO_WS
 %token COLON
 %token SEMICOLON
-%right ASSIGNMENT
-%right ADD_ASSIGNMENT
-%right SUB_ASSIGNMENT
-%right MULT_ASSIGNMENT
-%right DIV_ASSIGNMENT
-%right MOD_ASSIGNMENT
-%token LANGLE
-%token RANGLE
-%token LE
-%token GE
 %token DOT
 %token COMMA
 %token LPAREN
@@ -51,11 +34,6 @@
 %token RSQUARE
 %token LCURL
 %token RCURL
-%token EXCL_EQ
-%token EXCL_EQEQ
-%token EQEQ
-%token EQEQEQ
-%token RANGE
 %token QUEST_WS
 %token QUEST_NO_WS
 %token ARROW
@@ -165,6 +143,31 @@
 %token MULTILINE_COMMENT_ERROR
 %token MEMORY_ERROR
 %token LEXICAL_ERROR
+
+%left ADD
+%left SUB
+%left DIV
+%left MULT
+%left MOD
+%left CONJ
+%left DISJ
+%left RANGE
+%left EXCL_EQ
+%left EXCL_EQEQ
+%left EQEQ
+%left EQEQEQ
+%left LANGLE
+%left RANGLE
+%left LE
+%left GE
+
+%right ASSIGNMENT
+%right ADD_ASSIGNMENT
+%right SUB_ASSIGNMENT
+%right MULT_ASSIGNMENT
+%right DIV_ASSIGNMENT
+%right MOD_ASSIGNMENT
+
 %{
   #include <stdio.h>
   int yylex (void);
@@ -184,22 +187,20 @@ script
   : importList scriptStatements YYEOF ;
 
 importList
-  : importHeadersOrEmpty ;
-
-importHeadersOrEmpty
-  : importHeaders
+  : importHeaders 
   | ;
+
 
 importHeaders
   : importHeader
   | importHeaders importHeader ;
 
 importHeader
-  : IMPORT identifier dotStarOrEmpty semiOrEmpty ;
+  : IMPORT identifier DOT MULT semi 
+  | IMPORT identifier semi
+  | IMPORT identifier DOT MULT
+  | IMPORT identifier;
 
-dotStarOrEmpty
-  : DOT MULT
-  | ;
 
 scriptStatements
   : statement semi
@@ -210,7 +211,8 @@ topLevelObjects
   | topLevelObjects topLevelObject ;
 
 topLevelObject
-  : topLevelDeclaration semisOrEmpty ;
+  : topLevelDeclaration semis 
+  | topLevelDeclaration ;
 
 topLevelDeclaration
   : declaration
@@ -222,73 +224,59 @@ declaration
   | propertyDeclaration ;
 
 classDeclaration
-  : CLASS simpleIdentifier primaryConstructorOrEmpty classBodyOrEmpty ;
-
-primaryConstructorOrEmpty
-  : primaryConstructor
-  | ;
+  : CLASS simpleIdentifier primaryConstructor classBody
+  | CLASS simpleIdentifier primaryConstructor
+  | CLASS simpleIdentifier classBody
+  | CLASS simpleIdentifier ;
 
 primaryConstructor
   : classParameters ;
 
-classBodyOrEmpty
-  : classBody
-  | ;
-
 classBody
-  : LCURL classMemberDeclarationsOrEmpty RCURL ;
+  : LCURL classMemberDeclarations RCURL 
+  | LCURL RCURL ;
 
 classParameters
-  : LPAREN classParameterListOrEmpty RPAREN ;
-
-classParameterListOrEmpty
-  : classParameterList
-  | ;
+  : LPAREN classParameterList RPAREN 
+  | LPAREN RPAREN ;
 
 classParameterList
-  : classParameter commaOrEmpty
-  | classParameter COMMA classParameterList ;
+  : classParameter COMMA
+  | classParameter COMMA classParameterList
+  | classParameter ;
 
 classParameter
-  : valOrVar simpleIdentifier typeSpecifier assignmentExpressionOrEmpty ;
-
-classMemberDeclarationsOrEmpty
-  : classMemberDeclarations
-  | ;
+  : valOrVar simpleIdentifier typeSpecifier assignmentExpression 
+  | valOrVar simpleIdentifier typeSpecifier ;
 
 classMemberDeclarations
-  : classMemberDeclaration semisOrEmpty | classMemberDeclaration semisOrEmpty classMemberDeclarations ;
+  : classMemberDeclaration semis | classMemberDeclaration semis classMemberDeclarations 
+  | classMemberDeclaration | classDeclaration classMemberDeclarations;
 
 classMemberDeclaration
   : declaration ;
 
 functionValueParameters
-  : LPAREN functionValueParamListOrEmpty RPAREN ;
-
-functionValueParamListOrEmpty
-  : functionValueParamList
-  | ;
+  : LPAREN functionValueParamList RPAREN 
+  | LPAREN RPAREN ;
 
 functionValueParamList
-  : functionValueParameter commaOrEmpty
-  | functionValueParameter COMMA functionValueParamList;
+  : functionValueParameter COMMA
+  | functionValueParameter COMMA functionValueParamList 
+  | functionValueParameter ;
 
 functionValueParameter
-  : parameter assignmentExpressionOrEmpty ;
+  : parameter assignableExpression
+  | parameter ;
 
 functionDeclaration
-  : FUN simpleIdentifier functionValueParameters typeSpecifierOrEmpty functionBodyOrEmpty ;
-
-typeSpecifierOrEmpty
-  : typeSpecifier
-  | ;
+  : FUN simpleIdentifier functionValueParameters typeSpecifier functionBody 
+  | FUN simpleIdentifier functionValueParameters functionBody
+  | FUN simpleIdentifier functionValueParameters typeSpecifier 
+  | FUN simpleIdentifier functionValueParameters ;
 
 typeSpecifier
   : COLON type ;
-
-functionBodyOrEmpty
-  : functionBody
-  | ;
 
 functionBody
   : block
@@ -302,25 +290,23 @@ variableDeclaration
   : simpleIdentifier typeSpecifier ;
 
 multiVariableDeclaration
-  : LPAREN varDecListOrEmpty RPAREN ;
-
-varDecListOrEmpty
-  : varDecList
-  | ;
+  : LPAREN varDecList RPAREN 
+  | LPAREN RPAREN ;
 
 varDecList
-  : variableDeclaration commaOrEmpty
-  | variableDeclaration COMMA varDecList ;
+  : variableDeclaration COMMA
+  | variableDeclaration COMMA varDecList 
+  | variableDeclaration ;
 
 propertyDeclaration
-  : valOrVar anyVariableDeclaration assignmentExpressionOrEmpty semiOrEmpty ;
+  : valOrVar anyVariableDeclaration assignmentExpression semi 
+  | valOrVar anyVariableDeclaration semi
+  | valOrVar anyVariableDeclaration assignmentExpression
+  | valOrVar anyVariableDeclaration ;
 
 constPropertyDeclaration
-  : constModifier VAL anyVariableDeclaration assignmentExpression semiOrEmpty ;
-
-assignmentExpressionOrEmpty
-  : assignmentExpression
-  | ;
+  : constModifier VAL anyVariableDeclaration assignmentExpression semi 
+  | constModifier VAL anyVariableDeclaration assignableExpression ;
 
 assignmentExpression
   : ASSIGNMENT expression ;
@@ -367,8 +353,9 @@ parenthesizedType
   : LPAREN type RPAREN ;
 
 statements
-  : statement semisOrEmpty
-  | statement semis statements ;
+  : statement semis
+  | statement semis statements 
+  | statement;
 
 statement
   : declaration | assignment | loopStatement | expression ;
@@ -386,9 +373,9 @@ loopStatement
   | doWhileStatement ;
 
 forStatement
-  : FOR
-    LPAREN variableDeclaration IN expression RPAREN | FOR LPAREN multiVariableDeclaration IN expression RPAREN
-    controlStructureBodyOrEmpty ;
+  : FOR LPAREN variableDeclaration IN expression RPAREN 
+  | FOR LPAREN multiVariableDeclaration IN expression RPAREN controlStructureBody 
+  | FOR LPAREN multiVariableDeclaration IN expression RPAREN ;
 
 whileStatement
   : WHILE LPAREN expression RPAREN controlStructureBodyOrSemi ;
@@ -398,22 +385,15 @@ controlStructureBodyOrSemi
   | semi ;
 
 doWhileStatement
-  : DO controlStructureBodyOrEmpty WHILE LPAREN expression RPAREN ;
+  : DO controlStructureBody WHILE LPAREN expression RPAREN 
+  | DO WHILE LPAREN expression RPAREN;
 
 assignment
   : directlyAssignableExpression ASSIGNMENT expression
   | assignableExpression assignmentAndOperator expression ;
 
-semiOrEmpty
-  : semi
-  | ;
-
 semi
   : SEMICOLON ;
-
-semisOrEmpty
-  : semis
-  | ;
 
 semis
   : semi
@@ -514,7 +494,8 @@ assignableSuffix
   | navigationSuffix ;
 
 indexingSuffix
-   : LSQUARE expressionListOrEmpty RSQUARE ;
+   : LSQUARE expressionList RSQUARE 
+   | LSQUARE RSQUARE;
 
 navigationSuffix
    : memberAccessOperator navSuffixSuffix ;
@@ -528,26 +509,19 @@ callSuffix
    : valueArguments ;
 
 valueArguments
-   : LPAREN valueArgListOrEmpty RPAREN ;
-
-valueArgListOrEmpty
-  : valueArgList commaOrEmpty
-  | ;
+   : LPAREN valueArgList COMMA RPAREN 
+   | LPAREN valueArgList RPAREN
+   | LPAREN RPAREN;
 
 valueArgList
   : valueArgument
   | valueArgList COMMA valueArgument ;
 
 valueArgument
-   : identAssignOrEmpty multOrEmpty expression ;
-
-multOrEmpty
-  : MULT
-  | ;
-
-identAssignOrEmpty
-  : simpleIdentifier ASSIGNMENT
-  | ;
+   : simpleIdentifier ASSIGNMENT MULT expression 
+   | simpleIdentifier ASSIGNMENT expression
+   | MULT expression
+   | expression ;
 
 primaryExpression
    : parenthesizedExpression
@@ -564,11 +538,9 @@ parenthesizedExpression
    : LPAREN expression RPAREN ;
 
 collectionLiteral
-   : LSQUARE expressionListOrEmpty RSQUARE ;
-
-expressionListOrEmpty
-   : expressionList commaOrEmpty
-   | ;
+   : LSQUARE expressionList COMMA RSQUARE 
+   | LSQUARE expressionList RSQUARE
+   | LSQUARE RSQUARE;
 
 expressionList
   : expression
@@ -588,22 +560,16 @@ stringLiteral
   | multiLineStringLiteral ;
 
 lineStringLiteral
-   : QUOTE_OPEN lineStringContentsOrEmpty QUOTE_CLOSE ;
-
-lineStringContentsOrEmpty
-  : lineStringContents
-  | ;
+   : QUOTE_OPEN lineStringContents QUOTE_CLOSE 
+   | QUOTE_OPEN QUOTE_CLOSE;
 
 lineStringContents
    : lineStringContent
    | lineStringContents lineStringContent ;
 
 multiLineStringLiteral
-   : TRIPLE_QUOTE_OPEN multilineStringContentsOrEmpty TRIPLE_QUOTE_CLOSE ;
-
-multilineStringContentsOrEmpty
-  : multilineStringContents
-  | ;
+   : TRIPLE_QUOTE_OPEN multilineStringContents TRIPLE_QUOTE_CLOSE 
+   | TRIPLE_QUOTE_OPEN TRIPLE_QUOTE_CLOSE;
 
 multilineStringContents
    : multiLineStringContent
@@ -624,49 +590,37 @@ ifExpression
 
 ifBody
    : ifBlock
-   | controlStructureBodyOrEmpty elseBody ;
-
-controlStructureBodyOrEmpty
-  : controlStructureBody
-  | ;
+   | controlStructureBody elseBody 
+   | elseBody;
 
 elseBody
-   : semiOrEmpty ELSE ifBlock ;
+   : semi ELSE ifBlock 
+   | ELSE ifBlock;
 
 ifBlock
    : controlStructureBody
    | SEMICOLON ;
 
-whenSubjectOrEmpty
-   : LPAREN whenDeclarationOrEmpty expression RPAREN 
-   | ;
-
-whenDeclarationOrEmpty
-   : VAL variableDeclaration ASSIGNMENT
-   | ;
-
 whenExpression
-   : WHEN whenSubjectOrEmpty LCURL whenEntriesOrEmpty RCURL ;
-
-whenEntriesOrEmpty
-  : whenEntries
-  | ;
+   : WHEN LPAREN VAL variableDeclaration ASSIGNMENT expression RPAREN 
+     LCURL whenEntries RCURL 
+   | WHEN LCURL RCURL;
 
 whenEntries
    : whenEntry
    | whenEntries whenEntry ;
 
 whenEntry
-   : whenConditions commaOrEmpty ARROW controlStructureBody semiOrEmpty
-   | ELSE ARROW controlStructureBody semiOrEmpty;
+   : whenConditions COMMA ARROW controlStructureBody semi
+   | whenConditions COMMA ARROW controlStructureBody
+   | whenConditions ARROW controlStructureBody semi
+   | whenConditions ARROW controlStructureBody
+   | ELSE ARROW controlStructureBody semi
+   | ELSE ARROW controlStructureBody ;
 
 whenConditions
    : whenCondition
    | whenConditions COMMA whenCondition ;
-
-commaOrEmpty
-  : COMMA
-  | ;
 
 whenCondition
    : expression
