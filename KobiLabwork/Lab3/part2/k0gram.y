@@ -21,15 +21,15 @@
 %token VAR
 %token WHEN
 %token WHILE
-%token ADD
-%token SUB
+%left ADD
+%left SUB
 %token INCR
 %token DECR
-%token DIV
-%token MULT
-%token MOD
-%token CONJ
-%token DISJ
+%left DIV
+%left MULT
+%left MOD
+%left CONJ
+%left DISJ
 %token EXCL_NO_WS
 %token COLON
 %token SEMICOLON
@@ -136,6 +136,7 @@
 %token TYPE_ALIAS
 %token VALUE
 %token VARARG
+%token WHERE
 %token EXCL_WS
 %token COLONCOLON
 %token DOUBLE_SEMICOLON
@@ -169,23 +170,49 @@
 %}
 %%
 
+start
+  : importList YYEOF
+  | kotlinFile
+  | script ;
+
 kotlinFile
-  : shebangLine? fileAnnotation kotlinFile? packageHeader? EOF?
-  | fileAnnotation ;
+  : importList topLevelObjects YYEOF ;
 
 script
-  : shebangLine? fileAnnotation kotlinFile? packageHeader? statement semi kotlinFile EOF?
-  | fileAnnotation
-  | statement semi ;
+  : importList scriptStatements YYEOF ;
 
-shebangLine
-  : ShebangLine ;
+importList
+  : importHeadersOrEmpty ;
 
-fileAnnotation
-  : FILE_KEYWORD COLON ;
+importHeadersOrEmpty
+  : importHeaders
+  | ;
 
-packageHeader
-  : PACKAGE? identifier? semi\? ;
+importHeaders
+  : importHeader
+  | importHeaders importHeader ;
+
+importHeader
+  : IMPORT identifier dotStarOrEmpty semiOrEmpty ;
+
+dotStarOrEmpty
+  : DOT MULT
+  | ;
+
+scriptStatements
+  : statement semi
+  | scriptStatements statement semi ;
+
+topLevelObjects
+  : topLevelObject
+  | topLevelObjects topLevelObject ;
+
+topLevelObject
+  : topLevelDeclaration semisOrEmpty ;
+
+topLevelDeclaration
+  : declaration
+  | constPropertyDeclaration ;
 
 declaration
   : classDeclaration
@@ -193,14 +220,14 @@ declaration
   | propertyDeclaration ;
 
 classDeclaration
-  : modifiersOrEmpty CLASS simpleIdentifier primaryConstructor? typeConstraints? classBodyOrEmpty 
-  | modifiersOrEmpty CLASS simpleIdentifier primaryConstructor? typeConstraints? enumclassBodyOrEmpty
-  | modifiersOrEmpty FUN? simpleIdentifier primaryConstructor? typeConstraints? classBodyOrEmpty 
-  | modifiersOrEmpty FUN? simpleIdentifier primaryConstructor? typeConstraints? classBodyOrEmpty
-  ;
+  : CLASS simpleIdentifier primaryConstructorOrEmpty classBodyOrEmpty ;
+
+primaryConstructorOrEmpty
+  : primaryConstructor
+  | ;
 
 primaryConstructor
-  : modifiersOrEmpty classParameters ;
+  : classParameters ;
 
 classBodyOrEmpty
   : classBody
@@ -210,25 +237,18 @@ classBody
   : LCURL classMemberDeclarationsOrEmpty RCURL ;
 
 classParameters
-  : LPAREN? classParameter? commaOrEmpty classParameters? commaOrEmpty RPAREN?
-  | classParameter\? ;
+  : LPAREN classParameterListOrEmpty RPAREN ;
 
-classParameter
-  : modifiersOrEmpty VAL? simpleIdentifier COLON type ASSIGNMENT? expression? | modifiersOrEmpty VAR? simpleIdentifier COLON type ASSIGNMENT? expression\? ;
-
-langleOrEmpty
-  : LANGLE
+classParameterListOrEmpty
+  : classParameterList
   | ;
 
-typeParamList
-  : typeParameter
-  | typeParamList COMMA typeParameter
+classParameterList
+  : classParameter commaOrEmpty
+  | classParameter COMMA classParameterList ;
 
-typeParameter
-  : simpleIdentifier COLON? type? ;
-
-typeConstraint
-  : simpleIdentifier COLON type ;
+classParameter
+  : valOrVar simpleIdentifier typeSpecifier assignmentExpressionOrEmpty ;
 
 classMemberDeclarationsOrEmpty
   : classMemberDeclarations
@@ -241,18 +261,32 @@ classMemberDeclaration
   : declaration ;
 
 functionValueParameters
-  : LPAREN? functionValueParameter commaOrEmpty functionValueParameters? commaOrEmpty RPAREN?
-  | functionValueParameter ;
+  : LPAREN functionValueParamListOrEmpty RPAREN ;
+
+functionValueParamListOrEmpty
+  : functionValueParamList
+  | ;
+
+functionValueParamList
+  : functionValueParameter commaOrEmpty
+  | functionValueParameter COMMA functionValueParamList;
 
 functionValueParameter
-  : parameter ASSIGNMENT? expression\? ;
+  : parameter assignmentExpressionOrEmpty ;
 
 functionDeclaration
-  : modifiersOrEmpty FUN
-    receiverType? DOT?
-    simpleIdentifier functionValueParameters
-    COLON? type?
-    functionBody? ;
+  : FUN simpleIdentifier functionValueParameters typeSpecifierOrEmpty functionBodyOrEmpty ;
+
+typeSpecifierOrEmpty
+  : typeSpecifier
+  | ;
+
+typeSpecifier
+  : COLON type ;
+
+functionBodyOrEmpty
+  : functionBody
+  | ;
 
 functionBody
   : block
@@ -263,21 +297,24 @@ anyVariableDeclaration
   | multiVariableDeclaration ;
 
 variableDeclaration
-  : simpleIdentifier COLON type ;
+  : simpleIdentifier typeSpecifier ;
 
 multiVariableDeclaration
-  : LPAREN variableDeclaration commaVarDecsOrEmpty commaOrEmpty RPAREN ;
+  : LPAREN varDecListOrEmpty RPAREN ;
 
-commaVarDecsOrEmpty
-  : commaVarDecs
+varDecListOrEmpty
+  : varDecList
   | ;
 
-commaVarDecs
-  : COMMA variableDeclaration
-  | commaVarDecs COMMA variableDeclaration
+varDecList
+  : variableDeclaration commaOrEmpty
+  | variableDeclaration COMMA varDecList ;
 
 propertyDeclaration
-  : modifiersOrEmpty valOrVar anyVariableDeclaration assignmentExpressionOrEmpty semiOrEmpty ;
+  : valOrVar anyVariableDeclaration assignmentExpressionOrEmpty semiOrEmpty ;
+
+constPropertyDeclaration
+  : constModifier VAL anyVariableDeclaration assignmentExpression semiOrEmpty ;
 
 assignmentExpressionOrEmpty
   : assignmentExpression
@@ -291,44 +328,22 @@ valOrVar
   | VAR ;
 
 parameter
-  : simpleIdentifier COLON type ;
-
-enumClassBody
-  : LCURL enumEntriesOrEmpty semiOrEmpty classMemberDeclarationsOrEmpty RCURL ;
-
-enumEntriesOrEmpty
-  : enumEntries
-  | ;
-
-enumEntries
-  : enumEntry commaEnumEntriesOrEmpty commaOrEmpty
-  ;
-
-commaEnumEntriesOrEmpty
-  : commaEnumEntries
-  | ;
-
-commaEnumEntries
-  : COMMA enumEntry
-  | commaEnumEntries COMMA enumEntry ;
-
-enumEntry
-  : modifiersOrEmpty simpleIdentifier valueArgumentsOrEmpty classBodyOrEmpty
-  ;
+  : simpleIdentifier typeSpecifier ;
 
 type
-  : functionType | parenthesizedType | nullableType 
+  : parenthesizedType 
+  | nullableType 
   | typeReference ;
 
 typeReference
   : userType ;
 
 nullableType
-  : typeRefOrParenType quests
-  ;
+  : typeRefOrParenType quests ;
 
 typeRefOrParenType
-  : typeReference | parenthesizedType
+  : typeReference
+  | parenthesizedType ;
 
 quests
   : quest
@@ -338,56 +353,20 @@ quest
   : QUEST_NO_WS
   | QUEST_WS ;
 
+userType
+  : simpleUserType
+  | userType DOT simpleUserType ;
+
 simpleUserType
   : simpleIdentifier
   ;
 
-functionType
-  : receiverTypeDotOrEmpty functionTypeParameters ARROW type ;
-
-receiverTypeDotOrEmpty
-  : receiverType DOT
-  : ;
-
-functionTypeParameters
-  : LPAREN paramOrTypeOrEmpty paramOrTypeListOrEmpty commaOrEmpty RPAREN ;
-
-paramOrTypeListOrEmpty
-  : paramOrTypeList
-  | ;
-
-paramOrTypeList
-  : paramOrType
-  | paramTypeList COMMA paramOrType ;
-
-paramOrTypeOrEmpty
-  : paramOrType
-  | ;
-
-paramOrType
-  : parameter
-  | type ;
-
 parenthesizedType
   : LPAREN type RPAREN ;
 
-receiverType
-  : parenthesizedType | nullableType | typeReference ;
-
-parenthesizedUserType
-  : LPAREN userType RPAREN | LPAREN parenthesizedUserType RPAREN ;
-
 statements
-  : semisOrEmpty
-  | statement semiStatementsOrEmpty semisOrEmpty ;
-
-semiStatementsOrEmpty
-  : semiStatements
-  | ;
-
-semiStatements
-  : semis statement
-  | semiStatements semis statement
+  : statement semisOrEmpty
+  | statement semis statements ;
 
 statement
   : declaration | assignment | loopStatement | expression ;
@@ -420,7 +399,8 @@ doWhileStatement
   : DO controlStructureBodyOrEmpty WHILE LPAREN expression RPAREN ;
 
 assignment
-  : directlyAssignableExpression ASSIGNMENT expression | assignableExpression expression ;
+  : directlyAssignableExpression ASSIGNMENT expression
+  | assignableExpression assignmentAndOperator expression ;
 
 semiOrEmpty
   : semi
@@ -532,7 +512,7 @@ assignableSuffix
   | navigationSuffix ;
 
 indexingSuffix
-   : LSQUARE expression commaExpressionsOrEmpty commaOrEmpty RSQUARE ;
+   : LSQUARE expressionListOrEmpty RSQUARE ;
 
 navigationSuffix
    : memberAccessOperator navSuffixSuffix ;
@@ -545,27 +525,19 @@ navSuffixSuffix
 callSuffix
    : valueArguments ;
 
-valueArgumentsOrEmpty
-  : valueArguments
-  | ;
-
 valueArguments
    : LPAREN valueArgListOrEmpty RPAREN ;
 
 valueArgListOrEmpty
-  : valueArgument commaValueArgsOrempty commaOrEmpty
+  : valueArgList commaOrEmpty
   | ;
 
-commaValueArgsOrEmpty
-  : commaValueArgs
-  | ;
-
-commaValueArgs
-  : COMMA valueArgument
-  | commaValueArgs COMMA valueArgument ;
+valueArgList
+  : valueArgument
+  | valueArgList COMMA valueArgument ;
 
 valueArgument
-   : identAssignOrEmpty nultOrEmpty expression ;
+   : identAssignOrEmpty multOrEmpty expression ;
 
 multOrEmpty
   : MULT
@@ -590,19 +562,15 @@ parenthesizedExpression
    : LPAREN expression RPAREN ;
 
 collectionLiteral
-   : LSQUARE collectionLiteralContentOrEmpty RSQUARE ;
+   : LSQUARE expressionListOrEmpty RSQUARE ;
 
-collectionLiteralContentOrEmpty
-   : expression commaExpressionsOrEmpty commaOrEmpty
+expressionListOrEmpty
+   : expressionList commaOrEmpty
    | ;
 
-commaExpressionsOrEmpty
-  : commaExpressions
-  | ;
-
-commaExpressions
-  : COMMA expression
-  | commaExpressions COMMA expression ;
+expressionList
+  : expression
+  | expressionList COMMA expression ;
 
 literalConstant
    : BooleanLiteral
@@ -752,9 +720,7 @@ multiplicativeOperator
   | MOD ;
 
 prefixUnaryOperator
-   : INCR
-  | DECR
-  | SUB
+  : SUB
   | ADD
   | excl ;
 
@@ -774,31 +740,12 @@ memberAccessOperator
 safeNav
    : QUEST_NO_WS DOT ;
 
-modifiersOrEmpty
-  : modifiers
-  | ;
-
-modifiers
-   : modifier | modifiers modifier ;
-
-modifier
-   : classModifier
-  | visibilityModifier ;
-
-classModifier
-   : ENUM ;
-
-visibilityModifier
-   : PUBLIC
-  | PRIVATE
-  | INTERNAL
-  | PROTECTED ;
+constModifier
+   : CONST ;
 
 simpleIdentifier
-   : Identifier
-  | PRIVATE
-  | PROTECTED
-  | WHERE ;
+   : IDENTIFIER ;
 
 identifier
-   : simpleIdentifier | identifier DOT simpleIdentifier ;
+   : simpleIdentifier 
+   | identifier DOT simpleIdentifier ;

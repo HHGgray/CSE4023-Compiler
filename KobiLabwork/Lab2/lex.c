@@ -110,7 +110,7 @@ enum Status check_token(int code) {
     if (code >= K0_THRESHOLD) {
         return FAIL;
     }
-    else if (code == DelimitedCommentInProgress || code == DelimitedComment || code == WS || code == NL || code == LineComment) {
+    else if (code == DelimitedCommentInProgress || code == DelimitedComment || code == WS || code == NL || code == LineComment || code == ShebangLine) {
         return SKIP;
     }
     else {

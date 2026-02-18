@@ -245,6 +245,12 @@ MunitResult class_token(const MunitParameter params[], void* user_data_or_fixtur
     return MUNIT_OK;
 }
 
+MunitResult const_token(const MunitParameter params[], void* user_data_or_fixture) {
+    struct Token expected = {CONST, "const", 1, "token_tests", 0, 0, NULL};
+    test_token("const val x = 10\n", expected, 0);
+    return MUNIT_OK;
+}
+
 MunitResult continue_token(const MunitParameter params[], void* user_data_or_fixture) {
     struct Token expected = {CONTINUE, "continue", 1, "token_tests", 0, 0, NULL};
     test_token("        continue\n", expected, 0);
@@ -263,12 +269,6 @@ MunitResult else_token(const MunitParameter params[], void* user_data_or_fixture
     return MUNIT_OK;
 }
 
-MunitResult enum_token(const MunitParameter params[], void* user_data_or_fixture) {
-    struct Token expected = {ENUM, "enum", 1, "token_tests", 0, 0, NULL};
-    test_token("enum class WingType {\n", expected, 0);
-    return MUNIT_OK;
-}
-
 MunitResult for_token(const MunitParameter params[], void* user_data_or_fixture) {
     struct Token expected = {FOR, "for", 1, "token_tests", 0, 0, NULL};
     test_token("for (i in map) {\n", expected, 0);
@@ -284,6 +284,12 @@ MunitResult fun_token(const MunitParameter params[], void* user_data_or_fixture)
 MunitResult if_token(const MunitParameter params[], void* user_data_or_fixture) {
     struct Token expected = {IF, "if", 1, "token_tests", 0, 0, NULL};
     test_token("if (3 < 4) {\n", expected, 0);
+    return MUNIT_OK;
+}
+
+MunitResult import_token(const MunitParameter params[], void* user_data_or_fixture) {
+    struct Token expected = {IMPORT, "import", 1, "token_tests", 0, 0, NULL};
+    test_token("import kotlin.math.PI\n", expected, 0);
     return MUNIT_OK;
 }
 
