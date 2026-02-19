@@ -8,7 +8,6 @@
 %token FOR
 %token FUN
 %token IF
-%token IN
 %token IS
 %token NOT_IN
 %token NOT_IS
@@ -21,28 +20,8 @@
 %token VAR
 %token WHEN
 %token WHILE
-%left ADD
-%left SUB
-%token INCR
-%token DECR
-%left DIV
-%left MULT
-%left MOD
-%left CONJ
-%left DISJ
-%token EXCL_NO_WS
 %token COLON
 %token SEMICOLON
-%token ASSIGNMENT
-%token ADD_ASSIGNMENT
-%token SUB_ASSIGNMENT
-%token MULT_ASSIGNMENT
-%token DIV_ASSIGNMENT
-%token MOD_ASSIGNMENT
-%token LANGLE
-%token RANGLE
-%token LE
-%token GE
 %token DOT
 %token COMMA
 %token LPAREN
@@ -51,13 +30,7 @@
 %token RSQUARE
 %token LCURL
 %token RCURL
-%token EXCL_EQ
-%token EXCL_EQEQ
-%token EQEQ
-%token EQEQEQ
-%token RANGE
 %token QUEST_WS
-%token QUEST_NO_WS
 %token ARROW
 %token ShebangLine
 %token DelimitedComment
@@ -165,39 +138,57 @@
 %token MULTILINE_COMMENT_ERROR
 %token MEMORY_ERROR
 %token LEXICAL_ERROR
+
+%precedence WHILE
+%precedence DO
+
+%precedence IF
+%precedence ELSE
+
+%right ASSIGNMENT MULT_ASSIGNMENT DIV_ASSIGNMENT ADD_ASSIGNMENT SUB_ASSIGNMENT MOD_ASSIGNMENT
+
+%left DISJ
+%left CONJ
+%left EQEQ EQEQEQ EXCL_EQ EXCL_EQEQ
+%left LANGLE RANGLE LE GE
+%left IN
+%left QUEST_NO_WS
+%left RANGE
+%left ADD SUB
+%left MULT DIV MOD
+%left EXCL_NO_WS EXCL_WS PREFIX
+%left INCR DECR DOT POSTFIX
+
 %{
     // C code
 %}
 %%
 
 start
-  : importList YYEOF
+  : YYEOF
+  | importHeaders YYEOF
   | kotlinFile
   | script ;
 
 kotlinFile
-  : importList topLevelObjects YYEOF ;
+  : importHeaders topLevelObjects YYEOF
+  | topLevelObjects YYEOF ;
 
 script
-  : importList scriptStatements YYEOF ;
-
-importList
-  : importHeadersOrEmpty ;
-
-importHeadersOrEmpty
-  : importHeaders
-  | ;
+  : importHeaders scriptStatements YYEOF
+  | scriptStatements YYEOF ;
 
 importHeaders
   : importHeader
   | importHeaders importHeader ;
 
 importHeader
-  : IMPORT identifier dotStarOrEmpty semiOrEmpty ;
+  : importStatement semi
+  | importStatement ;
 
-dotStarOrEmpty
-  : DOT MULT
-  | ;
+importStatement
+  : IMPORT identifier DOT MULT
+  | IMPORT identifier ;
 
 scriptStatements
   : statement semi
@@ -208,7 +199,8 @@ topLevelObjects
   | topLevelObjects topLevelObject ;
 
 topLevelObject
-  : topLevelDeclaration semisOrEmpty ;
+  : topLevelDeclaration semis
+  | topLevelDeclaration ;
 
 topLevelDeclaration
   : declaration
@@ -220,130 +212,197 @@ declaration
   | propertyDeclaration ;
 
 classDeclaration
-  : CLASS simpleIdentifier primaryConstructorOrEmpty classBodyOrEmpty ;
+  : classDeclarationHeader newLines classBody
+  | classDeclarationHeader classBody
+  | classDeclarationHeader ;
 
-primaryConstructorOrEmpty
-  : primaryConstructor
-  | ;
+classDeclarationHeader
+  : classDeclarationName newLines primaryConstructor
+  | classDeclarationName primaryConstructor
+  | classDeclarationName ;
+
+classDeclarationName
+  : CLASS newLines simpleIdentifier
+  | CLASS simpleIdentifier ;
+
+newLines
+  : NL
+  | newLines NL ;
 
 primaryConstructor
   : classParameters ;
 
-classBodyOrEmpty
-  : classBody
-  | ;
-
 classBody
-  : LCURL classMemberDeclarationsOrEmpty RCURL ;
+  : LCURL classMemberDeclarations RCURL 
+  | LCURL classMemberDeclarations semis RCURL
+  | LCURL RCURL ;
 
 classParameters
-  : LPAREN classParameterListOrEmpty RPAREN ;
+  : LPAREN newLines classParametersInner newLines RPAREN
+  | LPAREN newLines classParametersInner RPAREN
+  | LPAREN classParametersInner newLines RPAREN
+  | LPAREN classParameterList RPAREN
+  | LPAREN newLines RPAREN
+  | LPAREN RPAREN ;
 
-classParameterListOrEmpty
-  : classParameterList
-  | ;
+classParametersInner
+  : classParameterList COMMA
+  | classParameterList newLines COMMA
+  | classParameterList
 
 classParameterList
-  : classParameter commaOrEmpty
-  | classParameter COMMA classParameterList ;
+  : classParameter
+  | classParameterList COMMA classParameter
+  | classParameterList newLines COMMA classParameter
+  | classParameterList COMMA newLines classParameter
+  | classParameterList newLines COMMA newLines classParameter ;
 
 classParameter
-  : valOrVar simpleIdentifier typeSpecifier assignmentExpressionOrEmpty ;
+  : valOrVar newLines varDeclOrDef
+  | valOrVar varDeclOrDef 
+  | newLines varDeclOrDef
+  | varDeclOrDef ;
 
-classMemberDeclarationsOrEmpty
-  : classMemberDeclarations
-  | ;
+varDeclOrDef
+  : variableDeclaration
+  | variableDeclaration assignmentExpression 
+  | variableDeclaration newLines assignmentExpression ;
 
 classMemberDeclarations
-  : classMemberDeclaration semisOrEmpty | classMemberDeclaration semisOrEmpty classMemberDeclarations ;
+  : classMemberDeclarations semis classMemberDeclaration
+  | classMemberDeclaration ;
 
 classMemberDeclaration
   : declaration ;
 
 functionValueParameters
-  : LPAREN functionValueParamListOrEmpty RPAREN ;
+  : LPAREN newLines functionValueParametersInner newLines RPAREN
+  | LPAREN newLines functionValueParametersInner RPAREN
+  | LPAREN functionValueParametersInner newLines RPAREN
+  | LPAREN functionValueParametersInner RPAREN
+  | LPAREN newLines RPAREN
+  | LPAREN RPAREN ;
 
-functionValueParamListOrEmpty
+functionValueParametersInner
   : functionValueParamList
-  | ;
+  | functionValueParamList COMMA 
+  | functionValueParamList newLines COMMA ;
 
 functionValueParamList
-  : functionValueParameter commaOrEmpty
-  | functionValueParameter COMMA functionValueParamList;
+  : functionValueParameter
+  | functionValueParamList COMMA functionValueParameter;
 
 functionValueParameter
-  : parameter assignmentExpressionOrEmpty ;
+  : parameter assignmentExpression
+  | parameter newLines assignmentExpression
+  | parameter ;
 
 functionDeclaration
-  : FUN simpleIdentifier functionValueParameters typeSpecifierOrEmpty functionBodyOrEmpty ;
+  : functionHeader newLines functionBody
+  | functionHeader functionBody 
+  | functionHeader ;
 
-typeSpecifierOrEmpty
-  : typeSpecifier
-  | ;
+functionHeader
+  : functionHeaderNoReturn newLines typeSpecifier
+  | functionHeaderNoReturn typeSpecifier
+  | functionHeaderNoReturn ;
+
+functionHeaderNoReturn
+  : FUN newLines simpleIdentifier newLines functionValueParameters
+  | FUN newLines simpleIdentifier functionValueParameters
+  | FUN simpleIdentifier newLines functionValueParameters
+  | FUN simpleIdentifier functionValueParameters ;
 
 typeSpecifier
-  : COLON type ;
-
-functionBodyOrEmpty
-  : functionBody
-  | ;
+  : COLON type 
+  | COLON newLines type ;
 
 functionBody
   : block
-  | ASSIGNMENT expression ;
+  | assignmentExpression ;
 
 anyVariableDeclaration
   : variableDeclaration
   | multiVariableDeclaration ;
 
 variableDeclaration
-  : simpleIdentifier typeSpecifier ;
+  : newLines parameter
+  | parameter ;
 
 multiVariableDeclaration
-  : LPAREN varDecListOrEmpty RPAREN ;
+  : LPAREN newLines multiVarDecInner newLines RPAREN 
+  | LPAREN newLines multiVarDecInner RPAREN
+  | LPAREN multiVarDecInner newLines RPAREN
+  | LPAREN multiVarDecInner RPAREN
+  | LPAREN newLines RPAREN
+  | LPAREN RPAREN ;
 
-varDecListOrEmpty
-  : varDecList
-  | ;
+multiVarDecInner
+  : varDecList newLines COMMA
+  | varDecList COMMA
+  | varDecList ;
 
 varDecList
-  : variableDeclaration commaOrEmpty
-  | variableDeclaration COMMA varDecList ;
+  : variableDeclaration
+  | varDecList COMMA variableDeclaration ;
 
 propertyDeclaration
-  : valOrVar anyVariableDeclaration assignmentExpressionOrEmpty semiOrEmpty ;
+  : propertyDeclarationNoSemi newLines SEMICOLON newLines
+  | propertyDeclarationNoSemi newLines SEMICOLON
+  | propertyDeclarationNoSemi SEMICOLON newLines
+  | propertyDeclarationNoSemi SEMICOLON
+  | propertyDeclarationNoSemi newLines
+  | propertyDeclarationNoSemi ;
+
+propertyDeclarationNoSemi
+  : valOrVar newLines propertyVarDec
+  | valOrVar propertyVarDec
+
+propertyVarDec
+  : anyVariableDeclaration newLines assignmentExpression
+  | anyVariableDeclaration assignmentExpression
+  | anyVariableDeclaration ;
 
 constPropertyDeclaration
-  : constModifier VAL anyVariableDeclaration assignmentExpression semiOrEmpty ;
+  : constPropertyDeclarationNoSemi newLines SEMICOLON newLines
+  | constPropertyDeclarationNoSemi newLines SEMICOLON
+  | constPropertyDeclarationNoSemi SEMICOLON newLines
+  | constPropertyDeclarationNoSemi SEMICOLON
+  | constPropertyDeclarationNoSemi newLines
+  | constPropertyDeclarationNoSemi ;
 
-assignmentExpressionOrEmpty
-  : assignmentExpression
-  | ;
+constPropertyDecNoSemi
+  : constModifier VAL newLines anyVariableDeclaration newLines assignmentExpression
+  | constModifier VAL newLines anyVariableDeclaration assignmentExpression
+  | constModifier VAL anyVariableDeclaration newLines assignmentExpression
+  | constModifier VAL anyVariableDeclaration assignmentExpression ;
 
 assignmentExpression
-  : ASSIGNMENT expression ;
+  : ASSIGNMENT expression 
+  | ASSIGNMENT newLines expression ;
 
 valOrVar
   : VAL
   | VAR ;
 
 parameter
-  : simpleIdentifier typeSpecifier ;
+  : simpleIdentifier newLines typeSpecifier 
+  | simpleIdentifier typeSpecifier;
 
 type
-  : parenthesizedType 
-  | nullableType 
-  | typeReference ;
+  : typeRefOrParenType
+  | nullableType ;
 
 typeReference
   : userType ;
 
 nullableType
-  : typeRefOrParenType quests ;
+  : typeRefOrParenType newLines quests 
+  | typeRefOrParenType quests ;
 
 typeRefOrParenType
   : typeReference
-  | parenthesizedType ;
+  | LPAREN type RPAREN ;
 
 quests
   : quest
@@ -354,29 +413,37 @@ quest
   | QUEST_WS ;
 
 userType
-  : simpleUserType
-  | userType DOT simpleUserType ;
-
-simpleUserType
-  : simpleIdentifier
-  ;
-
-parenthesizedType
-  : LPAREN type RPAREN ;
+  : userType newLines DOT newLines simpleIdentifier
+  | userType newLines DOT simpleIdentifier
+  | userType DOT newLines simpleIdentifier
+  | userType DOT simpleIdentifier
+  | simpleIdentifier ;
 
 statements
-  : statement semisOrEmpty
-  | statement semis statements ;
+  : statementList semis
+  | statementList ;
+
+statementList
+  : statement
+  | statementList semis statement ;
 
 statement
-  : declaration | assignment | loopStatement | expression ;
+  : declaration 
+  | assignment 
+  | loopStatement 
+  | expression ;
 
 controlStructureBody
   : block
   | statement ;
 
 block
-  : LCURL statements RCURL ;
+  : LCURL newLines statements newLines RCURL
+  | LCURL newLines statements RCURL
+  | LCURL statements newLines RCURL
+  | LCURL statements RCURL
+  | LCURL newLines RCURL
+  | LCURL RCURL ;
 
 loopStatement
   : forStatement
@@ -384,9 +451,12 @@ loopStatement
   | doWhileStatement ;
 
 forStatement
-  : FOR
-    LPAREN variableDeclaration IN expression RPAREN | FOR LPAREN multiVariableDeclaration IN expression RPAREN
-    controlStructureBodyOrEmpty ;
+  : forHeader
+  | forHeader controlStructureBody ;
+
+forHeader
+  : FOR newLines LPAREN anyVariableDeclaration IN expression RPAREN
+  | FOR LPAREN anyVariableDeclaration IN expression RPAREN ;
 
 whileStatement
   : WHILE LPAREN expression RPAREN controlStructureBodyOrSemi ;
@@ -396,97 +466,52 @@ controlStructureBodyOrSemi
   | semi ;
 
 doWhileStatement
-  : DO controlStructureBodyOrEmpty WHILE LPAREN expression RPAREN ;
+  : DO controlStructureBody WHILE LPAREN expression RPAREN 
+  | DO WHILE LPAREN expression RPAREN ;
 
 assignment
   : directlyAssignableExpression ASSIGNMENT expression
-  | assignableExpression assignmentAndOperator expression ;
-
-semiOrEmpty
-  : semi
-  | ;
+  | postfixUnaryExpression assignmentAndOperator expression ;
 
 semi
-  : SEMICOLON ;
-
-semisOrEmpty
-  : semis
-  | ;
+  : SEMICOLON 
+  | NL
+  | semi NL ;
 
 semis
-  : semi
-  | semis semi ;
+  : SEMICOLON 
+  | NL
+  | semi NL
+  | semi SEMICOLON ;
 
 expression
-  : disjunction ;
+  : expression DISJ expression
+  | expression CONJ expression
+  | expression equalityOperator expression
+  | expression comparisonOperator expression
+  | expression inOperator expression
+  | expression QUEST_NO_WS COLON expression
+  | expression rangeOperator expression
+  | expression additiveOperator expression
+  | expression multiplicativeOperator expression
+  | prefixUnaryExpression;
 
-disjunction
-  : conjunction
-  | disjunction DISJ conjunction ;
+prefixUnaryExpression
+  : unaryPrefix prefixUnaryExpression
+  | postfixUnaryExpression;
 
-conjunction
-  : equality
-  | conjunction CONJ equality ;
-
-equality
-  : comparison
-  | equality equalityOperator comparison ;
-
-comparison
-  : genericCallLikeComparison
-  | comparison comparisonOperator genericCallLikeComparison ;
-
-genericCallLikeComparison
-   : infixOperation 
-   | genericCallLikeComparison callSuffix ;
-
-infixOperation
-   : elvisExpression
-   | infixOperation infixSuffix ;
-
-infixSuffix
-  : inOperator elvisExpression
-  | isOperator type ;
-
-elvisExpression
-   : infixFunctionCall
-   | elvisExpression elvis infixFunctionCall ;
-
-elvis
-   : QUEST_NO_WS COLON ;
-
-infixFunctionCall
-   : rangeExpression
-   | infixFunctionCall simpleIdentifier rangeExpression ;
-
-rangeExpression
-   : additiveExpression
-   | rangeExpression rangeOperator additiveExpression;
+postfixUnaryExpression
+  : primaryExpression
+  | postfixUnaryExpression unaryPostfix ;
 
 rangeOperator
   : RANGE
   | RANGE LANGLE ;
 
-additiveExpression
-   : multiplicativeExpression 
-   | additiveExpression additiveOperator multiplicativeExpression ;
-
-multiplicativeExpression
-   : prefixUnaryExpression
-   | multiplicativeExpression multiplicativeOperator prefixUnaryExpression ;
-
-prefixUnaryExpression
-   : postfixUnaryExpression 
-   | unaryPrefix prefixUnaryExpression ;
-
 unaryPrefix
    : prefixUnaryOperator ;
 
-postfixUnaryExpression
-   : primaryExpression
-   | postfixUnaryExpression postfixUnarySuffix ;
-
-postfixUnarySuffix
+unaryPostfix
    : postfixUnaryOperator
   | callSuffix
   | indexingSuffix
@@ -495,60 +520,44 @@ postfixUnarySuffix
 directlyAssignableExpression
    : postfixUnaryExpression assignableSuffix
   | simpleIdentifier
-  | parenthesizedDirectlyAssignableExpression ;
-
-parenthesizedDirectlyAssignableExpression
-   : LPAREN directlyAssignableExpression RPAREN ;
-
-assignableExpression
-   : prefixUnaryExpression
-  | parenthesizedAssignableExpression ;
-
-parenthesizedAssignableExpression
-   : LPAREN assignableExpression RPAREN ;
+  | LPAREN directlyAssignableExpression RPAREN ;
 
 assignableSuffix
    : indexingSuffix
   | navigationSuffix ;
 
 indexingSuffix
-   : LSQUARE expressionListOrEmpty RSQUARE ;
+   : LSQUARE expressionList RSQUARE 
+   | LSQUARE RSQUARE ;
 
 navigationSuffix
    : memberAccessOperator navSuffixSuffix ;
 
 navSuffixSuffix
   : simpleIdentifier
-  | parenthesizedExpression
+  | LPAREN expression RPAREN
   | CLASS ;
 
 callSuffix
    : valueArguments ;
 
 valueArguments
-   : LPAREN valueArgListOrEmpty RPAREN ;
-
-valueArgListOrEmpty
-  : valueArgList commaOrEmpty
-  | ;
+   : LPAREN valueArgList RPAREN 
+   | LPAREN valueArgList COMMA RPAREN
+   | LPAREN RPAREN ;
 
 valueArgList
   : valueArgument
   | valueArgList COMMA valueArgument ;
 
 valueArgument
-   : identAssignOrEmpty multOrEmpty expression ;
-
-multOrEmpty
-  : MULT
-  | ;
-
-identAssignOrEmpty
-  : simpleIdentifier ASSIGNMENT
-  | ;
+   : simpleIdentifier ASSIGNMENT MULT expression 
+   | simpleIdentifier ASSIGNMENT expression
+   | MULT expression
+   | expression;
 
 primaryExpression
-   : parenthesizedExpression
+   : LPAREN expression RPAREN
   | simpleIdentifier
   | literalConstant
   | stringLiteral
@@ -558,15 +567,10 @@ primaryExpression
   | whenExpression
   | jumpExpression ;
 
-parenthesizedExpression
-   : LPAREN expression RPAREN ;
-
 collectionLiteral
-   : LSQUARE expressionListOrEmpty RSQUARE ;
-
-expressionListOrEmpty
-   : expressionList commaOrEmpty
-   | ;
+   : LSQUARE expressionList RSQUARE
+   | LSQUARE expressionList COMMA RSQUARE
+   | LSQUARE RSQUARE ;
 
 expressionList
   : expression
@@ -586,22 +590,16 @@ stringLiteral
   | multiLineStringLiteral ;
 
 lineStringLiteral
-   : QUOTE_OPEN lineStringContentsOrEmpty QUOTE_CLOSE ;
-
-lineStringContentsOrEmpty
-  : lineStringContents
-  | ;
+   : QUOTE_OPEN lineStringContents QUOTE_CLOSE 
+   | QUOTE_OPEN QUOTE_CLOSE ;
 
 lineStringContents
    : lineStringContent
    | lineStringContents lineStringContent ;
 
 multiLineStringLiteral
-   : TRIPLE_QUOTE_OPEN multilineStringContentsOrEmpty TRIPLE_QUOTE_CLOSE ;
-
-multilineStringContentsOrEmpty
-  : multilineStringContents
-  | ;
+   : TRIPLE_QUOTE_OPEN multilineStringContents TRIPLE_QUOTE_CLOSE 
+   | TRIPLE_QUOTE_OPEN TRIPLE_QUOTE_CLOSE ;
 
 multilineStringContents
    : multiLineStringContent
@@ -618,64 +616,58 @@ thisExpression
    : THIS ;
 
 ifExpression
-   : IF LPAREN expression RPAREN ifBody;
+   : ifHeader ifBody;
+
+ifHeader
+  : IF LPAREN expression RPAREN ;
 
 ifBody
-   : ifBlock
-   | controlStructureBodyOrEmpty elseBody ;
-
-controlStructureBodyOrEmpty
-  : controlStructureBody
-  | ;
-
-elseBody
-   : semiOrEmpty ELSE ifBlock ;
-
-ifBlock
    : controlStructureBody
-   | SEMICOLON ;
+   | elseSetup controlStructureBody
+   | elseSetup semi ; 
+   | semi ;
 
-whenSubjectOrEmpty
-   : LPAREN whenDeclarationOrEmpty expression RPAREN 
-   | ;
+elseSetup
+  : controlStructureBody semi ELSE
+  | controlStructureBody ELSE
+  | semi ELSE
+  | ELSE ;
 
-whenDeclarationOrEmpty
-   : VAL variableDeclaration ASSIGNMENT
-   | ;
+whenSubject
+   : LPAREN VAL variableDeclaration ASSIGNMENT expression RPAREN 
+   | LPAREN expression RPAREN ;
 
 whenExpression
-   : WHEN whenSubjectOrEmpty LCURL whenEntriesOrEmpty RCURL ;
+   : whenHeader LCURL whenEntries RCURL 
+   | whenHeader LCURL RCURL ;
 
-whenEntriesOrEmpty
-  : whenEntries
-  | ;
+whenHeader
+  : WHEN whenSubject
+  | WHEN ;
 
 whenEntries
    : whenEntry
    | whenEntries whenEntry ;
 
 whenEntry
-   : whenConditions commaOrEmpty ARROW controlStructureBody semiOrEmpty
-   | ELSE ARROW controlStructureBody semiOrEmpty;
+   : whenConditions COMMA whenEntryResult
+   | whenConditions whenEntryResult
+   | ELSE whenEntryResult ;
+
+whenEntryResult
+  : ARROW controlStructureBody semi
+  | ARROW controlStructureBody ;
 
 whenConditions
    : whenCondition
    | whenConditions COMMA whenCondition ;
 
-commaOrEmpty
-  : COMMA
-  | ;
-
 whenCondition
    : expression
-  | rangeTest
-  | typeTest ;
+  | rangeTest ;
 
 rangeTest
    : inOperator expression ;
-
-typeTest
-   : isOperator type ;
 
 jumpExpression
    : RETURN
@@ -703,12 +695,7 @@ comparisonOperator
   | GE ;
 
 inOperator
-   : IN
-  | NOT_IN ;
-
-isOperator
-   : IS
-  | NOT_IS ;
+   : IN ;
 
 additiveOperator
    : ADD
@@ -720,14 +707,14 @@ multiplicativeOperator
   | MOD ;
 
 prefixUnaryOperator
-  : SUB
-  | ADD
+  : SUB %prec PREFIX
+  | ADD %prec PREFIX
   | excl ;
 
 postfixUnaryOperator
    : INCR
   | DECR
-  | EXCL_NO_WS excl ;
+  | EXCL_NO_WS excl %prec POSTFIX ;
 
 excl
    : EXCL_NO_WS
@@ -735,10 +722,10 @@ excl
 
 memberAccessOperator
    : DOT
-  | safeNav;
+  | safeNav ;
 
 safeNav
-   : QUEST_NO_WS DOT ;
+   : QUEST_NO_WS DOT %prec POSTFIX ;
 
 constModifier
    : CONST ;
