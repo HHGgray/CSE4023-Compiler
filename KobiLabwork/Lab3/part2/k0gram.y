@@ -1,3 +1,6 @@
+%token START_KFILE
+%token START_SCRIPT
+
 %token BREAK
 %token CLASS
 %token CONTINUE
@@ -165,18 +168,20 @@
 %%
 
 start
-  : YYEOF
-  | importHeaders YYEOF
-  | kotlinFile
-  | script ;
+  : START_KFILE kotlinFile
+  | START_SCRIPT script ;
 
 kotlinFile
   : importHeaders topLevelObjects YYEOF
-  | topLevelObjects YYEOF ;
+  | importHeaders YYEOF
+  | topLevelObjects YYEOF 
+  | YYEOF ;
 
 script
   : importHeaders scriptStatements YYEOF
-  | scriptStatements YYEOF ;
+  | importHeaders YYEOF
+  | scriptStatements YYEOF 
+  | YYEOF ;
 
 importHeaders
   : importHeader
@@ -364,12 +369,12 @@ propertyVarDec
   | anyVariableDeclaration ;
 
 constPropertyDeclaration
-  : constPropertyDeclarationNoSemi newLines SEMICOLON newLines
-  | constPropertyDeclarationNoSemi newLines SEMICOLON
-  | constPropertyDeclarationNoSemi SEMICOLON newLines
-  | constPropertyDeclarationNoSemi SEMICOLON
-  | constPropertyDeclarationNoSemi newLines
-  | constPropertyDeclarationNoSemi ;
+  : constPropertyDecNoSemi newLines SEMICOLON newLines
+  | constPropertyDecNoSemi newLines SEMICOLON
+  | constPropertyDecNoSemi SEMICOLON newLines
+  | constPropertyDecNoSemi SEMICOLON
+  | constPropertyDecNoSemi newLines
+  | constPropertyDecNoSemi ;
 
 constPropertyDecNoSemi
   : constModifier VAL newLines anyVariableDeclaration newLines assignmentExpression
@@ -451,27 +456,40 @@ loopStatement
   | doWhileStatement ;
 
 forStatement
-  : forHeader
-  | forHeader controlStructureBody ;
+  : forHeader newLines controlStructureBody
+  | forHeader controlStructureBody
+  | forHeader newLines
+  | forHeader ;
 
 forHeader
   : FOR newLines LPAREN anyVariableDeclaration IN expression RPAREN
   | FOR LPAREN anyVariableDeclaration IN expression RPAREN ;
 
 whileStatement
-  : WHILE LPAREN expression RPAREN controlStructureBodyOrSemi ;
+  : whileHeader newLines controlStructureBodyOrSemi 
+  | whileHeader controlStructureBodyOrSemi ;
+
+whileHeader
+  : WHILE newLines parenthesizedExpression
+  | WHILE parenthesizedExpression ;
 
 controlStructureBodyOrSemi
   : controlStructureBody
-  | semi ;
+  | SEMICOLON ;
 
 doWhileStatement
-  : DO controlStructureBody WHILE LPAREN expression RPAREN 
-  | DO WHILE LPAREN expression RPAREN ;
+  : DO newLines controlStructureBody newLines whileHeader
+  | DO newLines controlStructureBody whileHeader
+  | DO controlStructureBody newLines whileHeader
+  | DO controlStructureBody whileHeader
+  | DO newLines whileHeader
+  | DO whileHeader ;
 
 assignment
-  : directlyAssignableExpression ASSIGNMENT expression
-  | postfixUnaryExpression assignmentAndOperator expression ;
+  : directlyAssignableExpression ASSIGNMENT newLines expression
+  | directlyAssignableExpression ASSIGNMENT expression
+  | postfixUnaryExpression assignmentAndOperator expression 
+  | postfixUnaryExpression assignmentAndOperator newLines expression ;
 
 semi
   : SEMICOLON 
@@ -485,16 +503,25 @@ semis
   | semi SEMICOLON ;
 
 expression
-  : expression DISJ expression
-  | expression CONJ expression
-  | expression equalityOperator expression
-  | expression comparisonOperator expression
-  | expression inOperator expression
-  | expression QUEST_NO_WS COLON expression
-  | expression rangeOperator expression
-  | expression additiveOperator expression
-  | expression multiplicativeOperator expression
+  : expression newLines anyNLOperator newLines expression
+  | expression anyNLOperator newLines expression
+  | expression anyNLOperator expression
+  | expression oneNLOperator newLines expression
+  | expression oneNLOperator expression
   | prefixUnaryExpression;
+
+anyNLOperator
+  : DISJ
+  | CONJ ;
+
+oneNLOperator
+  : equalityOperator
+  | comparisonOperator
+  | IN
+  | QUEST_NO_WS COLON
+  | rangeOperator
+  | additiveOperator
+  | multiplicativeOperator ;
 
 prefixUnaryExpression
   : unaryPrefix prefixUnaryExpression
@@ -509,17 +536,23 @@ rangeOperator
   | RANGE LANGLE ;
 
 unaryPrefix
-   : prefixUnaryOperator ;
+   : prefixUnaryOperator newLines
+   | prefixUnaryOperator ;
 
 unaryPostfix
    : postfixUnaryOperator
   | callSuffix
-  | indexingSuffix
-  | navigationSuffix ;
+  | assignableSuffix ;
 
 directlyAssignableExpression
    : postfixUnaryExpression assignableSuffix
   | simpleIdentifier
+  | parenthesizedDirectlyAssignableExpression ;
+
+parenthesizedDirectlyAssignableExpression
+  : LPAREN newLines directlyAssignableExpression newLines RPAREN
+  | LPAREN newLines directlyAssignableExpression RPAREN
+  | LPAREN directlyAssignableExpression newLines RPAREN
   | LPAREN directlyAssignableExpression RPAREN ;
 
 assignableSuffix
@@ -527,54 +560,94 @@ assignableSuffix
   | navigationSuffix ;
 
 indexingSuffix
-   : LSQUARE expressionList RSQUARE 
+   : LSQUARE newLines expressionList RSQUARE
+   | LSQUARE expressionList RSQUARE
+   | LSQUARE newLines RSQUARE
    | LSQUARE RSQUARE ;
 
 navigationSuffix
-   : memberAccessOperator navSuffixSuffix ;
+   : memberAccessOperator newLines navSuffixSuffix 
+   | memberAccessOperator navSuffixSuffix;
 
 navSuffixSuffix
   : simpleIdentifier
-  | LPAREN expression RPAREN
+  | parenthesizedExpression
   | CLASS ;
 
 callSuffix
    : valueArguments ;
 
 valueArguments
-   : LPAREN valueArgList RPAREN 
-   | LPAREN valueArgList COMMA RPAREN
+   : LPAREN newLines valueArgumentsInner newLines RPAREN 
+   | LPAREN newLines valueArgumentsInner RPAREN
+   | LPAREN valueArgumentsInner newLines RPAREN
+   | LPAREN valueArgumentsInner RPAREN
+   | LPAREN newLines RPAREN
    | LPAREN RPAREN ;
+
+valueArgumentsInner
+  : valueArgList newLines COMMA
+  | valueArgList COMMA
+  | valueArgList ;
 
 valueArgList
   : valueArgument
   | valueArgList COMMA valueArgument ;
 
 valueArgument
-   : simpleIdentifier ASSIGNMENT MULT expression 
-   | simpleIdentifier ASSIGNMENT expression
-   | MULT expression
-   | expression;
+   : newLines valueArgumentInner newLines expression
+   | newLines valueArgumentInner expression
+   | newLines expression
+   | valueArgumentInner newLines expression
+   | valueArgumentInner expression
+   | expression ;
+
+valueArgumentInner
+  : assignmentVar MULT
+  | assignmentVar
+  | MULT ;
+
+assignmentVar
+  : simpleIdentifier newLines ASSIGNMENT newLines
+  | simpleIdentifier newLines ASSIGNMENT
+  | simpleIdentifier ASSIGNMENT newLines
+  | simpleIdentifier ASSIGNMENT
 
 primaryExpression
-   : LPAREN expression RPAREN
+   : parenthesizedExpression
   | simpleIdentifier
   | literalConstant
   | stringLiteral
   | collectionLiteral
-  | thisExpression
+  | THIS
   | ifExpression
   | whenExpression
   | jumpExpression ;
 
+parenthesizedExpression
+  : LPAREN newLines expression newLines RPAREN
+  | LPAREN newLines expression RPAREN
+  | LPAREN expression newLines RPAREN
+  | LPAREN expression RPAREN ;
+
 collectionLiteral
-   : LSQUARE expressionList RSQUARE
-   | LSQUARE expressionList COMMA RSQUARE
+   : LSQUARE newLines expressionList RSQUARE
+   | LSQUARE expressionList RSQUARE
+   | LSQUARE newLines RSQUARE
    | LSQUARE RSQUARE ;
 
 expressionList
-  : expression
-  | expressionList COMMA expression ;
+  : expressionListNoComma newLines COMMA newLines
+  | expressionListNoComma newLines COMMA
+  | expressionListNoComma newLines
+  | expressionListNoComma COMMA
+  | expressionListNoComma ;
+
+expressionListNoComma
+  : expressionListNoComma newLines COMMA newLines expression 
+  | expressionListNoComma newLines COMMA expression
+  | expressionListNoComma COMMA newLines expression
+  | expressionListNoComma COMMA expression ;
 
 literalConstant
    : BooleanLiteral
@@ -612,66 +685,100 @@ lineStringContent
 multiLineStringContent
    : MultiLineStrText ;
 
-thisExpression
-   : THIS ;
-
 ifExpression
-   : ifHeader ifBody;
+   : ifHeader newLines ifBody
+   | ifHeader ifBody;
 
 ifHeader
-  : IF LPAREN expression RPAREN ;
+  : IF newLines parenthesizedExpression 
+  | IF parenthesizedExpression ;
 
 ifBody
-   : controlStructureBody
-   | elseSetup controlStructureBody
-   | elseSetup semi ; 
-   | semi ;
+   : controlStructureBodyOrSemi
+   | elseSetup newLines controlStructureBodyOrSemi 
+   | elseSetup controlStructureBodyOrSemi; 
 
 elseSetup
-  : controlStructureBody semi ELSE
-  | controlStructureBody ELSE
-  | semi ELSE
+  : preElseSetup newLines ELSE
+  | preElseSetup ELSE
+  | newLines ELSE
   | ELSE ;
 
+preElseSetup
+  : controlStructureBody newLines SEMICOLON
+  | controlStructureBody SEMICOLON
+  | controlStructureBody
+  | newLines SEMICOLON
+  | SEMICOLON ;
+
+
 whenSubject
-   : LPAREN VAL variableDeclaration ASSIGNMENT expression RPAREN 
+   : LPAREN newLines whenSubjectDec newLines expression RPAREN 
+   | LPAREN newLines whenSubjectDec expression RPAREN
+   | LPAREN whenSubjectDec newLines expression RPAREN
+   | LPAREN whenSubjectDec expression RPAREN
    | LPAREN expression RPAREN ;
 
+whenSubjectDec
+  : VAL newLines variableDeclaration newLines ASSIGNMENT
+  | VAL newLines variableDeclaration ASSIGNMENT
+  | VAL variableDeclaration newLines ASSIGNMENT
+  | VAL variableDeclaration ASSIGNMENT ;
+
 whenExpression
-   : whenHeader LCURL whenEntries RCURL 
-   | whenHeader LCURL RCURL ;
+   : whenHeader newLines whenBody
+   | whenHeader whenBody ;
+
+whenBody
+  : LCURL newLines whenEntries newLines RCURL
+  | LCURL newLines whenEntries RCURL
+  | LCURL whenEntries newLines RCURL
+  | LCURL whenEntries RCURL
+  | LCURL newLines RCURL
+  | LCURL RCURL ;
 
 whenHeader
-  : WHEN whenSubject
+  : WHEN newLines whenSubject
+  | WHEN whenSubject
   | WHEN ;
 
 whenEntries
    : whenEntry
+   | whenEntries newLines whenEntry 
    | whenEntries whenEntry ;
 
 whenEntry
-   : whenConditions COMMA whenEntryResult
+   : whenConditions newLines COMMA newLines whenEntryResult
+   | whenConditions newLines COMMA whenEntryResult
+   | whenConditions newLines whenEntryResult
    | whenConditions whenEntryResult
+   | ELSE newLines whenEntryResult 
    | ELSE whenEntryResult ;
 
 whenEntryResult
-  : ARROW controlStructureBody semi
+  : ARROW newLines controlStructureBody semi
+  | ARROW newLines controlStructureBody
+  | ARROW controlStructureBody semi
   | ARROW controlStructureBody ;
 
 whenConditions
    : whenCondition
-   | whenConditions COMMA whenCondition ;
+   | whenConditions COMMA whenCondition 
+   | whenConditions newLines COMMA whenCondition
+   | whenConditions COMMA newLines whenCondition
+   | whenConditions newLines COMMA newLines whenCondition ;
 
 whenCondition
    : expression
   | rangeTest ;
 
 rangeTest
-   : inOperator expression ;
+   : IN newLines expression 
+   | IN expression ;
 
 jumpExpression
-   : RETURN
-   | RETURN expression
+   : RETURN %expect 1
+   | RETURN expression %expect 1
   | CONTINUE
   | BREAK ;
 
@@ -693,9 +800,6 @@ comparisonOperator
   | RANGLE
   | LE
   | GE ;
-
-inOperator
-   : IN ;
 
 additiveOperator
    : ADD
@@ -721,18 +825,22 @@ excl
   | EXCL_WS ;
 
 memberAccessOperator
-   : DOT
+  : newLines DOT
+  | DOT
+  | newLines safeNav
   | safeNav ;
 
 safeNav
    : QUEST_NO_WS DOT %prec POSTFIX ;
 
 constModifier
-   : CONST ;
+   : constModifier NL
+   | CONST ;
 
 simpleIdentifier
    : IDENTIFIER ;
 
 identifier
    : simpleIdentifier 
-   | identifier DOT simpleIdentifier ;
+   | identifier DOT simpleIdentifier 
+   | identifier newLines DOT simpleIdentifier ;
