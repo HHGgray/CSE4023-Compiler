@@ -163,7 +163,8 @@
 %left INCR DECR DOT POSTFIX
 
 %{
-    // C code
+    #include <stdio.h>
+    #define yylex yylex2
 %}
 %%
 
@@ -188,24 +189,22 @@ importHeaders
   | importHeaders importHeader ;
 
 importHeader
-  : importStatement semi
-  | importStatement ;
+  : importStatement SEMICOLON ;
 
 importStatement
   : IMPORT identifier DOT MULT
   | IMPORT identifier ;
 
 scriptStatements
-  : statement semi
-  | scriptStatements statement semi ;
+  : statement SEMICOLON
+  | scriptStatements statement SEMICOLON ;
 
 topLevelObjects
   : topLevelObject
   | topLevelObjects topLevelObject ;
 
 topLevelObject
-  : topLevelDeclaration semis
-  | topLevelDeclaration ;
+  : topLevelDeclaration semis ;
 
 topLevelDeclaration
   : declaration
@@ -217,132 +216,102 @@ declaration
   | propertyDeclaration ;
 
 classDeclaration
-  : classDeclarationHeader semi_ins classBody
+  : classDeclarationHeader classBody
   | classDeclarationHeader ;
 
 classDeclarationHeader
-  : classDeclarationName semi_ins primaryConstructor
+  : classDeclarationName primaryConstructor
   | classDeclarationName ;
 
 classDeclarationName
-  : CLASS semi_ins simpleIdentifier
-  | CLASS simpleIdentifier ;
+  : CLASS IDENTIFIER ;
 
 primaryConstructor
   : classParameters ;
 
 classBody
-  : LCURL classMemberDeclarations RCURL 
-  | LCURL classMemberDeclarations semis RCURL
+  : LCURL classMemberDeclarations semis RCURL 
+  | LCURL classMemberDeclarations RCURL 
   | LCURL RCURL ;
 
 classParameters
-  : LPAREN semi_ins classParametersInner semi_ins RPAREN
-  | LPAREN semi_ins RPAREN ;
-
-classParametersInner
-  : classParameterList semi_ins COMMA
-  | classParameterList
+  : LPAREN classParameterList COMMA RPAREN
+  | LPAREN classParameterList RPAREN
+  | LPAREN RPAREN ;
 
 classParameterList
-  : classParameterList semi_ins COMMA semi_ins classParameter
-  | classParameter ;
+  : classParameter
+  | classParameterList COMMA classParameter ;
 
 classParameter
-  : valOrVar semi_ins varDeclOrDef
-  | semi_ins varDeclOrDef ;
+  : valOrVar varDeclOrDef
+  | varDeclOrDef ;
 
 varDeclOrDef
-  : variableDeclaration
-  | variableDeclaration semi_ins assignmentExpression ;
+  : typedIdentifier
+  | typedIdentifier assignmentExpression ;
 
 classMemberDeclarations
-  : classMemberDeclarations semis classMemberDeclaration
-  | classMemberDeclaration ;
-
-classMemberDeclaration
-  : declaration ;
+  : classMemberDeclarations semis declaration
+  | declaration ;
 
 functionValueParameters
-  : LPAREN semi_ins functionValueParametersInner semi_ins RPAREN
-  | LPAREN semi_ins RPAREN ;
-
-functionValueParametersInner
-  : functionValueParamList
-  | functionValueParamList semi_ins COMMA ;
+  : LPAREN functionValueParamList COMMA RPAREN
+  | LPAREN functionValueParamList RPAREN
+  | LPAREN RPAREN ;
 
 functionValueParamList
   : functionValueParameter
   | functionValueParamList COMMA functionValueParameter;
 
 functionValueParameter
-  : parameter semi_ins assignmentExpression
-  | parameter ;
+  : typedIdentifier assignmentExpression
+  | typedIdentifier ;
 
 functionDeclaration
-  : functionHeader semi_ins functionBody
+  : functionHeader functionBody
   | functionHeader ;
 
 functionHeader
-  : functionHeaderNoReturn semi_ins typeSpecifier
-  | functionHeaderNoReturn ;
-
-functionHeaderNoReturn
-  : FUN semi_ins simpleIdentifier semi_ins functionValueParameters ;
-
-typeSpecifier
-  : COLON semi_ins type ;
+  : FUN IDENTIFIER functionValueParameters COLON type
+  | FUN IDENTIFIER functionValueParameters ;
 
 functionBody
   : block
   | assignmentExpression ;
 
 anyVariableDeclaration
-  : variableDeclaration
+  : typedIdentifier
   | multiVariableDeclaration ;
 
-variableDeclaration
-  : semi_ins parameter ;
-
 multiVariableDeclaration
-  : LPAREN semi_ins multiVarDecInner semi_ins RPAREN 
-  | LPAREN semi_ins RPAREN ;
-
-multiVarDecInner
-  : varDecList semi_ins COMMA
-  | varDecList ;
+  : LPAREN varDecList COMMA RPAREN
+  | LPAREN varDecList RPAREN
+  | LPAREN RPAREN ;
 
 varDecList
-  : variableDeclaration
-  | varDecList COMMA variableDeclaration ;
+  : typedIdentifier
+  | varDecList COMMA typedIdentifier ;
 
 propertyDeclaration
-  : propertyDeclarationNoSemi semi_ins SEMICOLON semi_ins
-  | propertyDeclarationNoSemi ;
-
-propertyDeclarationNoSemi
-  : valOrVar semi_ins propertyVarDec ;
+  : valOrVar propertyVarDec ;
 
 propertyVarDec
-  : anyVariableDeclaration semi_ins assignmentExpression
+  : anyVariableDeclaration assignmentExpression
   | anyVariableDeclaration ;
 
 constPropertyDeclaration
-  : constPropertyDecNoSemi semi_ins SEMICOLON semi_ins
-  | constPropertyDecNoSemi ;
-
-constPropertyDecNoSemi
-  : constModifier VAL semi_ins anyVariableDeclaration semi_ins assignmentExpression ;
+  : CONST VAL anyVariableDeclaration assignmentExpression ;
 
 assignmentExpression
-  : ASSIGNMENT semi_ins expression ;
+  : ASSIGNMENT expression ;
 
 valOrVar
   : VAL
   | VAR ;
 
-parameter
-  : simpleIdentifier semi_ins typeSpecifier ;
+typedIdentifier
+  : IDENTIFIER COLON type ;
 
 type
   : typeRefOrParenType
@@ -352,7 +321,7 @@ typeReference
   : userType ;
 
 nullableType
-  : typeRefOrParenType semi_ins quests ;
+  : typeRefOrParenType quests ;
 
 typeRefOrParenType
   : typeReference
@@ -367,16 +336,12 @@ quest
   | QUEST_WS ;
 
 userType
-  : userType semi_ins DOT semi_ins simpleIdentifier
-  | simpleIdentifier ;
+  : userType DOT IDENTIFIER
+  | IDENTIFIER ;
 
 statements
-  : statementList semis
-  | statementList ;
-
-statementList
-  : statement
-  | statementList semis statement ;
+  : statements semis statement
+  | statement ;
 
 statement
   : declaration 
@@ -386,11 +351,12 @@ statement
 
 controlStructureBody
   : block
-  | statement ;
+  | statement semis ;
 
 block
-  : LCURL semi_ins statements semi_ins RCURL
-  | LCURL semi_ins RCURL ;
+  : LCURL statements semis RCURL
+  | LCURL statements RCURL
+  | LCURL RCURL ;
 
 loopStatement
   : forStatement
@@ -398,57 +364,38 @@ loopStatement
   | doWhileStatement ;
 
 forStatement
-  : forHeader semi_ins controlStructureBody
-  | forHeader semi_ins ;
+  : forHeader controlStructureBody
+  | forHeader ;
 
 forHeader
-  : FOR semi_ins LPAREN anyVariableDeclaration IN expression RPAREN ;
+  : FOR LPAREN anyVariableDeclaration IN expression RPAREN ;
 
 whileStatement
-  : whileHeader semi_ins controlStructureBodyOrSemi ;
-
-whileHeader
-  : WHILE semi_ins parenthesizedExpression;
-
-controlStructureBodyOrSemi
-  : controlStructureBody
-  | SEMICOLON ;
+  : WHILE LPAREN expression RPAREN controlStructureBody
+  | WHILE LPAREN expression RPAREN SEMICOLON ;
 
 doWhileStatement
-  : DO semi_ins controlStructureBody semi_ins whileHeader
-  | DO semi_ins whileHeader
-  | DO whileHeader ;
+  : DO controlStructureBody WHILE LPAREN expression RPAREN
+  | DO WHILE LPAREN expression RPAREN ;
 
 assignment
-  : directlyAssignableExpression ASSIGNMENT semi_ins expression
-  | postfixUnaryExpression assignmentAndOperator semi_ins expression ;
-
-semi
-  : SEMICOLON 
-  | NL
-  | semi NL ;
+  : assignablePostfixExpression ASSIGNMENT expression
+  | parenAssignablePostfixExpression ASSIGNMENT expression
+  | parenIdentifier ASSIGNMENT expression
+  | postfixUnaryExpression assignmentAndOperator expression ;
 
 semis
   : SEMICOLON 
-  | NL
-  | semi NL
-  | semi SEMICOLON ;
-
-semi_ins
-  : ';'
-  | %empty ;
+  | semis SEMICOLON ;
 
 expression
-  : expression semi_ins anyNLOperator semi_ins expression
-  | expression oneNLOperator semi_ins expression
-  | prefixUnaryExpression ;
+  : expression operator expression
+  | prefixUnaryExpression;
 
-anyNLOperator
+operator
   : DISJ
-  | CONJ ;
-
-oneNLOperator
-  : equalityOperator
+  | CONJ 
+  | equalityOperator
   | comparisonOperator
   | IN
   | QUEST_NO_WS COLON
@@ -457,82 +404,67 @@ oneNLOperator
   | multiplicativeOperator ;
 
 prefixUnaryExpression
-  : unaryPrefix prefixUnaryExpression
+  : prefixUnaryOperator prefixUnaryExpression
   | postfixUnaryExpression;
 
 postfixUnaryExpression
   : primaryExpression
-  | postfixUnaryExpression unaryPostfix ;
+  | postfixUnaryExpression unaryPostfix 
+  | assignablePostfixExpression ;
 
 rangeOperator
   : RANGE
   | RANGE LANGLE ;
 
-unaryPrefix
-   : prefixUnaryOperator semi_ins ;
+assignablePostfixExpression
+  : postfixUnaryExpression assignableSuffix ;
+
+parenAssignablePostfixExpression
+  : LPAREN assignablePostfixExpression RPAREN
+  | LPAREN parenAssignablePostfixExpression RPAREN ;
 
 unaryPostfix
    : postfixUnaryOperator
-  | callSuffix
-  | assignableSuffix ;
+  | callSuffix ;
 
-directlyAssignableExpression
-   : postfixUnaryExpression assignableSuffix
-  | simpleIdentifier
-  | parenthesizedDirectlyAssignableExpression ;
-
-parenthesizedDirectlyAssignableExpression
-  : LPAREN semi_ins directlyAssignableExpression semi_ins RPAREN ;
+parenIdentifier
+  : IDENTIFIER
+  | LPAREN parenIdentifier RPAREN ;
 
 assignableSuffix
    : indexingSuffix
   | navigationSuffix ;
 
 indexingSuffix
-   : LSQUARE semi_ins expressionList RSQUARE
-   | LSQUARE semi_ins RSQUARE ;
+   : LSQUARE expressionList RSQUARE
+   | LSQUARE RSQUARE ;
 
 navigationSuffix
-   : memberAccessOperator semi_ins navSuffixSuffix ;
-
-navSuffixSuffix
-  : simpleIdentifier
-  | parenthesizedExpression
-  | CLASS ;
+   : memberAccessOperator IDENTIFIER
+   | memberAccessOperator LPAREN expression RPAREN ;
 
 callSuffix
    : valueArguments ;
 
 valueArguments
-   : LPAREN semi_ins valueArgumentsInner semi_ins RPAREN 
-   | LPAREN semi_ins RPAREN ;
-
-valueArgumentsInner
-  : valueArgList semi_ins COMMA
-  | valueArgList COMMA
-  | valueArgList ;
+   : LPAREN valueArgList COMMA RPAREN
+   | LPAREN valueArgList RPAREN
+   | LPAREN RPAREN ;
 
 valueArgList
   : valueArgument
   | valueArgList COMMA valueArgument ;
 
 valueArgument
-   : semi_ins valueArgumentInner semi_ins expression
-   | semi_ins expression
-   | valueArgumentInner semi_ins expression
+   : IDENTIFIER ASSIGNMENT MULT expression
+   | IDENTIFIER ASSIGNMENT expression
+   | MULT expression
    | expression ;
 
-valueArgumentInner
-  : assignmentVar MULT
-  | assignmentVar
-  | MULT ;
 
-assignmentVar
-  : simpleIdentifier semi_ins ASSIGNMENT semi_ins ;
 
 primaryExpression
-   : parenthesizedExpression
-  | simpleIdentifier
+  : LPAREN expression RPAREN
   | literalConstant
   | stringLiteral
   | collectionLiteral
@@ -541,19 +473,14 @@ primaryExpression
   | whenExpression
   | jumpExpression ;
 
-parenthesizedExpression
-  : LPAREN semi_ins expression semi_ins RPAREN ;
-
 collectionLiteral
-   : LSQUARE semi_ins expressionList RSQUARE
-   | LSQUARE semi_ins RSQUARE ;
+   : LSQUARE expressionList RSQUARE
+   | LSQUARE expressionList COMMA RSQUARE
+   | LSQUARE RSQUARE ;
 
 expressionList
-  : expressionListNoComma semi_ins COMMA semi_ins
-  | expressionListNoComma ;
-
-expressionListNoComma
-  : expressionListNoComma semi_ins COMMA semi_ins expression ;
+  : expressionList COMMA expression
+  | expression ;
 
 literalConstant
    : BooleanLiteral
@@ -581,108 +508,92 @@ multiLineStringLiteral
    | TRIPLE_QUOTE_OPEN TRIPLE_QUOTE_CLOSE ;
 
 multilineStringContents
-   : multiLineStringContent
-   | multilineStringContents multiLineStringContent ;
+   : MultiLineStrText
+   | multilineStringContents MultiLineStrText ;
 
 lineStringContent
    : LineStrText
   | LineStrEscapedChar ;
 
-multiLineStringContent
-   : MultiLineStrText ;
-
 ifExpression
-   : ifHeader semi_ins ifBody ;
-
-ifHeader
-  : IF semi_ins parenthesizedExpression ;
+   : IF LPAREN expression RPAREN ifBody ;
 
 ifBody
-   : controlStructureBodyOrSemi
-   | elseSetup semi_ins controlStructureBodyOrSemi ; 
+  : controlStructureBody
+  | SEMICOLON
+  | controlStructureBody elseExpression
+  | controlStructureBody SEMICOLON elseExpression
+  | SEMICOLON elseExpression
+  | elseExpression ; 
 
-elseSetup
-  : preElseSetup semi_ins ELSE
-  | semi_ins ELSE;
-
-preElseSetup
-  : controlStructureBody semi_ins SEMICOLON
-  | semi_ins SEMICOLON ;
-
+elseExpression
+  : ELSE controlStructureBody
+  | ELSE SEMICOLON ;
 
 whenSubject
-   : LPAREN semi_ins whenSubjectDec semi_ins expression RPAREN 
+   : LPAREN VAL typedIdentifier ASSIGNMENT expression RPAREN 
    | LPAREN expression RPAREN ;
 
-whenSubjectDec
-  : VAL semi_ins variableDeclaration semi_ins ASSIGNMENT ;
-
 whenExpression
-   : whenHeader semi_ins whenBody;
+   : WHEN whenSubject whenBody 
+   | WHEN whenBody ;
 
 whenBody
-  : LCURL semi_ins whenEntries semi_ins RCURL
-  | LCURL semi_ins RCURL ;
-
-whenHeader
-  : WHEN semi_ins whenSubject
-  | WHEN ;
+  : LCURL whenEntries RCURL
+  | LCURL RCURL ;
 
 whenEntries
-   : whenEntries semi_ins whenEntry  
-   | whenEntry ;
+   : whenEntry
+   | whenEntries whenEntry ;
 
 whenEntry
-   : whenConditions semi_ins COMMA semi_ins whenEntryResult
-   | ELSE semi_ins whenEntryResult ;
+   : whenConditions COMMA whenEntryResult
+   | whenConditions whenEntryResult
+   | ELSE whenEntryResult ;
 
 whenEntryResult
-  : ARROW semi_ins controlStructureBody semi
-  | ARROW semi_ins controlStructureBody ;
+  : ARROW controlStructureBody SEMICOLON
+  | ARROW controlStructureBody ;
 
 whenConditions
    : whenCondition
-   | whenConditions semi_ins COMMA semi_ins whenCondition ;
+   | whenConditions COMMA whenCondition ;
 
 whenCondition
    : expression
-  | rangeTest ;
-
-rangeTest
-   : IN semi_ins expression 
-   | IN expression ;
+  | IN expression ;
 
 jumpExpression
-   : RETURN %expect 1
-   | RETURN expression %expect 1
+  : RETURN
+  | RETURN expression
   | CONTINUE
   | BREAK ;
 
 assignmentAndOperator
-   : ADD_ASSIGNMENT
+  : ADD_ASSIGNMENT
   | SUB_ASSIGNMENT
   | MULT_ASSIGNMENT
   | DIV_ASSIGNMENT
   | MOD_ASSIGNMENT ;
 
 equalityOperator
-   : EXCL_EQ
+  : EXCL_EQ
   | EXCL_EQEQ
   | EQEQ
   | EQEQEQ ;
 
 comparisonOperator
-   : LANGLE
+  : LANGLE
   | RANGLE
   | LE
   | GE ;
 
 additiveOperator
-   : ADD
+  : ADD
   | SUB ;
 
 multiplicativeOperator
-   : MULT
+  : MULT
   | DIV
   | MOD ;
 
@@ -692,28 +603,21 @@ prefixUnaryOperator
   | excl ;
 
 postfixUnaryOperator
-   : INCR
+  : INCR
   | DECR
   | EXCL_NO_WS excl %prec POSTFIX ;
 
 excl
-   : EXCL_NO_WS
+  : EXCL_NO_WS
   | EXCL_WS ;
 
 memberAccessOperator
-  : semi_ins DOT
-  | semi_ins safeNav ;
+  : DOT
+  | safeNav ;
 
 safeNav
    : QUEST_NO_WS DOT %prec POSTFIX ;
 
-constModifier
-   : constModifier NL
-   | CONST ;
-
-simpleIdentifier
-   : IDENTIFIER ;
-
 identifier
-   : simpleIdentifier 
-   | identifier semi_ins DOT simpleIdentifier ;
+   : IDENTIFIER 
+   | identifier DOT IDENTIFIER  ;
