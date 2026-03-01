@@ -10,18 +10,22 @@
 %option yylineno
 %{
     #include "k0gram.tab.h"
+    #include "tree_node.h"
     #include "lex.yy.h"
     #include "lex.h"
     #include <stdbool.h>
     #include <stdio.h>
+    #include <regex.h>
     extern enum Status check_token(int code);
     extern void print_token(struct Token token);
+    extern struct TreeNode* allocate_tree_node();
+    extern struct TreeNode* currentNode;
     extern int start_token;
     bool inword = false;
     char* commentBuffer = "XX";
     struct Token yytoken;
     char* yyfilename;
-    char* ext;
+    const char* ext;
     int lasttoken = 0;
     int savedtoken = 0;
     int saw_newline = 0;
@@ -31,6 +35,7 @@
 
     void yyerror(const char *s) {
         fprintf(stderr, "%s, %d, %s, %d, %s\n", s, yylineno, yyfilename, yytoken.category, yytoken.text);
+        fprintf(stderr, "Rule: %d of type %s, with %d children: ", currentNode->rule, currentNode->nodeType, currentNode->childCount);
     }
 
     int get_mode() {
@@ -122,6 +127,11 @@
         return newstr;
     }
 
+    struct Token* allocate_token() {
+        struct Token* token = (struct Token*)malloc(sizeof(token));
+        return token;
+    }
+
     void set_token(int cat) {
         yytoken.category = cat;
         yytoken.text = (char*)malloc((strlen(yytext)+1)*sizeof(char));
@@ -133,12 +143,11 @@
         yytoken.filename = yyfilename;
     }
 
-    char* get_ext(char* filename) {
-        char* dot = strchr(filename, '.');
-        if (!dot || dot == filename) {
-            return NULL;
+    void get_ext() {
+        ext = strrchr(yyfilename, '.');
+        if (!ext || ext == yyfilename) {
+            ext = NULL;
         }
-        return (char *)dot;
     }
 
     int isender(int i)
@@ -186,7 +195,7 @@
         int nexttoken = 0;
         if (first_token) {
             first_token = 0;
-            ext = get_ext(yyfilename);
+            get_ext();
             if (strcmp(ext, ".kt") == 0) {
                 start_token = START_KFILE;
             } else if (strcmp(ext, ".kts") == 0) {
@@ -239,6 +248,12 @@
         saw_newline = 0;
         lasttoken = nexttoken;
         print_token(yytoken);
+
+        yylval.node = allocate_tree_node();
+        yylval.node->rule = lasttoken;
+        yylval.node->nodeType = cpy("token");
+        yylval.node->childCount = 0;
+        yylval.node->data.token = allocate_token();
         return lasttoken;
     }
 %}

@@ -61,6 +61,7 @@ void print_error(int code) {
 bool initialize_yytoken() {
     yytoken.sval = NULL;
     yytoken.text = NULL;
+    return true;
 }
 
 bool initialize_file(char* filename) {
@@ -145,36 +146,11 @@ bool setup(char* filename) {
     if (!initialize_file(filename)) {
         return false;
     }
-    tokenList = NULL;
 
-    return true;
-}
-
-bool parse() {
-    int code = yyparse();
-    if (!check_ending_mode()) return false;
-    printf("yyparse returned = %d\n", code);
-    if (code == 1) return false;
     return true;
 }
 
 void teardown() {
     fclose(yyin);
     free_tokens();
-}
-
-int lex(char* filename) {
-    if (!setup(filename)) return EXIT_FAILURE;
-
-    print_header();
-
-    bool success = parse();
-
-    if (success) {
-        printf("Lexical analysis completed successfully\n");
-    }
-
-    teardown();
-
-    return success ? EXIT_SUCCESS : EXIT_FAILURE;
 }

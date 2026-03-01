@@ -47,6 +47,27 @@
 %token <node> LineStrEscapedChar
 %token <node> MultiLineStrQuote
 %token <node> MultiLineStrText
+
+%precedence <node> WHILE
+%precedence <node> DO
+
+%precedence <node> IF
+%precedence <node> ELSE
+
+%right <node> ASSIGNMENT MULT_ASSIGNMENT DIV_ASSIGNMENT ADD_ASSIGNMENT SUB_ASSIGNMENT MOD_ASSIGNMENT
+
+%left <node> DISJ
+%left <node> CONJ
+%left <node> EQEQ EQEQEQ EXCL_EQ EXCL_EQEQ
+%left <node> LANGLE RANGLE LE GE
+%left <node> IN
+%left <node> QUEST_NO_WS
+%left <node> RANGE
+%left <node> ADD SUB
+%left <node> MULT DIV MOD
+%left <node> EXCL_NO_WS EXCL_WS PREFIX
+%left <node> INCR DECR DOT POSTFIX
+
 %token K0_THRESHOLD
 %token ABSTRACT
 %token ACTUAL
@@ -139,27 +160,7 @@
 %token MEMORY_ERROR
 %token LEXICAL_ERROR
 
-%precedence <node> WHILE
-%precedence <node> DO
-
-%precedence <node> IF
-%precedence <node> ELSE
-
-%right <node> ASSIGNMENT MULT_ASSIGNMENT DIV_ASSIGNMENT ADD_ASSIGNMENT SUB_ASSIGNMENT MOD_ASSIGNMENT
-
-%left <node> DISJ
-%left <node> CONJ
-%left <node> EQEQ EQEQEQ EXCL_EQ EXCL_EQEQ
-%left <node> LANGLE RANGLE LE GE
-%left <node> IN
-%left <node> QUEST_NO_WS
-%left <node> RANGE
-%left <node> ADD SUB
-%left <node> MULT DIV MOD
-%left <node> EXCL_NO_WS EXCL_WS PREFIX
-%left <node> INCR DECR DOT POSTFIX
-
-%type <node> kotlinFile script importHeader importStatement scriptStatements topLevelObjects topLevelDeclaration declaration classDeclaration classDeclarationHeader classBody classParameters classParameterList classParameter classMemberDeclarations functionValueParameters functionValueParamList functionValueParameter functionDeclaration functionHeader functionBody anyVariableDeclaration multiVariableDeclaration varDecList propertyDeclaration constPropertyDeclaration type nullableType quests quest userType statements statement controlStructureBody block loopStatement forStatement forHeader whileStatement doWhileStatement assignment semis expression prefixUnaryExpression postfixUnaryExpression rangeOperator parenAssignablePostfixExpression unaryPostfix parenIdentifier assignableSuffix indexingSuffix navigationSuffix valueArguments valueArgList valueArgument  primaryExpression collectionLiteral expressionList literalConstant stringLiteral lineStringLiteral lineStringContents multiLineStringLiteral multilineStringContents lineStringContent ifExpression ifBody elseExpression whenSubject whenExpression whenBody whenEntries whenEntry whenEntryResult whenConditions whenCondition jumpExpression assignmentAndOperator equalityOperator comparisonOperator additiveOperator multiplicativeOperator prefixUnaryOperator postfixUnaryOperator excl memberAccessOperator safeNav identifier
+%type <node> kotlinFile script importHeader importStatement scriptStatements topLevelObjects topLevelDeclaration declaration classDeclaration classDeclarationHeader classBody classParameters classParameterList classParameter classMemberDeclarations functionValueParameters functionValueParamList functionValueParameter functionDeclaration functionHeader functionBody anyVariableDeclaration multiVariableDeclaration varDecList propertyDeclaration constPropertyDeclaration type nullableType quests quest statements statement controlStructureBody block loopStatement forStatement forHeader whileStatement doWhileStatement assignment semis expression prefixUnaryExpression postfixUnaryExpression rangeOperator parenAssignablePostfixExpression unaryPostfix parenIdentifier assignableSuffix indexingSuffix navigationSuffix valueArguments valueArgList valueArgument  primaryExpression collectionLiteral expressionList literalConstant stringLiteral lineStringLiteral lineStringContents multiLineStringLiteral multilineStringContents lineStringContent ifExpression ifBody elseExpression whenSubject whenExpression whenBody whenEntries whenEntry whenEntryResult whenConditions whenCondition jumpExpression assignmentAndOperator equalityOperator comparisonOperator additiveOperator multiplicativeOperator prefixUnaryOperator postfixUnaryOperator excl memberAccessOperator safeNav identifier
 
 %union {
   struct TreeNode* node;
@@ -167,14 +168,18 @@
 
 %{
     // C code
+
+    #define yylex yylex2
+    int yylex2(void);
+
     #include "tree_node.h"
     #include <stdarg.h>
     #include <stdlib.h>
 
     extern char* cpy(char* str);
-    extern int yylex();
 
     struct TreeNode* root;
+    struct TreeNode* currentNode;
 
     struct TreeNode* allocate_tree_node() {
         struct TreeNode* node = (struct TreeNode*)malloc(sizeof(node));
@@ -199,505 +204,500 @@
 %%
 
 start
-  : START_KFILE kotlinFile                                              { root = $2; }
-  | START_SCRIPT script                                                 { root = $2; }
+  : START_KFILE kotlinFile                                              { root = $2;  currentNode = $2; }
+  | START_SCRIPT script                                                 { root = $2;  currentNode = $2; }
   ;
 
 kotlinFile
-  : importHeader topLevelObjects YYEOF                                  { $$ = make_tree_node(KFILE, "kotlin_file", 2, $1, $2); }
-  | importHeader YYEOF                                                  { $$ = $1; }
-  | topLevelObjects YYEOF                                               { $$ = $1; }
-  | YYEOF                                                               { $$=make_tree_node(EMPTY_FILE, "empty_file", 0); }
+  : importHeader topLevelObjects YYEOF                                  { $$ = make_tree_node(KFILE, "kotlin_file", 2, $1, $2);  currentNode = $$; }
+  | importHeader YYEOF                                                  { $$ = $1;  currentNode = $$; }
+  | topLevelObjects YYEOF                                               { $$ = $1;  currentNode = $$; }
+  | YYEOF                                                               { $$=make_tree_node(EMPTY_FILE, "empty_file", 0);  currentNode = $$; }
   ;
 
 script
-  : importHeader scriptStatements YYEOF                                 { $$ = make_tree_node(SCRIPT, "script", 2, $1, $2); }
-  | importHeader YYEOF                                                  { $$ = $1; }
-  | scriptStatements YYEOF                                              { $$ = $1; }
-  | YYEOF                                                               { $$ = make_tree_node(EMPTY_FILE, "empty_file", 0); }
+  : importHeader scriptStatements YYEOF                                 { $$ = make_tree_node(SCRIPT, "script", 2, $1, $2);  currentNode = $$; }
+  | importHeader YYEOF                                                  { $$ = $1;  currentNode = $$; }
+  | scriptStatements YYEOF                                              { $$ = $1;  currentNode = $$; }
+  | YYEOF                                                               { $$ = make_tree_node(EMPTY_FILE, "empty_file", 0);  currentNode = $$; }
   ;
 
 importHeader
-  : importStatement                                                     { $$ = $1; }
-  | importHeader importStatement                                        { $$ = make_tree_node(IMH_LIST, "import_header_list", 2, $1, $2); }
+  : importStatement                                                     { $$ = $1;  currentNode = $$; }
+  | importHeader importStatement                                        { $$ = make_tree_node(IMH_LIST, "import_header_list", 2, $1, $2);  currentNode = $$; }
   ;
 
 importStatement
-  : IMPORT identifier DOT MULT SEMICOLON                                { $$ = make_tree_node(IMSTMT_WILDCARD, "import_statement_w_wildcard", 1, $2); }
-  | IMPORT identifier SEMICOLON                                         { $$ = make_tree_node(IMSTMT, "import_statement", 1, $2); }
+  : IMPORT identifier DOT MULT SEMICOLON                                { $$ = make_tree_node(IMSTMT_WILDCARD, "import_statement_w_wildcard", 1, $2);  currentNode = $$; }
+  | IMPORT identifier SEMICOLON                                         { $$ = make_tree_node(IMSTMT, "import_statement", 1, $2);  currentNode = $$; }
   ;
 
 scriptStatements
-  : statement SEMICOLON                                                 { $$ = $1; }
-  | scriptStatements statement SEMICOLON                                { $$ = make_tree_node(SSTMTS_LIST, "script_statements_list", 2, $1, $2); }
+  : statement SEMICOLON                                                 { $$ = $1;  currentNode = $$; }
+  | scriptStatements statement SEMICOLON                                { $$ = make_tree_node(SSTMTS_LIST, "script_statements_list", 2, $1, $2);  currentNode = $$; }
   ;
 
 topLevelObjects
-  : topLevelDeclaration                                                 { $$ = $1; }
-  | topLevelObjects topLevelDeclaration                                 { $$ = make_tree_node(TLO_LIST, "top_level_objects_list", 2, $1, $2); }
+  : topLevelDeclaration                                                 { $$ = $1;  currentNode = $$; }
+  | topLevelObjects topLevelDeclaration                                 { $$ = make_tree_node(TLO_LIST, "top_level_objects_list", 2, $1, $2);  currentNode = $$; }
   ;
 
 topLevelDeclaration
-  : declaration semis                                                   { $$ = $1; }
-  | constPropertyDeclaration semis                                      { $$ = $1; }
+  : declaration semis                                                   { $$ = $1;  currentNode = $$; }
+  | constPropertyDeclaration semis                                      { $$ = $1;  currentNode = $$; }
   ;
 
 declaration
-  : classDeclaration                                                    { $$ = $1; }
-  | functionDeclaration                                                 { $$ = $1; }
-  | propertyDeclaration                                                 { $$ = $1; }
+  : classDeclaration                                                    { $$ = $1;  currentNode = $$; }
+  | functionDeclaration                                                 { $$ = $1;  currentNode = $$; }
+  | propertyDeclaration                                                 { $$ = $1;  currentNode = $$; }
   ;
 
 classDeclaration
-  : classDeclarationHeader classBody                                    { $$ = make_tree_node(CLASSDECL, "class_declaration", 2, $1, $2); }
-  | classDeclarationHeader                                              { $$ = $1; }
+  : classDeclarationHeader classBody                                    { $$ = make_tree_node(CLASSDECL, "class_declaration", 2, $1, $2);  currentNode = $$; }
+  | classDeclarationHeader                                              { $$ = $1;  currentNode = $$; }
   ;
 
 classDeclarationHeader
-  : CLASS IDENTIFIER classParameters                                    { $$ = make_tree_node(CLASSHEADER_PARAMS, "class_header_w_parameters", 2, $2, $3); }
-  | CLASS IDENTIFIER                                                    { $$ = make_tree_node(CLASSHEADER, "class_header", 1, $2); }
+  : CLASS IDENTIFIER classParameters                                    { $$ = make_tree_node(CLASSHEADER_PARAMS, "class_header_w_parameters", 2, $2, $3);  currentNode = $$; }
+  | CLASS IDENTIFIER                                                    { $$ = make_tree_node(CLASSHEADER, "class_header", 1, $2);  currentNode = $$; }
   ;
 
 classBody
-  : LCURL classMemberDeclarations semis RCURL                           { $$ = $2; }
-  | LCURL classMemberDeclarations RCURL                                 { $$ = $2; }
-  | LCURL RCURL                                                         { $$ = make_tree_node(CLASSMEMDECLS_EMPTY, "class_member_declarations_empty", 0); }
+  : LCURL classMemberDeclarations semis RCURL                           { $$ = $2;  currentNode = $$; }
+  | LCURL classMemberDeclarations RCURL                                 { $$ = $2;  currentNode = $$; }
+  | LCURL RCURL                                                         { $$ = make_tree_node(CLASSMEMDECLS_EMPTY, "class_member_declarations_empty", 0);  currentNode = $$; }
   ;
 
 classParameters
-  : LPAREN classParameterList COMMA RPAREN                              { $$ = $2; }
-  | LPAREN classParameterList RPAREN                                    { $$ = $2; }
-  | LPAREN RPAREN                                                       { $$ = make_tree_node(CLASSPARAMS_EMPTY, "class_parameters_empty", 0); }
+  : LPAREN classParameterList COMMA RPAREN                              { $$ = $2;  currentNode = $$; }
+  | LPAREN classParameterList RPAREN                                    { $$ = $2;  currentNode = $$; }
+  | LPAREN RPAREN                                                       { $$ = make_tree_node(CLASSPARAMS_EMPTY, "class_parameters_empty", 0);  currentNode = $$; }
   ;
 
 classParameterList
-  : classParameter                                                      { $$ = $1; }
-  | classParameterList COMMA classParameter                             { $$ = make_tree_node(CLASSPARAMS_LIST, "class_parameters_list", 2, $1, $3); }
+  : classParameter                                                      { $$ = $1;  currentNode = $$; }
+  | classParameterList COMMA classParameter                             { $$ = make_tree_node(CLASSPARAMS_LIST, "class_parameters_list", 2, $1, $3);  currentNode = $$; }
   ;
 
 classParameter
-  : VAL IDENTIFIER COLON type ASSIGNMENT expression                     { $$ = make_tree_node(CLASSPARAM_VAL_ASSN, "val_class_parameter_w_assignment", 3, $2, $4, $6); }
-  | VAR IDENTIFIER COLON type ASSIGNMENT expression                     { $$ = make_tree_node(CLASSPARAM_VAR_ASSN, "var_class_parameter_w_assignment", 3, $2, $4, $6); }
-  | VAL IDENTIFIER COLON type                                           { $$ = make_tree_node(CLASSPARAM_VAL, "val_class_parameter", 2, $2, $4); }
-  | VAR IDENTIFIER COLON type                                           { $$ = make_tree_node(CLASSPARAM_VAR, "var_class_parameter", 2, $2, $4); }
-  | IDENTIFIER COLON type ASSIGNMENT expression                         { $$ = make_tree_node(CLASSPARAM_ASSN, "class_parameter_w_assignment", 3, $1, $3, $5); }
-  | IDENTIFIER COLON type                                               { $$ = make_tree_node(CLASSPARAM, "class_parameter", 2, $1, $3); }
+  : VAL IDENTIFIER COLON type ASSIGNMENT expression                     { $$ = make_tree_node(CLASSPARAM_VAL_ASSN, "val_class_parameter_w_assignment", 3, $2, $4, $6);  currentNode = $$; }
+  | VAR IDENTIFIER COLON type ASSIGNMENT expression                     { $$ = make_tree_node(CLASSPARAM_VAR_ASSN, "var_class_parameter_w_assignment", 3, $2, $4, $6);  currentNode = $$; }
+  | VAL IDENTIFIER COLON type                                           { $$ = make_tree_node(CLASSPARAM_VAL, "val_class_parameter", 2, $2, $4);  currentNode = $$; }
+  | VAR IDENTIFIER COLON type                                           { $$ = make_tree_node(CLASSPARAM_VAR, "var_class_parameter", 2, $2, $4);  currentNode = $$; }
+  | IDENTIFIER COLON type ASSIGNMENT expression                         { $$ = make_tree_node(CLASSPARAM_ASSN, "class_parameter_w_assignment", 3, $1, $3, $5);  currentNode = $$; }
+  | IDENTIFIER COLON type                                               { $$ = make_tree_node(CLASSPARAM, "class_parameter", 2, $1, $3);  currentNode = $$; }
   ;
 
 classMemberDeclarations
-  : classMemberDeclarations semis declaration                           { $$ = make_tree_node(CLASSMEMDECLS_LIST, "class_member_declarations_list", 2, $1, $3); }
-  | declaration                                                         { $$ = $1; }
+  : classMemberDeclarations semis declaration                           { $$ = make_tree_node(CLASSMEMDECLS_LIST, "class_member_declarations_list", 2, $1, $3);  currentNode = $$; }
+  | declaration                                                         { $$ = $1;  currentNode = $$; }
   ;
 
 functionValueParameters
-  : LPAREN functionValueParamList COMMA RPAREN                          { $$ = $2; }
-  | LPAREN functionValueParamList RPAREN                                { $$ = $2; }
-  | LPAREN RPAREN                                                       { $$ = make_tree_node(FUNVALPARAMS_EMPTY, "function_value_parameters_empty", 0); }
+  : LPAREN functionValueParamList COMMA RPAREN                          { $$ = $2;  currentNode = $$; }
+  | LPAREN functionValueParamList RPAREN                                { $$ = $2;  currentNode = $$; }
+  | LPAREN RPAREN                                                       { $$ = make_tree_node(FUNVALPARAMS_EMPTY, "function_value_parameters_empty", 0);  currentNode = $$; }
   ;
 
 functionValueParamList
-  : functionValueParameter                                              { $$ = $1; }
-  | functionValueParamList COMMA functionValueParameter                 { $$ = make_tree_node(FUNVALPARAMS_LIST, "function_value_parameters_list", 2, $1, $3); }
+  : functionValueParameter                                              { $$ = $1;  currentNode = $$; }
+  | functionValueParamList COMMA functionValueParameter                 { $$ = make_tree_node(FUNVALPARAMS_LIST, "function_value_parameters_list", 2, $1, $3);  currentNode = $$; }
   ;
 
 functionValueParameter
-  : IDENTIFIER COLON type ASSIGNMENT expression                         { $$ = make_tree_node(FUNVALPARAM_ASSN, "function_value_parameter_w_assignment", 3, $1, $3, $5); }
-  | IDENTIFIER COLON type                                               { $$ = make_tree_node(FUNVALPARAM, "function_value_parameter", 2, $1, $3); }
+  : IDENTIFIER COLON type ASSIGNMENT expression                         { $$ = make_tree_node(FUNVALPARAM_ASSN, "function_value_parameter_w_assignment", 3, $1, $3, $5);  currentNode = $$; }
+  | IDENTIFIER COLON type                                               { $$ = make_tree_node(FUNVALPARAM, "function_value_parameter", 2, $1, $3);  currentNode = $$; }
   ;
 
 functionDeclaration
-  : functionHeader functionBody                                         { $$ = make_tree_node(FUNDECL, "function_declaration", 2, $1, $2); }
-  | functionHeader                                                      { $$ = $1; }
+  : functionHeader functionBody                                         { $$ = make_tree_node(FUNDECL, "function_declaration", 2, $1, $2);  currentNode = $$; }
+  | functionHeader                                                      { $$ = $1;  currentNode = $$; }
   ;
 
 functionHeader
-  : FUN IDENTIFIER functionValueParameters COLON type                   { $$ = make_tree_node(FUNHEADER_RETTYPE, "function_header_w_return_type", 3, $2, $3, $5); }
-  | FUN IDENTIFIER functionValueParameters                              { $$ = make_tree_node(FUNHEADER, "function_header", 2, $2, $3); }
+  : FUN IDENTIFIER functionValueParameters COLON type                   { $$ = make_tree_node(FUNHEADER_RETTYPE, "function_header_w_return_type", 3, $2, $3, $5);  currentNode = $$; }
+  | FUN IDENTIFIER functionValueParameters                              { $$ = make_tree_node(FUNHEADER, "function_header", 2, $2, $3);  currentNode = $$; }
   ;
 
 functionBody
-  : block                                                               { $$ = $1; }
-  | ASSIGNMENT expression                                               { $$ = make_tree_node(FUNBODY_ASSN, "function_body_assignment", 1, $2); }
+  : block                                                               { $$ = $1;  currentNode = $$; }
+  | ASSIGNMENT expression                                               { $$ = make_tree_node(FUNBODY_ASSN, "function_body_assignment", 1, $2);  currentNode = $$; }
   ;
 
 anyVariableDeclaration
-  : IDENTIFIER COLON type                                               { $$ = make_tree_node(VARDECL, "variable_declaration", 2, $1, $3); }
-  | multiVariableDeclaration                                            { $$ = $1; }
+  : IDENTIFIER COLON type                                               { $$ = make_tree_node(VARDECL, "variable_declaration", 2, $1, $3);  currentNode = $$; }
+  | multiVariableDeclaration                                            { $$ = $1;  currentNode = $$; }
   ;
 
 multiVariableDeclaration
-  : LPAREN varDecList COMMA RPAREN                                      { $$ = $2; }
-  | LPAREN varDecList RPAREN                                            { $$ = $2; }
-  | LPAREN RPAREN                                                       { $$ = make_tree_node(VARDECL_MULTIPLE_EMPTY, "multivariable_declaration_empty", 0); }
+  : LPAREN varDecList COMMA RPAREN                                      { $$ = $2;  currentNode = $$; }
+  | LPAREN varDecList RPAREN                                            { $$ = $2;  currentNode = $$; }
+  | LPAREN RPAREN                                                       { $$ = make_tree_node(VARDECL_MULTIPLE_EMPTY, "multivariable_declaration_empty", 0);  currentNode = $$; }
   ;
 
 varDecList
-  : IDENTIFIER COLON type                                               { $$ = make_tree_node(VARDECL, "variable_declaration", 2, $1, $3); }
-  | varDecList COMMA IDENTIFIER COLON type                              { $$ = make_tree_node(VARDECL_MULTIPLE_LIST, "multivariable_declaration_list", 2, $1, make_tree_node(VARDECL, "variable_declaration", 2, $3, $5)); }
+  : IDENTIFIER COLON type                                               { $$ = make_tree_node(VARDECL, "variable_declaration", 2, $1, $3);  currentNode = $$; }
+  | varDecList COMMA IDENTIFIER COLON type                              { $$ = make_tree_node(VARDECL_MULTIPLE_LIST, "multivariable_declaration_list", 2, $1, make_tree_node(VARDECL, "variable_declaration", 2, $3, $5));  currentNode = $$; }
   ;
 
 propertyDeclaration
-  : VAL anyVariableDeclaration ASSIGNMENT expression                    { $$ = make_tree_node(PROPDECL_VAL_ASSN, "val_property_declaration_w_assignment", 2, $2, $4); }
-  | VAR anyVariableDeclaration ASSIGNMENT expression                    { $$ = make_tree_node(PROPDECL_VAR_ASSN, "var_property_declaration_w_assignment", 2, $2, $4); }
-  | VAL anyVariableDeclaration                                          { $$ = make_tree_node(PROPDECL_VAL, "val_property_declaration", 1, $2); }
-  | VAR anyVariableDeclaration                                          { $$ = make_tree_node(PROPDECL_VAR, "var_property_declaration", 1, $2); }
+  : VAL anyVariableDeclaration ASSIGNMENT expression                    { $$ = make_tree_node(PROPDECL_VAL_ASSN, "val_property_declaration_w_assignment", 2, $2, $4);  currentNode = $$; }
+  | VAR anyVariableDeclaration ASSIGNMENT expression                    { $$ = make_tree_node(PROPDECL_VAR_ASSN, "var_property_declaration_w_assignment", 2, $2, $4);  currentNode = $$; }
+  | VAL anyVariableDeclaration                                          { $$ = make_tree_node(PROPDECL_VAL, "val_property_declaration", 1, $2);  currentNode = $$; }
+  | VAR anyVariableDeclaration                                          { $$ = make_tree_node(PROPDECL_VAR, "var_property_declaration", 1, $2);  currentNode = $$; }
   ;
 
 constPropertyDeclaration
-  : CONST VAL anyVariableDeclaration ASSIGNMENT expression              { $$ = make_tree_node(CONST_PROP_DECL, "const_property_declaration", 2, $3, $5); }
+  : CONST VAL anyVariableDeclaration ASSIGNMENT expression              { $$ = make_tree_node(CONST_PROP_DECL, "const_property_declaration", 2, $3, $5);  currentNode = $$; }
   ;
 
 type
-  : userType                                                            { $$ = make_tree_node(TYPE_USER, "user_type", 1, $1); }
-  | nullableType                                                        { $$ = $1; }
-  | LPAREN type RPAREN                                                  { $$ = make_tree_node(TYPE_PAREN, "type_w_parentheses", 1, $2); }
+  : parenIdentifier                                                     { $$ = make_tree_node(TYPE_USER, "user_type", 1, $1);  currentNode = $$; }
+  | nullableType                                                        { $$ = $1;  currentNode = $$; }
   ;
 
 nullableType
-  : userType quests                                                     { $$ = make_tree_node(NTYPE_USER, "nullable_user_type", 1, $1); }
-  | LPAREN type RPAREN quests                                           { $$ = make_tree_node(NTYPE_PAREN, "nullable_type_w_parentheses", 1, $2); }
+  : identifier quests                                                     { $$ = make_tree_node(NTYPE_USER, "nullable_user_type", 1, $1);  currentNode = $$; }
+  | LPAREN type RPAREN quests                                           { $$ = make_tree_node(NTYPE_PAREN, "nullable_type_w_parentheses", 1, $2);  currentNode = $$; }
   ;
 
 quests
-  : quest                                                               { $$ = $1; }
-  | quests quest                                                        { $$ = make_tree_node(QUESTS_LIST, "question_marks_list", 2, $1, $2); }
+  : quest                                                               { $$ = $1;  currentNode = $$; }
+  | quests quest                                                        { $$ = make_tree_node(QUESTS_LIST, "question_marks_list", 2, $1, $2);  currentNode = $$; }
   ;
 
 quest
-  : QUEST_NO_WS                                                         { $$ = $1; }
-  | QUEST_WS                                                            { $$ = $1; }
-  ;
-
-userType
-  : userType DOT IDENTIFIER                                             { $$ = make_tree_node(UTYPE_COMPOSITE, "composite_user_type", 2, $1, $3); }
-  | IDENTIFIER                                                          { $$ = $1; }
+  : QUEST_NO_WS                                                         { $$ = $1;  currentNode = $$; }
+  | QUEST_WS                                                            { $$ = $1;  currentNode = $$; }
   ;
 
 statements
-  : statements semis statement                                          { $$ = make_tree_node(STMTS_LIST, "statements_list", 2, $1, $3); }
-  | statement                                                           { $$ = $1; }
+  : statements semis statement                                          { $$ = make_tree_node(STMTS_LIST, "statements_list", 2, $1, $3);  currentNode = $$; }
+  | statement                                                           { $$ = $1;  currentNode = $$; }
   ;
 
 statement
-  : declaration                                                         { $$ = $1; }
-  | assignment                                                          { $$ = $1; }
-  | loopStatement                                                       { $$ = $1; }
-  | expression                                                          { $$ = $1; }
+  : declaration                                                         { $$ = $1;  currentNode = $$; }
+  | assignment                                                          { $$ = $1;  currentNode = $$; }
+  | loopStatement                                                       { $$ = $1;  currentNode = $$; }
+  | expression                                                          { $$ = $1;  currentNode = $$; }
   ;
 
 controlStructureBody
-  : block                                                               { $$ = $1; }
-  | statement semis                                                     { $$ = $1; }
+  : block                                                               { $$ = $1;  currentNode = $$; }
+  | statement semis                                                     { $$ = $1;  currentNode = $$; }
   ;
 
 block
-  : LCURL statements semis RCURL                                        { $$ = $2; }
-  | LCURL statements RCURL                                              { $$ = $2; }
-  | LCURL RCURL                                                         { $$ = make_tree_node(BLOCK_EMPTY, "empty_block", 0); }
+  : LCURL statements semis RCURL                                        { $$ = $2;  currentNode = $$; }
+  | LCURL statements RCURL                                              { $$ = $2;  currentNode = $$; }
+  | LCURL RCURL                                                         { $$ = make_tree_node(BLOCK_EMPTY, "empty_block", 0);  currentNode = $$; }
   ;
 
 loopStatement
-  : forStatement                                                        { $$ = $1; }
-  | whileStatement                                                      { $$ = $1; }
-  | doWhileStatement                                                    { $$ = $1; }
+  : forStatement                                                        { $$ = $1;  currentNode = $$; }
+  | whileStatement                                                      { $$ = $1;  currentNode = $$; }
+  | doWhileStatement                                                    { $$ = $1;  currentNode = $$; }
   ;
 
 forStatement
-  : forHeader controlStructureBody                                      { $$ = make_tree_node(FOR_CSB, "for_statement", 2, $1, $2); }
-  | forHeader                                                           { $$ = $1; }
+  : forHeader controlStructureBody                                      { $$ = make_tree_node(FOR_CSB, "for_statement", 2, $1, $2);  currentNode = $$; }
+  | forHeader                                                           { $$ = $1;  currentNode = $$; }
   ;
 
 forHeader
-  : FOR LPAREN anyVariableDeclaration IN expression RPAREN              { $$ = make_tree_node(FORHEADER, "for_header", 2, $3, $5); }
+  : FOR LPAREN anyVariableDeclaration IN expression RPAREN              { $$ = make_tree_node(FORHEADER, "for_header", 2, $3, $5);  currentNode = $$; }
   ;
 
 whileStatement
-  : WHILE LPAREN expression RPAREN controlStructureBody                 { $$ = make_tree_node(WHILE_CSB, "while_statement", 2, $3, $5); }
-  | WHILE LPAREN expression RPAREN SEMICOLON                            { $$ = make_tree_node(WHILE_SEMI, "while_statement_only_semicolon", 1, $3); }
+  : WHILE LPAREN expression RPAREN controlStructureBody                 { $$ = make_tree_node(WHILE_CSB, "while_statement", 2, $3, $5);  currentNode = $$; }
+  | WHILE LPAREN expression RPAREN SEMICOLON                            { $$ = make_tree_node(WHILE_SEMI, "while_statement_only_semicolon", 1, $3);  currentNode = $$; }
   ;
 
 doWhileStatement
-  : DO controlStructureBody WHILE LPAREN expression RPAREN              { $$ = make_tree_node(DOWHILE_CSB, "do_while_statement", 2, $2, $5); }
-  | DO WHILE LPAREN expression RPAREN                                   { $$ = make_tree_node(DOWHILE, "do_nothing_while_statement", 1, $3); }
+  : DO controlStructureBody WHILE LPAREN expression RPAREN              { $$ = make_tree_node(DOWHILE_CSB, "do_while_statement", 2, $2, $5);  currentNode = $$; }
+  | DO WHILE LPAREN expression RPAREN                                   { $$ = make_tree_node(DOWHILE, "do_nothing_while_statement", 1, $3);  currentNode = $$; }
   ;
 
 assignment
-  : postfixUnaryExpression assignableSuffix ASSIGNMENT expression       { $$ = make_tree_node(ASSN_EXPR, "assignment_of_expression", 3, $1, $2, $4); }
-  | parenAssignablePostfixExpression ASSIGNMENT expression              { $$ = make_tree_node(ASSN_EXPR_PAREN, "assignment_of_expression_w_parentheses", 2, $1, $3); }
-  | parenIdentifier ASSIGNMENT expression                               { $$ = make_tree_node(ASSN_ID, "assignment_of_identifier", 2, $1, $3); }
-  | postfixUnaryExpression assignmentAndOperator expression             { $$ = make_tree_node(ASSN_WOP, "assignment_w_operator", 3, $1, $2, $3); }
+  : postfixUnaryExpression assignableSuffix ASSIGNMENT expression       { $$ = make_tree_node(ASSN_EXPR, "assignment_of_expression", 3, $1, $2, $4);  currentNode = $$; }
+  | parenAssignablePostfixExpression ASSIGNMENT expression              { $$ = make_tree_node(ASSN_EXPR_PAREN, "assignment_of_expression_w_parentheses", 2, $1, $3);  currentNode = $$; }
+  | parenIdentifier ASSIGNMENT expression                               { $$ = make_tree_node(ASSN_ID, "assignment_of_identifier", 2, $1, $3);  currentNode = $$; }
+  | postfixUnaryExpression assignmentAndOperator expression             { $$ = make_tree_node(ASSN_WOP, "assignment_w_operator", 3, $1, $2, $3);  currentNode = $$; }
   ;
 
 semis
-  : SEMICOLON                                                           { $$ = $1; }
-  | semis SEMICOLON                                                     { $$ = make_tree_node(SEMIS_LIST, "semicolons_list", 2, $1, $2); }
+  : SEMICOLON                                                           { $$ = $1;  currentNode = $$; }
+  | semis SEMICOLON                                                     { $$ = make_tree_node(SEMIS_LIST, "semicolons_list", 2, $1, $2);  currentNode = $$; }
   ;
 
 expression
-  : expression DISJ expression                                          { $$ = make_tree_node(EXPR_DISJ, "or_expression", 2, $1, $3); }
-  | expression CONJ expression                                          { $$ = make_tree_node(EXPR_CONJ, "and_expression", 2, $1, $3); }
-  | expression equalityOperator expression                              { $$ = make_tree_node(EXPR_EQ, "equality_expression", 3, $1, $2, $3); }
-  | expression comparisonOperator expression                            { $$ = make_tree_node(EXPR_COMP, "comparison_expression", 3, $1, $2, $3); }
-  | expression IN expression                                            { $$ = make_tree_node(EXPR_IN, "in_expression", 2, $1, $3); }
-  | expression QUEST_NO_WS COLON expression                             { $$ = make_tree_node(EXPR_ELVIS, "elvis_expression", 2, $1, $4); }
-  | expression rangeOperator expression                                 { $$ = make_tree_node(EXPR_RANGE, "range_expression", 3, $1, $2, $3); }
-  | expression additiveOperator expression                              { $$ = make_tree_node(EXPR_ADD, "add_expression", 3, $1, $2, $3); }
-  | expression multiplicativeOperator expression                        { $$ = make_tree_node(EXPR_MULT, "multiply_expression", 3, $1, $2, $3); }
-  | prefixUnaryExpression                                               { $$ = $1; }
+  : expression DISJ expression                                          { $$ = make_tree_node(EXPR_DISJ, "or_expression", 2, $1, $3);  currentNode = $$; }
+  | expression CONJ expression                                          { $$ = make_tree_node(EXPR_CONJ, "and_expression", 2, $1, $3);  currentNode = $$; }
+  | expression equalityOperator expression                              { $$ = make_tree_node(EXPR_EQ, "equality_expression", 3, $1, $2, $3);  currentNode = $$; }
+  | expression comparisonOperator expression                            { $$ = make_tree_node(EXPR_COMP, "comparison_expression", 3, $1, $2, $3);  currentNode = $$; }
+  | expression IN expression                                            { $$ = make_tree_node(EXPR_IN, "in_expression", 2, $1, $3);  currentNode = $$; }
+  | expression QUEST_NO_WS COLON expression                             { $$ = make_tree_node(EXPR_ELVIS, "elvis_expression", 2, $1, $4);  currentNode = $$; }
+  | expression rangeOperator expression                                 { $$ = make_tree_node(EXPR_RANGE, "range_expression", 3, $1, $2, $3);  currentNode = $$; }
+  | expression additiveOperator expression                              { $$ = make_tree_node(EXPR_ADD, "add_expression", 3, $1, $2, $3);  currentNode = $$; }
+  | expression multiplicativeOperator expression                        { $$ = make_tree_node(EXPR_MULT, "multiply_expression", 3, $1, $2, $3);  currentNode = $$; }
+  | prefixUnaryExpression                                               { $$ = $1;  currentNode = $$; }
   ;
 
 prefixUnaryExpression
-  : prefixUnaryOperator prefixUnaryExpression                           { $$ = make_tree_node(PREFIXEXP, "prefix_expression", 2, $1, $2); }
-  | postfixUnaryExpression                                              { $$ = $1; }
+  : prefixUnaryOperator prefixUnaryExpression                           { $$ = make_tree_node(PREFIXEXP, "prefix_expression", 2, $1, $2);  currentNode = $$; }
+  | postfixUnaryExpression                                              { $$ = $1;  currentNode = $$; }
   ;
 
 postfixUnaryExpression
-  : primaryExpression                                                   { $$ = $1; }
-  | postfixUnaryExpression unaryPostfix                                 { $$ = make_tree_node(POSTFIXEXP, "postfix_expression", 2, $1, $2); }
-  | postfixUnaryExpression assignableSuffix                             { $$ = make_tree_node(POSTFIXEXP, "postfix_expression", 2, $1, $2); }
+  : primaryExpression                                                   { $$ = $1;  currentNode = $$; }
+  | postfixUnaryExpression unaryPostfix                                 { $$ = make_tree_node(POSTFIXEXP, "postfix_expression", 2, $1, $2);  currentNode = $$; }
+  | postfixUnaryExpression assignableSuffix                             { $$ = make_tree_node(POSTFIXEXP, "postfix_expression", 2, $1, $2);  currentNode = $$; }
   ;
 
 rangeOperator
-  : RANGE                                                               { $$ = $1; }
-  | RANGE LANGLE                                                        { $$ = make_tree_node(RANGEUNTIL, "range_until", 2, $1, $2); }
+  : RANGE                                                               { $$ = $1;  currentNode = $$; }
+  | RANGE LANGLE                                                        { $$ = make_tree_node(RANGEUNTIL, "range_until", 2, $1, $2);  currentNode = $$; }
   ;
 
 parenAssignablePostfixExpression
-  : LPAREN postfixUnaryExpression assignableSuffix RPAREN               { $$ = make_tree_node(PARENASSNEXP, "parenthesized_assignable_postfix_expression", 2, $2, $3); }
-  | LPAREN parenAssignablePostfixExpression RPAREN                      { $$ = $2; }
+  : LPAREN postfixUnaryExpression assignableSuffix RPAREN               { $$ = make_tree_node(PARENASSNEXP, "parenthesized_assignable_postfix_expression", 2, $2, $3);  currentNode = $$; }
+  | LPAREN parenAssignablePostfixExpression RPAREN                      { $$ = $2;  currentNode = $$; }
   ;
 
 unaryPostfix
-   : postfixUnaryOperator                                               { $$ = $1; }
-  | valueArguments                                                      { $$ = $1; }
+   : postfixUnaryOperator                                               { $$ = $1;  currentNode = $$; }
+  | valueArguments                                                      { $$ = $1;  currentNode = $$; }
   ;
 
 parenIdentifier
-  : IDENTIFIER                                                          { $$ = $1; }
-  | LPAREN parenIdentifier RPAREN                                       { $$ = $2; }
+  : identifier                                                          { $$ = $1;  currentNode = $$; }
+  | LPAREN parenIdentifier RPAREN                                       { $$ = $2;  currentNode = $$; }
   ;
 
 assignableSuffix
-   : indexingSuffix                                                     { $$ = $1; }
-  | navigationSuffix                                                    { $$ = $1; }
+   : indexingSuffix                                                     { $$ = $1;  currentNode = $$; }
+  | navigationSuffix                                                    { $$ = $1;  currentNode = $$; }
   ;
 
 indexingSuffix
-   : LSQUARE expressionList RSQUARE                                     { $$ = make_tree_node(INDEXSUFF, "indexing_suffix", 1, $2); }
-   | LSQUARE RSQUARE                                                    { $$ = make_tree_node(INDEXSUFF_EMPTY, "indexing_suffix_empty", 0); }
+   : LSQUARE expressionList RSQUARE                                     { $$ = make_tree_node(INDEXSUFF, "indexing_suffix", 1, $2);  currentNode = $$; }
+   | LSQUARE RSQUARE                                                    { $$ = make_tree_node(INDEXSUFF_EMPTY, "indexing_suffix_empty", 0);  currentNode = $$; }
    ;
 
 navigationSuffix
-   : memberAccessOperator IDENTIFIER                                    { $$ = make_tree_node(NAVSUFF_ID, "navigation_suffix_w_identifier", 2, $1, $2); }
-   | memberAccessOperator LPAREN expression RPAREN                      { $$ = make_tree_node(NAVSUFF_PARENEXP, "navigation_suffix_w_parenthesized_expression", 2, $1, $3); }
+   : memberAccessOperator IDENTIFIER                                    { $$ = make_tree_node(NAVSUFF_ID, "navigation_suffix_w_identifier", 2, $1, $2);  currentNode = $$; }
+   | memberAccessOperator LPAREN expression RPAREN                      { $$ = make_tree_node(NAVSUFF_PARENEXP, "navigation_suffix_w_parenthesized_expression", 2, $1, $3);  currentNode = $$; }
    ;
 
 valueArguments
-   : LPAREN valueArgList COMMA RPAREN                                   { $$ = $2; }
-   | LPAREN valueArgList RPAREN                                         { $$ = $2; }
-   | LPAREN RPAREN                                                      { $$ = make_tree_node(VALARGS_EMPTY, "value_arguments_empty", 0); }
+   : LPAREN valueArgList COMMA RPAREN                                   { $$ = $2;  currentNode = $$; }
+   | LPAREN valueArgList RPAREN                                         { $$ = $2;  currentNode = $$; }
+   | LPAREN RPAREN                                                      { $$ = make_tree_node(VALARGS_EMPTY, "value_arguments_empty", 0);  currentNode = $$; }
    ;
 
 valueArgList
-  : valueArgument                                                       { $$ = $1; }
-  | valueArgList COMMA valueArgument                                    { $$ = make_tree_node(VALARGS_LIST, "value_arguments_list", 2, $1, $3); }
+  : valueArgument                                                       { $$ = $1;  currentNode = $$; }
+  | valueArgList COMMA valueArgument                                    { $$ = make_tree_node(VALARGS_LIST, "value_arguments_list", 2, $1, $3);  currentNode = $$; }
   ;
 
 valueArgument
-   : IDENTIFIER ASSIGNMENT MULT expression                              { $$ = make_tree_node(VALARG_SPREAD_ASSN, "value_argument_w_spread_and_assignment", 2, $1, $4); }
-   | IDENTIFIER ASSIGNMENT expression                                   { $$ = make_tree_node(VALARG_ASSN, "value_argument_w_assignment", 2, $1, $3); }
-   | MULT expression                                                    { $$ = make_tree_node(VALARG_SPREAD, "value_argument_w_spread", 1, $2); }
-   | expression                                                         { $$ = $1; }
+   : IDENTIFIER ASSIGNMENT MULT expression                              { $$ = make_tree_node(VALARG_SPREAD_ASSN, "value_argument_w_spread_and_assignment", 2, $1, $4);  currentNode = $$; }
+   | IDENTIFIER ASSIGNMENT expression                                   { $$ = make_tree_node(VALARG_ASSN, "value_argument_w_assignment", 2, $1, $3);  currentNode = $$; }
+   | MULT expression                                                    { $$ = make_tree_node(VALARG_SPREAD, "value_argument_w_spread", 1, $2);  currentNode = $$; }
+   | expression                                                         { $$ = $1;  currentNode = $$; }
    ;
 
 primaryExpression
-  : LPAREN expression RPAREN                                            { $$ = $2; }
-  | literalConstant                                                     { $$ = $1; }
-  | stringLiteral                                                       { $$ = $1; }
-  | collectionLiteral                                                   { $$ = $1; }
-  | THIS                                                                { $$ = $1; }
-  | ifExpression                                                        { $$ = $1; }
-  | whenExpression                                                      { $$ = $1; }
-  | jumpExpression                                                      { $$ = $1; }
+  : LPAREN expression RPAREN                                            { $$ = $2;  currentNode = $$; }
+  | parenIdentifier                                                          { $$ = $1; currentNode = $$; }
+  | literalConstant                                                     { $$ = $1;  currentNode = $$; }
+  | stringLiteral                                                       { $$ = $1;  currentNode = $$; }
+  | collectionLiteral                                                   { $$ = $1;  currentNode = $$; }
+  | THIS                                                                { $$ = $1;  currentNode = $$; }
+  | ifExpression                                                        { $$ = $1;  currentNode = $$; }
+  | whenExpression                                                      { $$ = $1;  currentNode = $$; }
+  | jumpExpression                                                      { $$ = $1;  currentNode = $$; }
   ;
 
 collectionLiteral
-   : LSQUARE expressionList RSQUARE                                     { $$ = make_tree_node(COLLECTION, "collection", 1, $2); }
-   | LSQUARE expressionList COMMA RSQUARE                               { $$ = make_tree_node(COLLECTION, "collection", 1, $2); }
-   | LSQUARE RSQUARE                                                    { $$ = make_tree_node(COLLECTION_EMPTY, "collection_empty", 0); }
+   : LSQUARE expressionList RSQUARE                                     { $$ = make_tree_node(COLLECTION, "collection", 1, $2);  currentNode = $$; }
+   | LSQUARE expressionList COMMA RSQUARE                               { $$ = make_tree_node(COLLECTION, "collection", 1, $2);  currentNode = $$; }
+   | LSQUARE RSQUARE                                                    { $$ = make_tree_node(COLLECTION_EMPTY, "collection_empty", 0);  currentNode = $$; }
    ;
 
 expressionList
-  : expressionList COMMA expression                                     { $$ = make_tree_node(EXPRLIST, "expression_list", 2, $1, $3); }
-  | expression                                                          { $$ = $1; }
+  : expressionList COMMA expression                                     { $$ = make_tree_node(EXPRLIST, "expression_list", 2, $1, $3);  currentNode = $$; }
+  | expression                                                          { $$ = $1;  currentNode = $$; }
   ;
 
 literalConstant
-   : BooleanLiteral                                                     { $$ = $1; }
-  | IntegerLiteral                                                      { $$ = $1; }
-  | HexLiteral                                                          { $$ = $1; }
-  | BinLiteral                                                          { $$ = $1; }
-  | CharacterLiteral                                                    { $$ = $1; }
-  | RealLiteral                                                         { $$ = $1; }
-  | NullLiteral                                                         { $$ = $1; }
+   : BooleanLiteral                                                     { $$ = $1;  currentNode = $$; }
+  | IntegerLiteral                                                      { $$ = $1;  currentNode = $$; }
+  | HexLiteral                                                          { $$ = $1;  currentNode = $$; }
+  | BinLiteral                                                          { $$ = $1;  currentNode = $$; }
+  | CharacterLiteral                                                    { $$ = $1;  currentNode = $$; }
+  | RealLiteral                                                         { $$ = $1;  currentNode = $$; }
+  | NullLiteral                                                         { $$ = $1;  currentNode = $$; }
   ;
 
 stringLiteral
-   : lineStringLiteral                                                  { $$ = $1; }
-  | multiLineStringLiteral                                              { $$ = $1; }
+   : lineStringLiteral                                                  { $$ = $1;  currentNode = $$; }
+  | multiLineStringLiteral                                              { $$ = $1;  currentNode = $$; }
   ;
 
 lineStringLiteral
-   : QUOTE_OPEN lineStringContents QUOTE_CLOSE                          { $$ = $2; }
-   | QUOTE_OPEN QUOTE_CLOSE                                             { $$ = make_tree_node(STR_EMPTY, "string_empty", 0); }
+   : QUOTE_OPEN lineStringContents QUOTE_CLOSE                          { $$ = $2;  currentNode = $$; }
+   | QUOTE_OPEN QUOTE_CLOSE                                             { $$ = make_tree_node(STR_EMPTY, "string_empty", 0);  currentNode = $$; }
    ;
 
 lineStringContents
-   : lineStringContent                                                  { $$ = $1; }
-   | lineStringContents lineStringContent                               { $$ = make_tree_node(STR_LIST, "string_list", 2, $1, $2); }
+   : lineStringContent                                                  { $$ = $1;  currentNode = $$; }
+   | lineStringContents lineStringContent                               { $$ = make_tree_node(STR_LIST, "string_list", 2, $1, $2);  currentNode = $$; }
    ;
 
 multiLineStringLiteral
-   : TRIPLE_QUOTE_OPEN multilineStringContents TRIPLE_QUOTE_CLOSE       { $$ = $2; }
-   | TRIPLE_QUOTE_OPEN TRIPLE_QUOTE_CLOSE                               { $$ = make_tree_node(STR_EMPTY, "string_empty", 0); }
+   : TRIPLE_QUOTE_OPEN multilineStringContents TRIPLE_QUOTE_CLOSE       { $$ = $2;  currentNode = $$; }
+   | TRIPLE_QUOTE_OPEN TRIPLE_QUOTE_CLOSE                               { $$ = make_tree_node(STR_EMPTY, "string_empty", 0);  currentNode = $$; }
    ;
 
 multilineStringContents
-   : MultiLineStrText                                                   { $$ = $1; }
-   | multilineStringContents MultiLineStrText                           { $$ = make_tree_node(STR_LIST, "string_list", 2, $1, $2); }
+   : MultiLineStrText                                                   { $$ = $1;  currentNode = $$; }
+   | multilineStringContents MultiLineStrText                           { $$ = make_tree_node(STR_LIST, "string_list", 2, $1, $2);  currentNode = $$; }
    ;
 
 lineStringContent
-   : LineStrText                                                        { $$ = $1; }
-  | LineStrEscapedChar                                                  { $$ = $1; }
+   : LineStrText                                                        { $$ = $1;  currentNode = $$; }
+  | LineStrEscapedChar                                                  { $$ = $1;  currentNode = $$; }
   ;
 
 ifExpression
-   : IF LPAREN expression RPAREN ifBody                                 { $$ = make_tree_node(IFEXPR, "if_expression", 2, $3, $5); }
+   : IF LPAREN expression RPAREN ifBody                                 { $$ = make_tree_node(IFEXPR, "if_expression", 2, $3, $5);  currentNode = $$; }
    ;
 
 ifBody
-  : controlStructureBody                                                { $$ = make_tree_node(IFBODY_CSB, "if_body", 1, $1); }
-  | SEMICOLON                                                           { $$ = make_tree_node(IFBODY_EMPTY, "if_body_empty", 0); }
-  | controlStructureBody elseExpression                                 { $$ = make_tree_node(IFBODY_CSB_ELSE, "if_body_w_else", 2, $1, $2); }
-  | controlStructureBody SEMICOLON elseExpression                       { $$ = make_tree_node(IFBODY_CSB_ELSE, "if_body_w_else", 2, $1, $3); }
-  | SEMICOLON elseExpression                                            { $$ = $2; }
-  | elseExpression                                                      { $$ = $1; }
+  : controlStructureBody                                                { $$ = make_tree_node(IFBODY_CSB, "if_body", 1, $1);  currentNode = $$; }
+  | SEMICOLON                                                           { $$ = make_tree_node(IFBODY_EMPTY, "if_body_empty", 0);  currentNode = $$; }
+  | controlStructureBody elseExpression                                 { $$ = make_tree_node(IFBODY_CSB_ELSE, "if_body_w_else", 2, $1, $2);  currentNode = $$; }
+  | controlStructureBody SEMICOLON elseExpression                       { $$ = make_tree_node(IFBODY_CSB_ELSE, "if_body_w_else", 2, $1, $3);  currentNode = $$; }
+  | SEMICOLON elseExpression                                            { $$ = $2;  currentNode = $$; }
+  | elseExpression                                                      { $$ = $1;  currentNode = $$; }
   ; 
 
 elseExpression
-  : ELSE controlStructureBody                                           { $$ = make_tree_node(ELSE_CSB, "else_w_ctrl_structure_body", 1, $2); }
-  | ELSE SEMICOLON                                                      { $$ = make_tree_node(ELSE_SEMI, "else_w_semicolon", 0); }
+  : ELSE controlStructureBody                                           { $$ = make_tree_node(ELSE_CSB, "else_w_ctrl_structure_body", 1, $2);  currentNode = $$; }
+  | ELSE SEMICOLON                                                      { $$ = make_tree_node(ELSE_SEMI, "else_w_semicolon", 0);  currentNode = $$; }
   ;
 
 whenSubject
-   : LPAREN VAL IDENTIFIER COLON type ASSIGNMENT expression RPAREN      { $$ = make_tree_node(WHENSUB_VAL, "when_subject_w_val", 4, $2, $3, $5, $7); }
-   | LPAREN expression RPAREN                                           { $$ = make_tree_node(WHENSUB, "when_subject", 1, $2); }
+   : LPAREN VAL IDENTIFIER COLON type ASSIGNMENT expression RPAREN      { $$ = make_tree_node(WHENSUB_VAL, "when_subject_w_val", 4, $2, $3, $5, $7);  currentNode = $$; }
+   | LPAREN expression RPAREN                                           { $$ = make_tree_node(WHENSUB, "when_subject", 1, $2);  currentNode = $$; }
    ;
 
 whenExpression
-   : WHEN whenSubject whenBody                                          { $$ = make_tree_node(WHENEXPR_WSUB, "when_expression_w_subject", 2, $2, $3); }
-   | WHEN whenBody                                                      { $$ = make_tree_node(WHENEXPR, "when_expression", 1, $2); }
+   : WHEN whenSubject whenBody                                          { $$ = make_tree_node(WHENEXPR_WSUB, "when_expression_w_subject", 2, $2, $3);  currentNode = $$; }
+   | WHEN whenBody                                                      { $$ = make_tree_node(WHENEXPR, "when_expression", 1, $2);  currentNode = $$; }
    ;
 
 whenBody
-  : LCURL whenEntries RCURL                                             { $$ = $1; }
-  | LCURL RCURL                                                         { $$ = make_tree_node(WHENENTRIES_EMPTY, "when_entries_empty", 0); }
+  : LCURL whenEntries RCURL                                             { $$ = $1;  currentNode = $$; }
+  | LCURL RCURL                                                         { $$ = make_tree_node(WHENENTRIES_EMPTY, "when_entries_empty", 0);  currentNode = $$; }
   ;
 
 whenEntries
-   : whenEntry                                                          { $$ = $1; }
-   | whenEntries whenEntry                                              { $$ = make_tree_node(WHENENTRIES_LIST, "when_entries_list", 2, $1, $2); }
+   : whenEntry                                                          { $$ = $1;  currentNode = $$; }
+   | whenEntries whenEntry                                              { $$ = make_tree_node(WHENENTRIES_LIST, "when_entries_list", 2, $1, $2);  currentNode = $$; }
    ;
 
 whenEntry
-   : whenConditions COMMA whenEntryResult                               { $$ = make_tree_node(WHENENTRY_CONDS, "when_entry_w_conditions", 2, $1, $2); }
-   | whenConditions whenEntryResult                                     { $$ = make_tree_node(WHENENTRY_CONDS, "when_entry_w_conditions", 2, $1, $2); }
-   | ELSE whenEntryResult                                               { $$ = make_tree_node(WHENENTRY_ELSE, "when_entry_else", 1, $2); }
+   : whenConditions COMMA whenEntryResult                               { $$ = make_tree_node(WHENENTRY_CONDS, "when_entry_w_conditions", 2, $1, $2);  currentNode = $$; }
+   | whenConditions whenEntryResult                                     { $$ = make_tree_node(WHENENTRY_CONDS, "when_entry_w_conditions", 2, $1, $2);  currentNode = $$; }
+   | ELSE whenEntryResult                                               { $$ = make_tree_node(WHENENTRY_ELSE, "when_entry_else", 1, $2);  currentNode = $$; }
    ;
 
 whenEntryResult
-  : ARROW controlStructureBody SEMICOLON                                { $$ = make_tree_node(WHENENTRYRES, "when_entry_result", 1, $2); }
-  | ARROW controlStructureBody                                          { $$ = make_tree_node(WHENENTRYRES, "when_entry_result", 1, $2); }
+  : ARROW controlStructureBody SEMICOLON                                { $$ = make_tree_node(WHENENTRYRES, "when_entry_result", 1, $2);  currentNode = $$; }
+  | ARROW controlStructureBody                                          { $$ = make_tree_node(WHENENTRYRES, "when_entry_result", 1, $2);  currentNode = $$; }
   ;
 
 whenConditions
-   : whenCondition                                                      { $$ = $1; }
-   | whenConditions COMMA whenCondition                                 { $$ = make_tree_node(WHENCONDS_LIST, "when_conditions_list", 2, $1, $3); }
+   : whenCondition                                                      { $$ = $1;  currentNode = $$; }
+   | whenConditions COMMA whenCondition                                 { $$ = make_tree_node(WHENCONDS_LIST, "when_conditions_list", 2, $1, $3);  currentNode = $$; }
    ;
 
 whenCondition
-   : expression                                                         { $$ = make_tree_node(WHENCOND_EXPR, "when_condition_expression", 1, $1); }
-  | IN expression                                                       { $$ = make_tree_node(WHENCOND_INEXPR, "when_condition_in_expression", 1, $2); }
+   : expression                                                         { $$ = make_tree_node(WHENCOND_EXPR, "when_condition_expression", 1, $1);  currentNode = $$; }
+  | IN expression                                                       { $$ = make_tree_node(WHENCOND_INEXPR, "when_condition_in_expression", 1, $2);  currentNode = $$; }
   ;
 
 jumpExpression
-  : RETURN                                                              { $$ = $1; }
-  | RETURN expression                                                   { $$ = make_tree_node(RETURN_EXPR, "jump_return_expression", 1, $2); }
-  | CONTINUE                                                            { $$ = $1; }
-  | BREAK                                                               { $$ = $1; }
+  : RETURN                                                              { $$ = $1;  currentNode = $$; }
+  | RETURN expression                                                   { $$ = make_tree_node(RETURN_EXPR, "jump_return_expression", 1, $2);  currentNode = $$; }
+  | CONTINUE                                                            { $$ = $1;  currentNode = $$; }
+  | BREAK                                                               { $$ = $1;  currentNode = $$; }
   ;
 
 assignmentAndOperator
-  : ADD_ASSIGNMENT                                                      { $$ = $1; }
-  | SUB_ASSIGNMENT                                                      { $$ = $1; }
-  | MULT_ASSIGNMENT                                                     { $$ = $1; }
-  | DIV_ASSIGNMENT                                                      { $$ = $1; }
-  | MOD_ASSIGNMENT                                                      { $$ = $1; }
+  : ADD_ASSIGNMENT                                                      { $$ = $1;  currentNode = $$; }
+  | SUB_ASSIGNMENT                                                      { $$ = $1;  currentNode = $$; }
+  | MULT_ASSIGNMENT                                                     { $$ = $1;  currentNode = $$; }
+  | DIV_ASSIGNMENT                                                      { $$ = $1;  currentNode = $$; }
+  | MOD_ASSIGNMENT                                                      { $$ = $1;  currentNode = $$; }
   ;
 
 equalityOperator
-  : EXCL_EQ                                                             { $$ = $1; }
-  | EXCL_EQEQ                                                           { $$ = $1; }
-  | EQEQ                                                                { $$ = $1; }
-  | EQEQEQ                                                              { $$ = $1; }
+  : EXCL_EQ                                                             { $$ = $1;  currentNode = $$; }
+  | EXCL_EQEQ                                                           { $$ = $1;  currentNode = $$; }
+  | EQEQ                                                                { $$ = $1;  currentNode = $$; }
+  | EQEQEQ                                                              { $$ = $1;  currentNode = $$; }
   ;
 
 comparisonOperator
-  : LANGLE                                                              { $$ = $1; }
-  | RANGLE                                                              { $$ = $1; }
-  | LE                                                                  { $$ = $1; }
-  | GE                                                                  { $$ = $1; }
+  : LANGLE                                                              { $$ = $1;  currentNode = $$; }
+  | RANGLE                                                              { $$ = $1;  currentNode = $$; }
+  | LE                                                                  { $$ = $1;  currentNode = $$; }
+  | GE                                                                  { $$ = $1;  currentNode = $$; }
   ;
 
 additiveOperator
-  : ADD                                                                 { $$ = $1; }
-  | SUB                                                                 { $$ = $1; }
+  : ADD                                                                 { $$ = $1;  currentNode = $$; }
+  | SUB                                                                 { $$ = $1;  currentNode = $$; }
   ;
 
 multiplicativeOperator
-  : MULT                                                                { $$ = $1; }
-  | DIV                                                                 { $$ = $1; }
-  | MOD                                                                 { $$ = $1; }
+  : MULT                                                                { $$ = $1;  currentNode = $$; }
+  | DIV                                                                 { $$ = $1;  currentNode = $$; }
+  | MOD                                                                 { $$ = $1;  currentNode = $$; }
   ;
 
 prefixUnaryOperator
-  : SUB %prec PREFIX                                                    { $$ = make_tree_node(PREFIX_NEG, "prefix_neg", 1, $1); }
-  | ADD %prec PREFIX                                                    { $$ = make_tree_node(PREFIX_POS, "prefix_pos", 1, $1); }
-  | excl                                                                { $$ = make_tree_node(PREFIX_NOT, "prefix_not", 1, $1); }
+  : SUB %prec PREFIX                                                    { $$ = make_tree_node(PREFIX_NEG, "prefix_neg", 1, $1);  currentNode = $$; }
+  | ADD %prec PREFIX                                                    { $$ = make_tree_node(PREFIX_POS, "prefix_pos", 1, $1);  currentNode = $$; }
+  | excl                                                                { $$ = make_tree_node(PREFIX_NOT, "prefix_not", 1, $1);  currentNode = $$; }
   ;
 
 postfixUnaryOperator
-  : INCR                                                                { $$ = $1; }
-  | DECR                                                                { $$ = $1; }
-  | EXCL_NO_WS excl %prec POSTFIX                                       { $$ = make_tree_node(POSTFIX_EXCLEXCL, "postfix_exclexcl", 2, $1, $2); }
+  : INCR                                                                { $$ = $1;  currentNode = $$; }
+  | DECR                                                                { $$ = $1;  currentNode = $$; }
+  | EXCL_NO_WS excl %prec POSTFIX                                       { $$ = make_tree_node(POSTFIX_EXCLEXCL, "postfix_exclexcl", 2, $1, $2);  currentNode = $$; }
   ;
 
 excl
-  : EXCL_NO_WS                                                          { $$ = $1; }
-  | EXCL_WS                                                             { $$ = $1; }
+  : EXCL_NO_WS                                                          { $$ = $1;  currentNode = $$; }
+  | EXCL_WS                                                             { $$ = $1;  currentNode = $$; }
   ;
 
 memberAccessOperator
-  : DOT                                                                 { $$ = make_tree_node(ACCESS_DOT, "access_dot", 1, $1); }
-  | safeNav                                                             { $$ = $1; }
+  : DOT                                                                 { $$ = make_tree_node(ACCESS_DOT, "access_dot", 1, $1);  currentNode = $$; }
+  | safeNav                                                             { $$ = $1;  currentNode = $$; }
   ;
 
 safeNav
-   : QUEST_NO_WS DOT %prec POSTFIX                                      { $$ = make_tree_node(SAFENAV, "safenav", 2, $1, $2); }
+   : QUEST_NO_WS DOT %prec POSTFIX                                      { $$ = make_tree_node(SAFENAV, "safenav", 2, $1, $2);  currentNode = $$; }
    ;
 
 identifier
-   : IDENTIFIER                                                         { $$ = $1; }
-   | identifier DOT IDENTIFIER                                          { $$ = make_tree_node(ID_COMPOSITE, "identifier", 3, $1, $2, $3); }
+   : IDENTIFIER                                                         { $$ = $1;  currentNode = $$; }
+   | identifier DOT IDENTIFIER                                          { $$ = make_tree_node(ID_COMPOSITE, "identifier", 3, $1, $2, $3);  currentNode = $$; }
    ;

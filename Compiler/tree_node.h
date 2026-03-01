@@ -17,7 +17,7 @@ struct TreeNode {
 };
 
 enum RuleNumber {
-    KFILE = 614,
+    KFILE = 620,
     SCRIPT,
     EMPTY_FILE,
     IMH_LIST,

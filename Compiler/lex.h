@@ -3,14 +3,6 @@
 
 #include <stdbool.h>
 
-struct TokenList {
-    struct Token t;
-    struct TokenList* next;
-};
-
-extern struct TokenList* tokenList;
-extern struct TokenList* currentTokenNode;
-
 enum Status {
     SUCCESS,
     FAIL,
@@ -18,16 +10,13 @@ enum Status {
 };
 
 void print_error(int code);
-void print_token_list();
+void print_header();
 bool initialize_yytoken();
 bool initialize_file(char* filename);
-struct TreeNode* allocate_token();
 enum Status check_token(int code);
 void free_tokens();
 bool check_ending_mode();
 bool setup(char* filename);
-bool build_token_list();
 void teardown();
-int lex(char* filename);
 
 #endif

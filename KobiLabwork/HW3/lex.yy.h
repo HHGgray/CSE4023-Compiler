@@ -16,6 +16,6 @@ struct Token {
     char* sval;
 };
 
-void yyerror(char* s);
+void yyerror(const char* s);
 
 #endif
