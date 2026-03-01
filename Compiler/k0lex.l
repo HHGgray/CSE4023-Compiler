@@ -11,16 +11,27 @@
 %{
     #include "k0gram.tab.h"
     #include "lex.yy.h"
+    #include "lex.h"
     #include <stdbool.h>
     #include <stdio.h>
+    extern enum Status check_token(int code);
+    extern void print_token(struct Token token);
+    extern int start_token;
     bool inword = false;
     char* commentBuffer = "XX";
     struct Token yytoken;
     char* yyfilename;
+    char* ext;
     int lasttoken = 0;
     int savedtoken = 0;
     int saw_newline = 0;
+    int first_token = 1;
+    int start_token = 0;
     int yylex();
+
+    void yyerror(const char *s) {
+        fprintf(stderr, "%s, %d, %s, %d, %s\n", s, yylineno, yyfilename, yytoken.category, yytoken.text);
+    }
 
     int get_mode() {
         return YY_START;
@@ -122,6 +133,14 @@
         yytoken.filename = yyfilename;
     }
 
+    char* get_ext(char* filename) {
+        char* dot = strchr(filename, '.');
+        if (!dot || dot == filename) {
+            return NULL;
+        }
+        return (char *)dot;
+    }
+
     int isender(int i)
     {
         if (i == SEMICOLON) return 0;
@@ -165,17 +184,40 @@
 
     int yylex2() {
         int nexttoken = 0;
+        if (first_token) {
+            first_token = 0;
+            ext = get_ext(yyfilename);
+            if (strcmp(ext, ".kt") == 0) {
+                start_token = START_KFILE;
+            } else if (strcmp(ext, ".kts") == 0) {
+                start_token = START_SCRIPT;
+            }
+            return start_token;
+        }
 
         if (savedtoken) {
-            printf("adding saved token\n");
             lasttoken = savedtoken;
             saw_newline = 0;
             savedtoken = 0;
             set_token(lasttoken);
+            print_token(yytoken);
             return lasttoken;
         }
 
         nexttoken = yylex();
+
+        enum Status status = check_token(nexttoken);
+        if (status == FAIL) {
+            if (nexttoken >= ERROR_THRESHOLD) {
+                print_error(nexttoken);
+                printf("Halting program.\n");
+                exit(1);
+            }
+            else if (nexttoken >= K0_THRESHOLD) {
+                printf("Language error: \"%s\" is valid in Kotlin but isn't in k0. Halting.\n", yytext);
+                exit(1);
+            }
+        }
 
         if (nexttoken == NL) {
             saw_newline = 1;
@@ -184,25 +226,20 @@
             }
         }
 
-        printf("reading token %d with previous %d. Saw newline? %d\n", nexttoken, lasttoken, saw_newline);
-
         if (saw_newline && isender(lasttoken) && isbeginner(nexttoken)) {
-            printf("semicolon being inserted\n");
             savedtoken = nexttoken;
             saw_newline = 0;
             set_token(SEMICOLON);
             strcpy(yytoken.text, ";");
             lasttoken = SEMICOLON;
+            print_token(yytoken);
             return lasttoken;
         }
 
         saw_newline = 0;
         lasttoken = nexttoken;
+        print_token(yytoken);
         return lasttoken;
-    }
-
-    void yyerror(char* s) {
-      fprintf(stderr, "%s:%d: %s before '%s' token\n", yyfilename, yylineno, s, yytext);
     }
 %}
 
@@ -280,7 +317,12 @@ unicharlit ("\\u[0-9a-fA-F]{4}")
 escseq ({unicharlit}|{escident})
 mlstrquote ("\"\"\"[\"]*")
 
+%x FORCE_TOKEN
+
 %%
+
+<FORCE_TOKEN>.|\n                                                   { if (first_token) {first_token = 0; return start_token;} }
+
 <STRING_MODE>"\""                                                   { BEGIN(INITIAL); set_token(QUOTE_CLOSE); return QUOTE_CLOSE; }
 <STRING_MODE>{fieldident}                                           { return LineStrRef; }
 <STRING_MODE>([^\\\"\n\$]*|\$)                                      { set_token(LineStrText); yytoken.sval = deescape(yytext); return LineStrText; }
