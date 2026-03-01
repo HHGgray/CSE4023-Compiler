@@ -6,7 +6,7 @@
 
 union NodeData {
     struct Token* token;
-    struct TreeNode* children;
+    struct TreeNode** children;
 };
 
 struct TreeNode {

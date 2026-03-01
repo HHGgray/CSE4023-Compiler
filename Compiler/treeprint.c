@@ -5,6 +5,7 @@
 #include "tree_node.h"
 
 void print_prefix(bool prefix_flags[], int depth) {
+    printf("printing prefix");
     for (int i = 0; i < depth; i++) {
         if (prefix_flags[i]) {
             printf("|   ");
@@ -14,38 +15,40 @@ void print_prefix(bool prefix_flags[], int depth) {
     }
 }
 
-void print_tree_recursive(struct TreeNode* node, bool prefix_flags[], int depth, bool isLast) {
+void print_tree_recursive(struct TreeNode* node, char* prefix, int depth, bool isLast) {
     if (node == NULL) {
         return;
     }
 
-    print_prefix(prefix_flags, depth);
+    printf("%s", prefix);
+
+    int nextPrefixSize = strlen(prefix) + 4;
+    char* nextPrefix = (char*)malloc(nextPrefixSize);
+    strcpy(nextPrefix, prefix);
     
     if (depth > 0) {
         if (isLast) {
             printf("└──");
+            strcat(nextPrefix, "   ");
         } else {
             printf("├──");
+            strcat(nextPrefix, "|  ");
         }
     }
-    if (node->data.token) {
+    if (node->childCount == 0 && node->data.token) {
         printf("%s (%s)\n", node->nodeType, node->data.token->text);
     } else {
         printf("%s\n", node->nodeType);
     }
 
-    prefix_flags[depth] = !isLast;
-
     for (int i = 0; i < node->childCount; i++) {
-        print_tree_recursive(&node->data.children[i], prefix_flags, depth + 1, i == node->childCount - 1);
+        print_tree_recursive(node->data.children[i], nextPrefix, depth + 1, i == node->childCount - 1);
     }
+
+    free(nextPrefix);
 }
 
-void print_tree(struct TreeNode* root) {
-    bool prefix_flags[1024] = { false }; 
-    print_tree_recursive(root, prefix_flags, 0, true);
-}
-
-int main() {
-    return 1;
+void print_tree(struct TreeNode* root) { 
+    printf("starting tree print");
+    print_tree_recursive(root, "", 0, true);
 }

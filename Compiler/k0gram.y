@@ -175,6 +175,7 @@
     #include "tree_node.h"
     #include <stdarg.h>
     #include <stdlib.h>
+    #include <string.h>
 
     extern char* cpy(char* str);
 
@@ -195,10 +196,25 @@
         for (int i = 0; i < childCount; i++) {
             children[i] = va_arg(args, struct TreeNode*);
         }
+        if (childCount == 0) {
+            children = NULL;
+        }
         va_end(args);
+        node->data.children = children;
         node->rule = rule;
-        node->nodeType = cpy(nodeType);
+        node->nodeType = (char*)malloc(strlen(nodeType) + 1);
+        strcpy(node->nodeType, nodeType); 
         return node;
+    }
+
+    void free_tree(struct TreeNode* tree) {
+        if (!tree) {
+          return;
+        } 
+        if (tree->nodeType) free(tree->nodeType);
+        for (int i = 0; i < tree->childCount; i++) {
+            free_tree(tree->data.children[i]);
+        }
     }
 %}
 %%

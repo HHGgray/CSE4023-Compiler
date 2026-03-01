@@ -20,6 +20,7 @@
     extern void print_token(struct Token token);
     extern struct TreeNode* allocate_tree_node();
     extern struct TreeNode* currentNode;
+    extern void print_tree(struct TreeNode*);
     extern int start_token;
     bool inword = false;
     char* commentBuffer = "XX";
@@ -36,6 +37,7 @@
     void yyerror(const char *s) {
         fprintf(stderr, "%s, %d, %s, %d, %s\n", s, yylineno, yyfilename, yytoken.category, yytoken.text);
         fprintf(stderr, "Rule: %d of type %s, with %d children: ", currentNode->rule, currentNode->nodeType, currentNode->childCount);
+        print_tree(currentNode);
     }
 
     int get_mode() {
@@ -134,7 +136,9 @@
 
     void set_token(int cat) {
         yytoken.category = cat;
-        yytoken.text = (char*)malloc((strlen(yytext)+1)*sizeof(char));
+        size_t strSize = strlen(yytext) + 1;
+        char* newString = (char*)malloc(strSize);
+        yytoken.text = newString;
         if(!yytoken.text) {
             // TODO: memory error
         }
@@ -254,6 +258,7 @@
         yylval.node->nodeType = cpy("token");
         yylval.node->childCount = 0;
         yylval.node->data.token = allocate_token();
+        *(yylval.node->data.token) = yytoken;
         return lasttoken;
     }
 %}
