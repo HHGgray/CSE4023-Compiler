@@ -1,63 +1,53 @@
 %token START_KFILE
 %token START_SCRIPT
 
-%token BREAK
-%token CLASS
-%token CONTINUE
-%token DO
-%token ELSE
-%token ENUM
-%token FILE_KEYWORD
-%token FOR
-%token FUN
-%token IF
-%token IS
-%token NOT_IN
-%token NOT_IS
-%token PRIVATE
-%token PUBLIC
-%token RETURN
-%token THIS
-%token TYPEOF
-%token VAL
-%token VAR
-%token WHEN
-%token WHILE
-%token COLON
-%token SEMICOLON
-%token DOT
-%token COMMA
-%token LPAREN
-%token RPAREN
-%token LSQUARE
-%token RSQUARE
-%token LCURL
-%token RCURL
-%token QUEST_WS
-%token ARROW
-%token ShebangLine
+%token <node> BREAK
+%token <node> CLASS
+%token <node> CONST
+%token <node> CONTINUE
+%token <node> FOR
+%token <node> FUN
+%token <node> IMPORT
+%token <node> RETURN
+%token <node> THIS
+%token <node> TYPEOF
+%token <node> VAL
+%token <node> VAR
+%token <node> WHEN
+%token <node> COLON
+%token <node> SEMICOLON
+%token <node> COMMA
+%token <node> LPAREN
+%token <node> RPAREN
+%token <node> LSQUARE
+%token <node> RSQUARE
+%token <node> LCURL
+%token <node> RCURL
+%token <node> QUEST_WS
+%token <node> ARROW
+%token <node> ShebangLine
 %token DelimitedComment
 %token DelimitedCommentInProgress
 %token LineComment
 %token WS
 %token NL
-%token RealLiteral
-%token IntegerLiteral
-%token HexLiteral
-%token BinLiteral
-%token BooleanLiteral
-%token NullLiteral
-%token CharacterLiteral
-%token IDENTIFIER
-%token QUOTE_OPEN
-%token QUOTE_CLOSE
-%token TRIPLE_QUOTE_OPEN
-%token TRIPLE_QUOTE_CLOSE
-%token LineStrText
-%token LineStrEscapedChar
-%token MultiLineStrQuote
-%token MultiLineStrText
-%token KO_THRESHOLD
+%token <node> RealLiteral
+%token <node> IntegerLiteral
+%token <node> HexLiteral
+%token <node> BinLiteral
+%token <node> BooleanLiteral
+%token <node> NullLiteral
+%token <node> CharacterLiteral
+%token <node> IDENTIFIER
+%token <node> QUOTE_OPEN
+%token <node> QUOTE_CLOSE
+%token <node> TRIPLE_QUOTE_OPEN
+%token <node> TRIPLE_QUOTE_CLOSE
+%token <node> LineStrText
+%token <node> LineStrEscapedChar
+%token <node> MultiLineStrQuote
+%token <node> MultiLineStrText
+%token K0_THRESHOLD
 %token ABSTRACT
 %token ACTUAL
 %token ANNOTATION
@@ -67,25 +57,28 @@
 %token BY
 %token CATCH
 %token COMPANION
-%token CONST
 %token CONTINUE_AT
 %token CROSSINLINE
 %token DATA
 %token DELEGATE
 %token DYNAMIC
+%token ENUM
 %token EXPECT
 %token EXTERNAL
 %token FIELD
+%token FILE_KEYWORD
 %token FINAL
 %token FINALLY
 %token GET
-%token IMPORT
 %token INIT
 %token INLINE
 %token INFIX
 %token INNER
 %token INTERFACE
 %token INTERNAL
+%token IS
+%token NOT_IN
+%token NOT_IS
 %token LATEINIT
 %token OBJECT
 %token OPEN
@@ -94,6 +87,8 @@
 %token OVERRIDE
 %token NOINLINE
 %token PARAM
+%token PRIVATE
+%token PUBLIC
 %token PROTECTED
 %token RECEIVER
 %token REIFIED
@@ -133,6 +128,8 @@
 %token MultiLineStrExprStart
 %token ERROR_THRESHOLD
 %token BAD_NUMBER_ERROR
+%token EMPTY_CHAR_ERROR
+%token LONG_CHAR_ERROR
 %token BAD_CHAR_ERROR
 %token BAD_ESCAPE_ERROR
 %token UNFINISHED_STRING_ERROR
@@ -142,28 +139,62 @@
 %token MEMORY_ERROR
 %token LEXICAL_ERROR
 
-%precedence WHILE
-%precedence DO
+%precedence <node> WHILE
+%precedence <node> DO
 
-%precedence IF
-%precedence ELSE
+%precedence <node> IF
+%precedence <node> ELSE
 
-%right ASSIGNMENT MULT_ASSIGNMENT DIV_ASSIGNMENT ADD_ASSIGNMENT SUB_ASSIGNMENT MOD_ASSIGNMENT
+%right <node> ASSIGNMENT MULT_ASSIGNMENT DIV_ASSIGNMENT ADD_ASSIGNMENT SUB_ASSIGNMENT MOD_ASSIGNMENT
 
-%left DISJ
-%left CONJ
-%left EQEQ EQEQEQ EXCL_EQ EXCL_EQEQ
-%left LANGLE RANGLE LE GE
-%left IN
-%left QUEST_NO_WS
-%left RANGE
-%left ADD SUB
-%left MULT DIV MOD
-%left EXCL_NO_WS EXCL_WS PREFIX
-%left INCR DECR DOT POSTFIX
+%left <node> DISJ
+%left <node> CONJ
+%left <node> EQEQ EQEQEQ EXCL_EQ EXCL_EQEQ
+%left <node> LANGLE RANGLE LE GE
+%left <node> IN
+%left <node> QUEST_NO_WS
+%left <node> RANGE
+%left <node> ADD SUB
+%left <node> MULT DIV MOD
+%left <node> EXCL_NO_WS EXCL_WS PREFIX
+%left <node> INCR DECR DOT POSTFIX
+
+%type <node> kotlinFile script importHeader importStatement scriptStatements topLevelObjects topLevelDeclaration declaration classDeclaration classDeclarationHeader classBody classParameters classParameter classMemberDeclarations functionValueParameters functionValueParamList functionValueParameter functionDeclaration functionHeader functionBody anyVariableDeclaration multiVariableDeclaration varDecList propertyDeclaration constPropertyDeclaration type nullableType quests quest userType statements statement controlStructureBody block loopStatement forStatement forHeader whileStatement doWhileStatement assignment semis expression prefixUnaryExpression postfixUnaryExpression rangeOperator parenAssignablePostfixExpression unaryPostfix parenIdentifier assignableSuffix indexingSuffix navigationSuffix valueArguments valueArgList valueArgument  primaryExpression collectionLiteral expressionList literalConstant stringLiteral lineStringLiteral lineStringContents multiLineStringLiteral multilineStringContents lineStringContent ifExpression ifBody elseExpression whenSubject whenExpression whenBody whenEntries whenEntry whenEntryResult whenConditions whenCondition jumpExpression assignmentAndOperator equalityOperator comparisonOperator additiveOperator multiplicativeOperator prefixUnaryOperator postfixUnaryOperator excl memberAccessOperator safeNav identifier
+
+%union {
+  struct TreeNode* node;
+}
 
 %{
     // C code
+    #include "tree_node.h"
+    #include <stdarg.h>
+    #include <stdlib.h>
+
+    extern char* cpy(char* str);
+    extern int yylex();
+
+    struct TreeNode* root;
+
+    struct TreeNode* allocate_tree_node() {
+        struct TreeNode* node = (struct TreeNode*)malloc(sizeof(node));
+        return node;
+    }
+
+    struct TreeNode* make_tree_node(enum RuleNumber rule, char* nodeType, int childCount, ...) {
+        struct TreeNode* node = allocate_tree_node();
+        node->childCount = childCount;
+        struct TreeNode** children = (struct TreeNode**)malloc(childCount * sizeof(children));
+        va_list args;
+        va_start(args, childCount);
+        for (int i = 0; i < childCount; i++) {
+            children[i] = va_arg(args, struct TreeNode*);
+        }
+        va_end(args);
+        node->rule = rule;
+        node->nodeType = cpy(nodeType);
+        return node;
+    }
 %}
 %%
 
@@ -172,42 +203,38 @@ start
   | START_SCRIPT script ;
 
 kotlinFile
-  : importHeaders topLevelObjects YYEOF
-  | importHeaders YYEOF
+  : importHeader topLevelObjects YYEOF
+  | importHeader YYEOF
   | topLevelObjects YYEOF 
-  | YYEOF ;
+  | YYEOF {$$=NULL; }
+  ;
 
 script
-  : importHeaders scriptStatements YYEOF
-  | importHeaders YYEOF
+  : importHeader scriptStatements YYEOF
+  | importHeader YYEOF
   | scriptStatements YYEOF 
-  | YYEOF ;
-
-importHeaders
-  : importHeader
-  | importHeaders importHeader ;
+  | YYEOF {$$=NULL; }
+  ;
 
 importHeader
-  : importStatement SEMICOLON ;
+  : importStatement
+  | importHeader importStatement ;
 
 importStatement
-  : IMPORT identifier DOT MULT
-  | IMPORT identifier ;
+  : IMPORT identifier DOT MULT SEMICOLON
+  | IMPORT identifier SEMICOLON ;
 
 scriptStatements
   : statement SEMICOLON
   | scriptStatements statement SEMICOLON ;
 
 topLevelObjects
-  : topLevelObject
-  | topLevelObjects topLevelObject ;
-
-topLevelObject
-  : topLevelDeclaration semis ;
+  : topLevelDeclaration
+  | topLevelObjects topLevelDeclaration ;
 
 topLevelDeclaration
-  : declaration
-  | constPropertyDeclaration ;
+  : declaration semis
+  | constPropertyDeclaration semis ;
 
 declaration
   : classDeclaration
@@ -219,14 +246,8 @@ classDeclaration
   | classDeclarationHeader ;
 
 classDeclarationHeader
-  : classDeclarationName primaryConstructor
-  | classDeclarationName ;
-
-classDeclarationName
-  : CLASS IDENTIFIER ;
-
-primaryConstructor
-  : classParameters ;
+  : CLASS IDENTIFIER classParameters
+  | CLASS IDENTIFIER ;
 
 classBody
   : LCURL classMemberDeclarations semis RCURL 
@@ -243,12 +264,12 @@ classParameterList
   | classParameterList COMMA classParameter ;
 
 classParameter
-  : valOrVar varDeclOrDef
-  | varDeclOrDef ;
-
-varDeclOrDef
-  : typedIdentifier
-  | typedIdentifier assignmentExpression ;
+  : VAL IDENTIFIER COLON type ASSIGNMENT expression
+  | VAR IDENTIFIER COLON type ASSIGNMENT expression
+  | VAL IDENTIFIER COLON type
+  | VAR IDENTIFIER COLON type
+  | IDENTIFIER COLON type ASSIGNMENT expression
+  | IDENTIFIER COLON type ;
 
 classMemberDeclarations
   : classMemberDeclarations semis declaration
@@ -264,8 +285,8 @@ functionValueParamList
   | functionValueParamList COMMA functionValueParameter;
 
 functionValueParameter
-  : typedIdentifier assignmentExpression
-  | typedIdentifier ;
+  : IDENTIFIER COLON type ASSIGNMENT expression
+  | IDENTIFIER COLON type ;
 
 functionDeclaration
   : functionHeader functionBody
@@ -277,10 +298,10 @@ functionHeader
 
 functionBody
   : block
-  | assignmentExpression ;
+  | ASSIGNMENT expression ;
 
 anyVariableDeclaration
-  : typedIdentifier
+  : IDENTIFIER COLON type
   | multiVariableDeclaration ;
 
 multiVariableDeclaration
@@ -289,42 +310,26 @@ multiVariableDeclaration
   | LPAREN RPAREN ;
 
 varDecList
-  : typedIdentifier
-  | varDecList COMMA typedIdentifier ;
+  : IDENTIFIER COLON type
+  | varDecList COMMA IDENTIFIER COLON type ;
 
 propertyDeclaration
-  : valOrVar propertyVarDec ;
-
-propertyVarDec
-  : anyVariableDeclaration assignmentExpression
-  | anyVariableDeclaration ;
+  : VAL anyVariableDeclaration ASSIGNMENT expression
+  | VAR anyVariableDeclaration ASSIGNMENT expression
+  | VAL anyVariableDeclaration
+  | VAR anyVariableDeclaration ;
 
 constPropertyDeclaration
-  : CONST VAL anyVariableDeclaration assignmentExpression ;
-
-assignmentExpression
-  : ASSIGNMENT expression ;
-
-valOrVar
-  : VAL
-  | VAR ;
-
-typedIdentifier
-  : IDENTIFIER COLON type ;
+  : CONST VAL anyVariableDeclaration ASSIGNMENT expression ;
 
 type
-  : typeRefOrParenType
-  | nullableType ;
-
-typeReference
-  : userType ;
+  : userType
+  | nullableType
+  | LPAREN type RPAREN ;
 
 nullableType
-  : typeRefOrParenType quests ;
-
-typeRefOrParenType
-  : typeReference
-  | LPAREN type RPAREN ;
+  : userType quests 
+  | LPAREN type RPAREN quests ;
 
 quests
   : quest
@@ -378,7 +383,7 @@ doWhileStatement
   | DO WHILE LPAREN expression RPAREN ;
 
 assignment
-  : assignablePostfixExpression ASSIGNMENT expression
+  : postfixUnaryExpression assignableSuffix ASSIGNMENT expression
   | parenAssignablePostfixExpression ASSIGNMENT expression
   | parenIdentifier ASSIGNMENT expression
   | postfixUnaryExpression assignmentAndOperator expression ;
@@ -388,19 +393,16 @@ semis
   | semis SEMICOLON ;
 
 expression
-  : expression operator expression
+  : expression DISJ 
+  | expression CONJ expression
+  | expression equalityOperator expression
+  | expression comparisonOperator expression
+  | expression IN expression
+  | expression QUEST_NO_WS COLON expression
+  | expression rangeOperator expression
+  | expression additiveOperator expression
+  | expression multiplicativeOperator expression
   | prefixUnaryExpression;
-
-operator
-  : DISJ
-  | CONJ 
-  | equalityOperator
-  | comparisonOperator
-  | IN
-  | QUEST_NO_WS COLON
-  | rangeOperator
-  | additiveOperator
-  | multiplicativeOperator ;
 
 prefixUnaryExpression
   : prefixUnaryOperator prefixUnaryExpression
@@ -409,22 +411,19 @@ prefixUnaryExpression
 postfixUnaryExpression
   : primaryExpression
   | postfixUnaryExpression unaryPostfix 
-  | assignablePostfixExpression ;
+  | postfixUnaryExpression assignableSuffix ;
 
 rangeOperator
   : RANGE
   | RANGE LANGLE ;
 
-assignablePostfixExpression
-  : postfixUnaryExpression assignableSuffix ;
-
 parenAssignablePostfixExpression
-  : LPAREN assignablePostfixExpression RPAREN
+  : LPAREN postfixUnaryExpression assignableSuffix RPAREN
   | LPAREN parenAssignablePostfixExpression RPAREN ;
 
 unaryPostfix
    : postfixUnaryOperator
-  | callSuffix ;
+  | valueArguments ;
 
 parenIdentifier
   : IDENTIFIER
@@ -442,9 +441,6 @@ navigationSuffix
    : memberAccessOperator IDENTIFIER
    | memberAccessOperator LPAREN expression RPAREN ;
 
-callSuffix
-   : valueArguments ;
-
 valueArguments
    : LPAREN valueArgList COMMA RPAREN
    | LPAREN valueArgList RPAREN
@@ -459,8 +455,6 @@ valueArgument
    | IDENTIFIER ASSIGNMENT expression
    | MULT expression
    | expression ;
-
-
 
 primaryExpression
   : LPAREN expression RPAREN
@@ -530,93 +524,108 @@ elseExpression
   | ELSE SEMICOLON ;
 
 whenSubject
-   : LPAREN VAL typedIdentifier ASSIGNMENT expression RPAREN 
+   : LPAREN VAL IDENTIFIER COLON type ASSIGNMENT expression RPAREN 
    | LPAREN expression RPAREN ;
 
 whenExpression
-   : WHEN whenSubject whenBody 
-   | WHEN whenBody ;
+   : WHEN whenSubject whenBody                  { }
+   | WHEN whenBody ;                            { $$ = make_tree_node(WHENEXPR, "when_expression", 1, $2); }
 
 whenBody
-  : LCURL whenEntries RCURL
-  | LCURL RCURL ;
+  : LCURL whenEntries RCURL                     { $$ = $1; }
+  | LCURL RCURL ;                               { $$ = make_tree_node(WHENENTRIES_EMPTY, "when_entries_empty", 0); }
 
 whenEntries
-   : whenEntry
-   | whenEntries whenEntry ;
+   : whenEntry                                  { $$ = $1; }
+   | whenEntries whenEntry ;                    { $$ = make_tree_node(WHENENTRIES_LIST, "when_entries_list", 2, $1, $2); }
 
 whenEntry
-   : whenConditions COMMA whenEntryResult
-   | whenConditions whenEntryResult
-   | ELSE whenEntryResult ;
+   : whenConditions COMMA whenEntryResult       { $$ = make_tree_node(WHENENTRY_CONDS, "when_entry_w_conditions", 2, $1, $2); }
+   | whenConditions whenEntryResult             { $$ = make_tree_node(WHENENTRY_CONDS, "when_entry_w_conditions", 2, $1, $2); }
+   | ELSE whenEntryResult ;                     { $$ = make_tree_node(WHENENTRY_ELSE, "when_entry_else", 1, $2); }
 
 whenEntryResult
-  : ARROW controlStructureBody SEMICOLON
-  | ARROW controlStructureBody ;
+  : ARROW controlStructureBody SEMICOLON        { $$ = make_tree_node(WHENENTRYRES, "when_entry_result", $1, $2); }
+  | ARROW controlStructureBody                  { $$ = make_tree_node(WHENENTRYRES, "when_entry_result", $1, $2); }
+  ;
 
 whenConditions
-   : whenCondition
-   | whenConditions COMMA whenCondition ;
+   : whenCondition                              { $$ = $1 }
+   | whenConditions COMMA whenCondition         { $$ = make_tree_node(WHENCONDS_LIST, "when_conditions_list", 2, $1, $3); }
+   ;
 
 whenCondition
-   : expression
-  | IN expression ;
+   : expression                                 { $$ = make_tree_node(WHENCOND_EXPR, "when_condition_expression", 1, $1); }
+  | IN expression                               { $$ = make_tree_node(WHENCOND_INEXPR, "when_condition_in_expression", 1, $2); }
+  ;
 
 jumpExpression
-  : RETURN
-  | RETURN expression
-  | CONTINUE
-  | BREAK ;
+  : RETURN                                      { $$ = $1; }
+  | RETURN expression                           { $$ = make_tree_node(RETURN_EXPR, "jump_return_expression", 1, $2); }
+  | CONTINUE                                    { $$ = $1; }
+  | BREAK                                       { $$ = $1; }
+  ;
 
 assignmentAndOperator
-  : ADD_ASSIGNMENT
-  | SUB_ASSIGNMENT
-  | MULT_ASSIGNMENT
-  | DIV_ASSIGNMENT
-  | MOD_ASSIGNMENT ;
+  : ADD_ASSIGNMENT                              { $$ = $1; }
+  | SUB_ASSIGNMENT                              { $$ = $1; }
+  | MULT_ASSIGNMENT                             { $$ = $1; }
+  | DIV_ASSIGNMENT                              { $$ = $1; }
+  | MOD_ASSIGNMENT                              { $$ = $1; }
+  ;
 
 equalityOperator
-  : EXCL_EQ
-  | EXCL_EQEQ
-  | EQEQ
-  | EQEQEQ ;
+  : EXCL_EQ                                     { $$ = $1; }
+  | EXCL_EQEQ                                   { $$ = $1; }
+  | EQEQ                                        { $$ = $1; }
+  | EQEQEQ                                      { $$ = $1; }
+  ;
 
 comparisonOperator
-  : LANGLE
-  | RANGLE
-  | LE
-  | GE ;
+  : LANGLE                                      { $$ = $1; }
+  | RANGLE                                      { $$ = $1; }
+  | LE                                          { $$ = $1; }
+  | GE                                          { $$ = $1; }
+  ;
 
 additiveOperator
-  : ADD
-  | SUB ;
+  : ADD                                         { $$ = $1; }
+  | SUB                                         { $$ = $1; }
+  ;
 
 multiplicativeOperator
-  : MULT
-  | DIV
-  | MOD ;
+  : MULT                                        { $$ = $1; }
+  | DIV                                         { $$ = $1; }
+  | MOD                                         { $$ = $1; }
+  ;
 
 prefixUnaryOperator
-  : SUB %prec PREFIX
-  | ADD %prec PREFIX
-  | excl ;
+  : SUB %prec PREFIX                            { $$ = make_tree_node(PREFIX_NEG, "prefix_neg", 1, $1); }
+  | ADD %prec PREFIX                            { $$ = make_tree_node(PREFIX_POS, "prefix_pos", 1, $1); }
+  | excl                                        { $$ = make_tree_node(PREFIX_NOT, "prefix_not", 1, $1); }
+  ;
 
 postfixUnaryOperator
-  : INCR
-  | DECR
-  | EXCL_NO_WS excl %prec POSTFIX ;
+  : INCR                                        { $$ = $1; }
+  | DECR                                        { $$ = $1; }
+  | EXCL_NO_WS excl %prec POSTFIX               { $$ = make_tree_node(POSTFIX_EXCLEXCL, "postfix_exclexcl", 2, $1, $2); }
+  ;
 
 excl
-  : EXCL_NO_WS
-  | EXCL_WS ;
+  : EXCL_NO_WS                                  { $$ = $1; }
+  | EXCL_WS                                     { $$ = $1; }
+  ;
 
 memberAccessOperator
-  : DOT
-  | safeNav ;
+  : DOT                                         { $$ = make_tree_node(ACCESS_DOT, "access_dot", 1, $1); }
+  | safeNav                                     { $$ = $1; }
+  ;
 
 safeNav
-   : QUEST_NO_WS DOT %prec POSTFIX ;
+   : QUEST_NO_WS DOT %prec POSTFIX              { $$ = make_tree_node(SAFENAV, "safenav", 2, $1, $2); }
+   ;
 
 identifier
-   : IDENTIFIER 
-   | identifier DOT IDENTIFIER  ;
+   : IDENTIFIER                                 { $$ = $1; }
+   | identifier DOT IDENTIFIER                  { $$ = make_tree_node(ID_COMPOSITE, "identifier", 3, $1, $2, $3); }
+   ;

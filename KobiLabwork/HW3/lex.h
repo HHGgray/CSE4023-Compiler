@@ -21,7 +21,7 @@ void print_error(int code);
 void print_token_list();
 bool initialize_yytoken();
 bool initialize_file(char* filename);
-struct TokenList* allocate_token();
+struct TreeNode* allocate_token();
 enum Status check_token(int code);
 void free_tokens();
 bool check_ending_mode();

@@ -9,7 +9,7 @@
 %option nounput
 %option yylineno
 %{
-    #include "y.tab.h"
+    #include "k0gram.tab.h"
     #include "lex.yy.h"
     #include <stdbool.h>
     #include <stdio.h>
@@ -199,6 +199,10 @@
         saw_newline = 0;
         lasttoken = nexttoken;
         return lasttoken;
+    }
+
+    void yyerror(char* s) {
+      fprintf(stderr, "%s:%d: %s before '%s' token\n", yyfilename, yylineno, s, yytext);
     }
 %}
 

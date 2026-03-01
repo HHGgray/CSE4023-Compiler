@@ -1,11 +1,12 @@
-#include "lex.yy.h"
-#include "y.tab.h"
 #include <stdio.h>
 #include <stdbool.h>
 #include <stdlib.h>
 #include <ctype.h>
 #include <string.h>
+#include "k0gram.tab.h"
+#include "lex.yy.h"
 #include "lex.h"
+#include "tree_node.h"
 
 extern int yylineno;
 extern bool inword;
@@ -15,6 +16,7 @@ extern int yylex2();
 extern int get_mode();
 extern struct Token yytoken;
 extern char* yyfilename;
+extern YYSTYPE yylval;
 extern void set_token(int cat);
 
 struct TokenList* tokenList;
@@ -61,6 +63,7 @@ void print_error(int code) {
 bool initialize_yytoken() {
     yytoken.sval = NULL;
     yytoken.text = NULL;
+    return true;
 }
 
 bool initialize_file(char* filename) {
@@ -74,12 +77,15 @@ bool initialize_file(char* filename) {
     return true;
 }
 
-struct TokenList* allocate_token() {
+struct TreeNode* allocate_token() {
     // allocate space for next token
-    struct TokenList* newNode = (struct TokenList*)malloc(sizeof(*currentTokenNode));
-    if (!newNode) {
-        return NULL;
-    }
+    struct TreeNode* newNode = (struct TreeNode*)malloc(sizeof(*newNode));
+    if (!newNode) return NULL;
+
+    struct Token* token = (struct Token*)malloc(sizeof(*token));
+    if (!token) return NULL;
+
+    newNode->data.token = token;
     return newNode;
 }
 
@@ -113,9 +119,7 @@ enum Status check_token(int code) {
     else if (code == DelimitedCommentInProgress || code == DelimitedComment || code == WS || code == NL || code == LineComment || code == ShebangLine) {
         return SKIP;
     }
-    else {
-        return SUCCESS;
-    }
+    return SUCCESS;
 }
 
 void print_header() {
@@ -179,19 +183,21 @@ void print_token_list(struct TokenList* head) {
 }
 
 bool add_token(struct Token token) {
-    struct TokenList* newNode = allocate_token();
+    struct TreeNode* newNode = allocate_token();
     if (!newNode) {
         print_error(MEMORY_ERROR);
         return false;
     }
-    if (!tokenList) {
-        tokenList = newNode;
-    }
-    else {
-        currentTokenNode->next = newNode;
-    }
-    currentTokenNode = newNode;
-    currentTokenNode->t = token;
+    // if (!tokenList) {
+    //     tokenList = newNode;
+    // }
+    // else {
+    //     currentTokenNode->next = newNode;
+    // }
+    // currentTokenNode = newNode;
+    // currentTokenNode->t = token;
+    *(newNode->data.token) = token;
+    yylval.node = newNode;
     return true;
 }
 

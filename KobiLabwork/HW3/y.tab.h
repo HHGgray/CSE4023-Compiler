@@ -168,3 +168,5 @@ enum KotlinToken { // starting with tokens in k0; add 300 to line num to get cod
     MEMORY_ERROR,
     LEXICAL_ERROR
 };
+
+char** kotlinTokenStrings;
