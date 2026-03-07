@@ -36,7 +36,7 @@
 
     void yyerror(const char *s) {
         fprintf(stderr, "%s, %d, %s, %d, %s\n", s, yylineno, yyfilename, yytoken.category, yytoken.text);
-        fprintf(stderr, "Rule: %d of type %s, with %d children: ", currentNode->rule, currentNode->nodeType, currentNode->childCount);
+        fprintf(stderr, "Rule: %d of type %s, with %d children: \n", currentNode->rule, currentNode->nodeType, currentNode->childCount);
         print_tree(currentNode);
     }
 
@@ -130,7 +130,7 @@
     }
 
     struct Token* allocate_token() {
-        struct Token* token = (struct Token*)malloc(sizeof(token));
+        struct Token* token = malloc(sizeof(*token));
         return token;
     }
 
@@ -251,7 +251,10 @@
 
         saw_newline = 0;
         lasttoken = nexttoken;
-        print_token(yytoken);
+        if (nexttoken != 0) {
+            set_token(lasttoken);
+            print_token(yytoken);
+        }
 
         yylval.node = allocate_tree_node();
         yylval.node->rule = lasttoken;

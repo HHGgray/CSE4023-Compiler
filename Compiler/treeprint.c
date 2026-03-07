@@ -5,7 +5,7 @@
 #include "tree_node.h"
 
 void print_prefix(bool prefix_flags[], int depth) {
-    printf("printing prefix");
+    printf("printing prefix\n");
     for (int i = 0; i < depth; i++) {
         if (prefix_flags[i]) {
             printf("|   ");
@@ -32,7 +32,7 @@ void print_tree_recursive(struct TreeNode* node, char* prefix, int depth, bool i
             strcat(nextPrefix, "   ");
         } else {
             printf("├──");
-            strcat(nextPrefix, "|  ");
+            strcat(nextPrefix, "│  ");
         }
     }
     if (node->childCount == 0 && node->data.token) {
@@ -49,6 +49,6 @@ void print_tree_recursive(struct TreeNode* node, char* prefix, int depth, bool i
 }
 
 void print_tree(struct TreeNode* root) { 
-    printf("starting tree print");
+    printf("starting tree print\n");
     print_tree_recursive(root, "", 0, true);
 }

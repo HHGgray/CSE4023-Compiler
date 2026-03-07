@@ -5,6 +5,7 @@
 #include "lex.h"
 
 extern struct TreeNode* root;
+extern void print_tree(struct TreeNode*);
 
 int main(int argc, char** argv) {
     if (argc != 2) {
@@ -21,6 +22,8 @@ int main(int argc, char** argv) {
     if (code == 1) return 2;
 
     printf("Lexing & parsing completed!\n");
+
+    //print_tree(root);
 
     teardown();
 
