@@ -156,7 +156,6 @@
 
     int isender(int i)
     {
-        if (i == SEMICOLON) return 0;
         switch(i) {
             case IDENTIFIER:
             case RETURN:
@@ -239,13 +238,21 @@
             }
         }
 
-        if (saw_newline && isender(lasttoken) && isbeginner(nexttoken)) {
-            savedtoken = nexttoken;
+        if (lasttoken != SEMICOLON && isender(lasttoken) && ((saw_newline && isbeginner(nexttoken)) || nexttoken == 0)) {
+            if (nexttoken != 0) {
+                savedtoken = nexttoken;
+            }
             saw_newline = 0;
             set_token(SEMICOLON);
             strcpy(yytoken.text, ";");
             lasttoken = SEMICOLON;
             print_token(yytoken);
+            yylval.node = allocate_tree_node();
+            yylval.node->rule = lasttoken;
+            yylval.node->nodeType = cpy("token");
+            yylval.node->childCount = 0;
+            yylval.node->data.token = allocate_token();
+            *(yylval.node->data.token) = yytoken;
             return lasttoken;
         }
 

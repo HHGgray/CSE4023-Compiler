@@ -225,10 +225,9 @@ start
   ;
 
 kotlinFile
-  : importHeader topLevelObjects YYEOF                                  { $$ = make_tree_node(KFILE, "kotlin_file", 2, $1, $2);  currentNode = $$; }
-  | importHeader YYEOF                                                  { $$ = $1;  currentNode = $$; }
-  | topLevelObjects YYEOF                                               { $$ = $1;  currentNode = $$; }
-  | YYEOF                                                               { $$=make_tree_node(EMPTY_FILE, "empty_file", 0);  currentNode = $$; }
+  : importHeader topLevelObjects                                        { root = $$ = make_tree_node(KFILE, "kotlin_file", 2, $1, $2);  currentNode = $$; }
+  | importHeader                                                        { $$ = $1;  currentNode = $$; }
+  | topLevelObjects                                                     { $$ = $1;  currentNode = $$; }
   ;
 
 script

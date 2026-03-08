@@ -23,7 +23,7 @@ int main(int argc, char** argv) {
 
     printf("Lexing & parsing completed!\n");
 
-    //print_tree(root);
+    print_tree(root);
 
     teardown();
 
