@@ -2561,18 +2561,20 @@ YY_RULE_SETUP
 #line 549 "k0lex.l"
 { set_token(LEXICAL_ERROR); return LEXICAL_ERROR; }
 	YY_BREAK
-case 163:
-YY_RULE_SETUP
-#line 550 "k0lex.l"
-ECHO;
-	YY_BREAK
-#line 2570 "lex.yy.c"
 case YY_STATE_EOF(INITIAL):
 case YY_STATE_EOF(STRING_MODE):
 case YY_STATE_EOF(MULTILINE_STRING_MODE):
 case YY_STATE_EOF(MULTILINE_COMMENT_MODE):
 case YY_STATE_EOF(FORCE_TOKEN):
-	yyterminate();
+#line 551 "k0lex.l"
+{ return 0; }
+	YY_BREAK
+case 163:
+YY_RULE_SETUP
+#line 552 "k0lex.l"
+ECHO;
+	YY_BREAK
+#line 2578 "lex.yy.c"
 
 	case YY_END_OF_BUFFER:
 		{
@@ -3546,6 +3548,6 @@ void yyfree (void * ptr )
 
 #define YYTABLES_NAME "yytables"
 
-#line 550 "k0lex.l"
+#line 552 "k0lex.l"
 
 

@@ -127,7 +127,9 @@ enum RuleNumber {
     POSTFIX_EXCLEXCL,
     ACCESS_DOT,
     SAFENAV,
-    ID_COMPOSITE
+    ID_COMPOSITE,
+    EMPTY_INIT,
+    INIT_ASSIGNMENT
 };
 
 #endif

@@ -547,4 +547,6 @@ mlstrquote ("\"\"\"[\"]*")
 // default
 %}
 .|\n                                                                { set_token(LEXICAL_ERROR); return LEXICAL_ERROR; }
+
+<<EOF>>                                                             { return 0; }
 %%

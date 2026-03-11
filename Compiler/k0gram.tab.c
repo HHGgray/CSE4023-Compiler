@@ -296,68 +296,71 @@ enum yysymbol_kind_t
   YYSYMBOL_multiVariableDeclaration = 200, /* multiVariableDeclaration  */
   YYSYMBOL_varDecList = 201,               /* varDecList  */
   YYSYMBOL_propertyDeclaration = 202,      /* propertyDeclaration  */
-  YYSYMBOL_constPropertyDeclaration = 203, /* constPropertyDeclaration  */
-  YYSYMBOL_type = 204,                     /* type  */
-  YYSYMBOL_nullableType = 205,             /* nullableType  */
-  YYSYMBOL_quests = 206,                   /* quests  */
-  YYSYMBOL_quest = 207,                    /* quest  */
-  YYSYMBOL_statements = 208,               /* statements  */
-  YYSYMBOL_statement = 209,                /* statement  */
-  YYSYMBOL_controlStructureBody = 210,     /* controlStructureBody  */
-  YYSYMBOL_block = 211,                    /* block  */
-  YYSYMBOL_loopStatement = 212,            /* loopStatement  */
-  YYSYMBOL_forStatement = 213,             /* forStatement  */
-  YYSYMBOL_forHeader = 214,                /* forHeader  */
-  YYSYMBOL_whileStatement = 215,           /* whileStatement  */
-  YYSYMBOL_doWhileStatement = 216,         /* doWhileStatement  */
-  YYSYMBOL_assignment = 217,               /* assignment  */
-  YYSYMBOL_semis = 218,                    /* semis  */
-  YYSYMBOL_expression = 219,               /* expression  */
-  YYSYMBOL_prefixUnaryExpression = 220,    /* prefixUnaryExpression  */
-  YYSYMBOL_postfixUnaryExpression = 221,   /* postfixUnaryExpression  */
-  YYSYMBOL_rangeOperator = 222,            /* rangeOperator  */
-  YYSYMBOL_parenAssignablePostfixExpression = 223, /* parenAssignablePostfixExpression  */
-  YYSYMBOL_unaryPostfix = 224,             /* unaryPostfix  */
-  YYSYMBOL_parenIdentifier = 225,          /* parenIdentifier  */
-  YYSYMBOL_assignableSuffix = 226,         /* assignableSuffix  */
-  YYSYMBOL_indexingSuffix = 227,           /* indexingSuffix  */
-  YYSYMBOL_navigationSuffix = 228,         /* navigationSuffix  */
-  YYSYMBOL_valueArguments = 229,           /* valueArguments  */
-  YYSYMBOL_valueArgList = 230,             /* valueArgList  */
-  YYSYMBOL_valueArgument = 231,            /* valueArgument  */
-  YYSYMBOL_primaryExpression = 232,        /* primaryExpression  */
-  YYSYMBOL_collectionLiteral = 233,        /* collectionLiteral  */
-  YYSYMBOL_expressionList = 234,           /* expressionList  */
-  YYSYMBOL_literalConstant = 235,          /* literalConstant  */
-  YYSYMBOL_stringLiteral = 236,            /* stringLiteral  */
-  YYSYMBOL_lineStringLiteral = 237,        /* lineStringLiteral  */
-  YYSYMBOL_lineStringContents = 238,       /* lineStringContents  */
-  YYSYMBOL_multiLineStringLiteral = 239,   /* multiLineStringLiteral  */
-  YYSYMBOL_multilineStringContents = 240,  /* multilineStringContents  */
-  YYSYMBOL_lineStringContent = 241,        /* lineStringContent  */
-  YYSYMBOL_ifExpression = 242,             /* ifExpression  */
-  YYSYMBOL_ifBody = 243,                   /* ifBody  */
-  YYSYMBOL_elseExpression = 244,           /* elseExpression  */
-  YYSYMBOL_whenSubject = 245,              /* whenSubject  */
-  YYSYMBOL_whenExpression = 246,           /* whenExpression  */
-  YYSYMBOL_whenBody = 247,                 /* whenBody  */
-  YYSYMBOL_whenEntries = 248,              /* whenEntries  */
-  YYSYMBOL_whenEntry = 249,                /* whenEntry  */
-  YYSYMBOL_whenEntryResult = 250,          /* whenEntryResult  */
-  YYSYMBOL_whenConditions = 251,           /* whenConditions  */
-  YYSYMBOL_whenCondition = 252,            /* whenCondition  */
-  YYSYMBOL_jumpExpression = 253,           /* jumpExpression  */
-  YYSYMBOL_assignmentAndOperator = 254,    /* assignmentAndOperator  */
-  YYSYMBOL_equalityOperator = 255,         /* equalityOperator  */
-  YYSYMBOL_comparisonOperator = 256,       /* comparisonOperator  */
-  YYSYMBOL_additiveOperator = 257,         /* additiveOperator  */
-  YYSYMBOL_multiplicativeOperator = 258,   /* multiplicativeOperator  */
-  YYSYMBOL_prefixUnaryOperator = 259,      /* prefixUnaryOperator  */
-  YYSYMBOL_postfixUnaryOperator = 260,     /* postfixUnaryOperator  */
-  YYSYMBOL_excl = 261,                     /* excl  */
-  YYSYMBOL_memberAccessOperator = 262,     /* memberAccessOperator  */
-  YYSYMBOL_safeNav = 263,                  /* safeNav  */
-  YYSYMBOL_identifier = 264                /* identifier  */
+  YYSYMBOL_optionalInitializer = 203,      /* optionalInitializer  */
+  YYSYMBOL_constPropertyDeclaration = 204, /* constPropertyDeclaration  */
+  YYSYMBOL_type = 205,                     /* type  */
+  YYSYMBOL_nullableType = 206,             /* nullableType  */
+  YYSYMBOL_quests = 207,                   /* quests  */
+  YYSYMBOL_quest = 208,                    /* quest  */
+  YYSYMBOL_statements = 209,               /* statements  */
+  YYSYMBOL_optionalStatement = 210,        /* optionalStatement  */
+  YYSYMBOL_semis_opt = 211,                /* semis_opt  */
+  YYSYMBOL_statement = 212,                /* statement  */
+  YYSYMBOL_controlStructureBody = 213,     /* controlStructureBody  */
+  YYSYMBOL_block = 214,                    /* block  */
+  YYSYMBOL_loopStatement = 215,            /* loopStatement  */
+  YYSYMBOL_forStatement = 216,             /* forStatement  */
+  YYSYMBOL_forHeader = 217,                /* forHeader  */
+  YYSYMBOL_whileStatement = 218,           /* whileStatement  */
+  YYSYMBOL_doWhileStatement = 219,         /* doWhileStatement  */
+  YYSYMBOL_assignment = 220,               /* assignment  */
+  YYSYMBOL_semis = 221,                    /* semis  */
+  YYSYMBOL_expression = 222,               /* expression  */
+  YYSYMBOL_prefixUnaryExpression = 223,    /* prefixUnaryExpression  */
+  YYSYMBOL_postfixUnaryExpression = 224,   /* postfixUnaryExpression  */
+  YYSYMBOL_rangeOperator = 225,            /* rangeOperator  */
+  YYSYMBOL_parenAssignablePostfixExpression = 226, /* parenAssignablePostfixExpression  */
+  YYSYMBOL_unaryPostfix = 227,             /* unaryPostfix  */
+  YYSYMBOL_parenIdentifier = 228,          /* parenIdentifier  */
+  YYSYMBOL_assignableSuffix = 229,         /* assignableSuffix  */
+  YYSYMBOL_indexingSuffix = 230,           /* indexingSuffix  */
+  YYSYMBOL_navigationSuffix = 231,         /* navigationSuffix  */
+  YYSYMBOL_valueArguments = 232,           /* valueArguments  */
+  YYSYMBOL_valueArgList = 233,             /* valueArgList  */
+  YYSYMBOL_valueArgument = 234,            /* valueArgument  */
+  YYSYMBOL_primaryExpression = 235,        /* primaryExpression  */
+  YYSYMBOL_collectionLiteral = 236,        /* collectionLiteral  */
+  YYSYMBOL_expressionList = 237,           /* expressionList  */
+  YYSYMBOL_literalConstant = 238,          /* literalConstant  */
+  YYSYMBOL_stringLiteral = 239,            /* stringLiteral  */
+  YYSYMBOL_lineStringLiteral = 240,        /* lineStringLiteral  */
+  YYSYMBOL_lineStringContents = 241,       /* lineStringContents  */
+  YYSYMBOL_multiLineStringLiteral = 242,   /* multiLineStringLiteral  */
+  YYSYMBOL_multilineStringContents = 243,  /* multilineStringContents  */
+  YYSYMBOL_lineStringContent = 244,        /* lineStringContent  */
+  YYSYMBOL_ifExpression = 245,             /* ifExpression  */
+  YYSYMBOL_ifBody = 246,                   /* ifBody  */
+  YYSYMBOL_elseExpression = 247,           /* elseExpression  */
+  YYSYMBOL_whenSubject = 248,              /* whenSubject  */
+  YYSYMBOL_whenExpression = 249,           /* whenExpression  */
+  YYSYMBOL_whenBody = 250,                 /* whenBody  */
+  YYSYMBOL_whenEntries = 251,              /* whenEntries  */
+  YYSYMBOL_whenEntry = 252,                /* whenEntry  */
+  YYSYMBOL_whenEntryResult = 253,          /* whenEntryResult  */
+  YYSYMBOL_whenConditions = 254,           /* whenConditions  */
+  YYSYMBOL_whenCondition = 255,            /* whenCondition  */
+  YYSYMBOL_jumpExpression = 256,           /* jumpExpression  */
+  YYSYMBOL_assignmentAndOperator = 257,    /* assignmentAndOperator  */
+  YYSYMBOL_equalityOperator = 258,         /* equalityOperator  */
+  YYSYMBOL_comparisonOperator = 259,       /* comparisonOperator  */
+  YYSYMBOL_additiveOperator = 260,         /* additiveOperator  */
+  YYSYMBOL_multiplicativeOperator = 261,   /* multiplicativeOperator  */
+  YYSYMBOL_prefixUnaryOperator = 262,      /* prefixUnaryOperator  */
+  YYSYMBOL_postfixUnaryOperator = 263,     /* postfixUnaryOperator  */
+  YYSYMBOL_excl = 264,                     /* excl  */
+  YYSYMBOL_memberAccessOperator = 265,     /* memberAccessOperator  */
+  YYSYMBOL_safeNav = 266,                  /* safeNav  */
+  YYSYMBOL_identifier = 267                /* identifier  */
 };
 typedef enum yysymbol_kind_t yysymbol_kind_t;
 
@@ -415,7 +418,7 @@ typedef enum yysymbol_kind_t yysymbol_kind_t;
         }
     }
 
-#line 419 "k0gram.tab.c"
+#line 422 "k0gram.tab.c"
 
 
 #ifdef short
@@ -739,16 +742,16 @@ union yyalloc
 /* YYFINAL -- State number of the termination state.  */
 #define YYFINAL  76
 /* YYLAST -- Last index in YYTABLE.  */
-#define YYLAST   1963
+#define YYLAST   1890
 
 /* YYNTOKENS -- Number of terminals.  */
 #define YYNTOKENS  176
 /* YYNNTS -- Number of nonterminals.  */
-#define YYNNTS  89
+#define YYNNTS  92
 /* YYNRULES -- Number of rules.  */
-#define YYNRULES  235
+#define YYNRULES  241
 /* YYNSTATES -- Number of states.  */
-#define YYNSTATES  393
+#define YYNSTATES  403
 
 /* YYMAXUTOK -- Last valid token kind.  */
 #define YYMAXUTOK   430
@@ -821,24 +824,25 @@ static const yytype_int16 yyrline[] =
      284,   288,   289,   290,   294,   295,   299,   300,   301,   302,
      303,   304,   308,   309,   313,   314,   315,   319,   320,   324,
      325,   329,   330,   334,   335,   339,   340,   344,   345,   349,
-     350,   351,   355,   356,   360,   361,   362,   363,   367,   371,
-     372,   376,   377,   381,   382,   386,   387,   391,   392,   396,
-     397,   398,   399,   403,   404,   408,   409,   410,   414,   415,
-     416,   420,   421,   425,   429,   430,   434,   435,   439,   440,
-     441,   442,   446,   447,   451,   452,   453,   454,   455,   456,
-     457,   458,   459,   460,   464,   465,   469,   470,   471,   475,
-     476,   480,   481,   485,   486,   490,   491,   495,   496,   500,
-     501,   505,   506,   510,   511,   512,   516,   517,   521,   522,
-     523,   524,   528,   529,   530,   531,   532,   533,   534,   535,
-     536,   540,   541,   542,   546,   547,   551,   552,   553,   554,
-     555,   556,   557,   561,   562,   566,   567,   571,   572,   576,
-     577,   581,   582,   586,   587,   591,   595,   596,   597,   598,
-     599,   600,   604,   605,   609,   610,   614,   615,   619,   620,
-     624,   625,   629,   630,   631,   635,   636,   640,   641,   645,
-     646,   650,   651,   652,   653,   657,   658,   659,   660,   661,
-     665,   666,   667,   668,   672,   673,   674,   675,   679,   680,
-     684,   685,   686,   690,   691,   692,   696,   697,   698,   702,
-     703,   707,   708,   712,   716,   717
+     350,   351,   355,   356,   360,   361,   362,   363,   367,   368,
+     371,   375,   376,   380,   381,   385,   386,   390,   391,   395,
+     396,   400,   401,   405,   406,   410,   411,   412,   413,   417,
+     418,   419,   423,   424,   428,   429,   430,   434,   435,   439,
+     443,   444,   448,   449,   453,   454,   455,   456,   460,   461,
+     465,   466,   467,   468,   469,   470,   471,   472,   473,   474,
+     478,   479,   483,   484,   485,   489,   490,   494,   495,   499,
+     500,   504,   505,   509,   510,   514,   515,   519,   520,   524,
+     525,   526,   530,   531,   535,   536,   537,   538,   542,   543,
+     544,   545,   546,   547,   548,   549,   550,   554,   555,   556,
+     560,   561,   565,   566,   567,   568,   569,   570,   571,   575,
+     576,   580,   581,   585,   586,   590,   591,   595,   596,   600,
+     601,   605,   609,   610,   611,   612,   613,   614,   618,   619,
+     623,   624,   628,   629,   633,   634,   638,   639,   643,   644,
+     645,   649,   650,   654,   655,   659,   660,   664,   665,   666,
+     667,   671,   672,   673,   674,   675,   679,   680,   681,   682,
+     686,   687,   688,   689,   693,   694,   698,   699,   700,   704,
+     705,   706,   710,   711,   712,   716,   717,   721,   722,   726,
+     730,   731
 };
 #endif
 
@@ -895,24 +899,25 @@ static const char *const yytname[] =
   "functionValueParamList", "functionValueParameter",
   "functionDeclaration", "functionHeader", "functionBody",
   "anyVariableDeclaration", "multiVariableDeclaration", "varDecList",
-  "propertyDeclaration", "constPropertyDeclaration", "type",
-  "nullableType", "quests", "quest", "statements", "statement",
-  "controlStructureBody", "block", "loopStatement", "forStatement",
-  "forHeader", "whileStatement", "doWhileStatement", "assignment", "semis",
-  "expression", "prefixUnaryExpression", "postfixUnaryExpression",
-  "rangeOperator", "parenAssignablePostfixExpression", "unaryPostfix",
-  "parenIdentifier", "assignableSuffix", "indexingSuffix",
-  "navigationSuffix", "valueArguments", "valueArgList", "valueArgument",
-  "primaryExpression", "collectionLiteral", "expressionList",
-  "literalConstant", "stringLiteral", "lineStringLiteral",
-  "lineStringContents", "multiLineStringLiteral",
-  "multilineStringContents", "lineStringContent", "ifExpression", "ifBody",
-  "elseExpression", "whenSubject", "whenExpression", "whenBody",
-  "whenEntries", "whenEntry", "whenEntryResult", "whenConditions",
-  "whenCondition", "jumpExpression", "assignmentAndOperator",
-  "equalityOperator", "comparisonOperator", "additiveOperator",
-  "multiplicativeOperator", "prefixUnaryOperator", "postfixUnaryOperator",
-  "excl", "memberAccessOperator", "safeNav", "identifier", YY_NULLPTR
+  "propertyDeclaration", "optionalInitializer", "constPropertyDeclaration",
+  "type", "nullableType", "quests", "quest", "statements",
+  "optionalStatement", "semis_opt", "statement", "controlStructureBody",
+  "block", "loopStatement", "forStatement", "forHeader", "whileStatement",
+  "doWhileStatement", "assignment", "semis", "expression",
+  "prefixUnaryExpression", "postfixUnaryExpression", "rangeOperator",
+  "parenAssignablePostfixExpression", "unaryPostfix", "parenIdentifier",
+  "assignableSuffix", "indexingSuffix", "navigationSuffix",
+  "valueArguments", "valueArgList", "valueArgument", "primaryExpression",
+  "collectionLiteral", "expressionList", "literalConstant",
+  "stringLiteral", "lineStringLiteral", "lineStringContents",
+  "multiLineStringLiteral", "multilineStringContents", "lineStringContent",
+  "ifExpression", "ifBody", "elseExpression", "whenSubject",
+  "whenExpression", "whenBody", "whenEntries", "whenEntry",
+  "whenEntryResult", "whenConditions", "whenCondition", "jumpExpression",
+  "assignmentAndOperator", "equalityOperator", "comparisonOperator",
+  "additiveOperator", "multiplicativeOperator", "prefixUnaryOperator",
+  "postfixUnaryOperator", "excl", "memberAccessOperator", "safeNav",
+  "identifier", YY_NULLPTR
 };
 
 static const char *
@@ -922,7 +927,7 @@ yysymbol_name (yysymbol_kind_t yysymbol)
 }
 #endif
 
-#define YYPACT_NINF (-319)
+#define YYPACT_NINF (-326)
 
 #define yypact_value_is_default(Yyn) \
   ((Yyn) == YYPACT_NINF)
@@ -936,46 +941,47 @@ yysymbol_name (yysymbol_kind_t yysymbol)
    STATE-NUM.  */
 static const yytype_int16 yypact[] =
 {
-      30,   185,   378,    28,     2,    23,    33,    45,    10,    10,
-    -319,   185,  -319,   196,  -319,    20,  -319,    67,  -319,    -1,
-    -319,    20,  -319,  -319,  -319,    49,  1581,  -319,   128,  1628,
-    1343,  -319,  -319,  -319,  -319,  -319,  -319,  -319,  -319,   115,
-     105,    80,   900,    89,  -319,  -319,  -319,  -319,  -319,   427,
-     476,  -319,   121,  -319,  -319,   975,  -319,  -319,  -319,   518,
-    -319,    86,   123,   153,  -319,  -319,  -319,  -319,  -319,  -319,
-    -319,  -319,  -319,  1581,  -319,    58,  -319,   129,    10,   162,
-       3,     4,   195,   167,  -319,   170,  -319,   196,  -319,  -319,
-     142,   178,  -319,  1050,  1581,  -319,  -319,   142,    10,  1581,
-     518,    42,  -319,  1390,  1105,   201,  -319,  1621,    42,   207,
-     208,  -319,   518,   140,  -319,  -319,  -319,   180,  -319,  -319,
-    -319,   127,  1581,   211,    20,   183,  -319,  1581,  -319,   525,
-    -319,   216,  -319,  -319,  1581,  1581,  -319,  -319,  -319,  -319,
-    -319,  -319,  -319,  -319,  1581,   218,   171,  -319,  -319,  -319,
-    -319,  -319,  1581,  1581,  1581,  1581,  1581,  1199,  1437,  -319,
-    -319,  -319,  -319,  -319,   154,   -67,  -319,  -319,  -319,  -319,
-     184,  -319,  -319,  -319,  1581,  -319,    14,  -319,  1581,  1581,
-    -319,   198,    74,  -319,   186,    56,   224,  -319,   -25,  -319,
-     225,    98,    15,  1581,  1581,  -319,  -319,  -319,    54,  -319,
-      57,  -319,   518,   174,  -319,   204,  1678,  -319,   219,  1581,
-     518,  1152,  -319,    17,  -319,  -319,  -319,   226,  -319,  -319,
-    1486,  -319,  -319,  -319,  -319,  -319,  1714,  1581,   142,   229,
-    1735,  -319,  -319,   667,   592,   143,  1581,  -319,   518,   518,
-     518,   518,   518,  -319,   197,  1581,   518,   106,  -319,  -319,
-     161,  -319,  -319,  1581,   518,  1581,  -319,   518,   518,  -319,
-     209,   212,  -319,   235,   177,  -319,  1581,  -319,   237,   187,
-    -319,    15,   238,    15,    95,  -319,    15,  -319,  -319,  -319,
-     -12,   518,   518,  -319,   160,  -319,   675,  1581,   240,  -319,
-     975,  -319,   518,  -319,  -319,  1248,  -319,  -319,  -319,   518,
-     750,  1771,  1581,   600,   518,  1532,   518,  1294,  -319,  1581,
-    -319,   518,  1792,   241,   242,    15,   132,  -319,   518,    15,
-      97,  -319,  -319,  -319,  -319,  -319,   243,   234,   208,  -319,
-    -319,   -11,  -319,  -319,  -319,  -319,  -319,  1828,    15,   244,
-    -319,  -319,  -319,  -319,   750,  1849,   210,   825,    13,  -319,
-    -319,  1581,   518,  -319,  -319,  -319,    15,    15,   213,  -319,
-    -319,   215,  -319,  -319,    15,   -11,  -319,  -319,   217,  -319,
-    -319,  -319,  -319,  -319,   210,  -319,   518,   220,   221,  1581,
-    1581,  -319,   -11,  1581,  -319,  1581,  1581,   518,   518,  1885,
-     518,   518,  -319
+     191,    28,   383,    46,     9,    41,    32,    37,    20,    24,
+    -326,    28,  -326,   272,  -326,    72,  -326,    91,  -326,    -1,
+    -326,    72,  -326,  -326,  -326,   111,  1508,  -326,   134,  1555,
+    1270,  -326,  -326,  -326,  -326,  -326,  -326,  -326,  -326,   120,
+     146,   112,   830,   126,  -326,  -326,  -326,  -326,  -326,   432,
+     481,    72,   133,    72,  -326,   905,  -326,  -326,    72,   525,
+    -326,   190,   102,   159,  -326,  -326,  -326,  -326,  -326,  -326,
+    -326,  -326,  -326,  1508,  -326,    83,  -326,   199,    63,   204,
+     -13,    15,     4,   174,  -326,     4,   174,  -326,   272,  -326,
+    -326,   162,   119,  -326,   980,  1508,  -326,  -326,   162,    63,
+    1508,  1574,   149,  -326,  1317,   148,   208,  -326,  1548,   149,
+     212,   222,  -326,  1574,   130,  -326,  -326,  -326,   129,  -326,
+    -326,  -326,   153,  1508,   233,    72,   201,    72,  1508,  -326,
+     530,  -326,   238,  -326,   162,  -326,  -326,  -326,  -326,  1508,
+    1508,  -326,  -326,  -326,  -326,  -326,  -326,  -326,  -326,  1508,
+     240,   193,  -326,  -326,  -326,  -326,  -326,  -326,  1508,  1508,
+    1508,  1508,  1508,  1126,  1364,  -326,  -326,  -326,  -326,  -326,
+     180,   -69,  -326,  -326,  -326,  -326,   211,  -326,  -326,  -326,
+    1508,  -326,    78,  -326,  1508,  1508,  -326,   225,    10,  -326,
+     252,   221,    68,   262,  -326,   -11,  -326,   266,    87,    82,
+    1508,  -326,  -326,  -326,  -326,  -326,  -326,  -326,    49,  -326,
+    1029,   263,  -326,  1574,   219,  -326,   251,  1605,  -326,   276,
+    1508,  1574,  1079,  -326,    94,  -326,  -326,  -326,   269,  -326,
+    -326,  1413,  -326,  -326,  -326,  -326,  -326,  1641,  1508,   162,
+     284,   162,  1662,  -326,  -326,   672,   597,   164,  1508,  -326,
+    1574,  1574,  1574,  1574,  1574,  -326,   253,  1508,  1574,   160,
+    -326,  -326,   155,  -326,  -326,  1508,  1574,  1508,  -326,  1574,
+    1574,  -326,   264,   265,  -326,   291,   185,  -326,  1508,  -326,
+     293,   231,  -326,    82,   295,    82,   104,  -326,    82,  -326,
+    -326,  -326,   -14,  1574,  -326,   249,  -326,   162,  -326,  1508,
+     299,  -326,   905,  -326,  1574,  -326,  -326,  1175,  -326,  -326,
+    -326,  1574,   680,  1698,  1508,   605,  1574,  1459,  1574,  1221,
+    -326,  1508,  -326,  1574,  1719,   300,   301,    82,    73,  -326,
+    1574,    82,   109,  -326,  -326,  -326,  -326,  -326,   302,   304,
+     222,  -326,  -326,   -12,  -326,  -326,  -326,  1755,    82,   303,
+    -326,  -326,  -326,  -326,   680,  1776,   267,   755,    17,  -326,
+    -326,  1508,  1574,  -326,  -326,  -326,    82,    82,   268,  -326,
+    -326,   273,  -326,  -326,    82,   -12,  -326,  -326,   275,  -326,
+    -326,  -326,  -326,  -326,   267,  -326,  1574,   277,   278,  1508,
+    1508,  -326,   -12,  1508,  -326,  1508,  1508,  1574,  1574,  1812,
+    1574,  1574,  -326
 };
 
 /* YYDEFACT[STATE-NUM] -- Default reduction number in state STATE-NUM.
@@ -985,72 +991,75 @@ static const yytype_uint8 yydefact[] =
 {
        0,     0,     0,     0,     0,     0,     0,     0,     0,     0,
        2,     5,    11,     6,    17,     0,    21,    25,    22,    52,
-      23,     0,    10,   204,   203,     0,   201,   147,     0,     0,
-       0,   161,   157,   158,   159,   156,   162,   160,   234,     0,
-       0,     0,     0,     0,   224,   223,   229,   230,     3,     0,
-       0,    79,     0,    81,    88,    92,    89,    90,    80,    82,
-     113,   115,     0,   143,   116,   146,   144,   145,   163,   164,
-     148,   149,   150,     0,   225,   125,     1,    27,     0,     0,
-       0,     0,     0,    66,    58,    67,    12,     4,    18,   102,
-      19,     0,    24,     0,     0,    51,    55,    20,     0,     0,
-     202,   115,   143,     0,     0,     0,   187,     0,   115,     0,
-     143,   153,   155,     0,   166,   173,   174,     0,   167,   170,
-     171,     0,     0,     0,     0,     0,    83,     0,     8,     0,
-       9,     0,    15,    91,     0,     0,   212,   213,   210,   211,
-     214,   215,   216,   217,     0,     0,   119,   218,   219,   220,
-     221,   222,     0,     0,     0,     0,     0,     0,     0,   207,
-     208,   205,   206,   209,     0,     0,   226,   227,   231,   117,
-     118,   127,   128,   124,     0,   123,     0,   232,     0,     0,
-     114,     0,     0,    26,     0,     0,    54,    14,     0,    61,
-       0,     0,     0,     0,     0,   103,    30,    43,     0,    87,
-       0,    78,    56,     0,   118,     0,     0,   189,     0,     0,
-     199,     0,   190,     0,   197,   186,   142,   118,   122,   126,
-       0,   151,   165,   168,   169,   172,     0,     0,    84,     0,
-       0,     7,    16,   104,   105,   108,     0,   120,   110,   106,
-     107,   111,   112,   135,   234,     0,   141,     0,   136,   130,
-       0,   233,   228,     0,   101,     0,   131,    99,   100,   235,
-       0,     0,    33,     0,     0,    34,     0,    46,     0,     0,
-      47,     0,     0,     0,     0,    60,     0,    57,    70,    69,
-     125,    64,    65,    29,     0,    86,     0,     0,     0,   185,
-       0,   194,   200,   188,   191,     0,   193,   121,   152,   154,
-       0,     0,     0,     0,   109,     0,   140,     0,   134,     0,
-     129,    98,     0,     0,     0,     0,     0,    32,    68,     0,
-       0,    45,    53,    13,    62,    59,     0,     0,     0,    76,
-      75,    71,    73,    28,    42,    85,    77,     0,     0,   196,
-     192,   198,    95,    94,    97,     0,   177,     0,   176,   175,
-     181,     0,   139,   133,   137,   132,     0,     0,    41,    31,
-      35,    50,    44,    48,     0,     0,    74,    93,     0,   195,
-      96,   180,   183,   182,     0,   178,   138,    38,    39,     0,
-       0,    63,    72,     0,   179,     0,     0,    40,    49,     0,
-      36,    37,   184
+      23,     0,    10,   210,   209,     0,   207,   153,     0,     0,
+       0,   167,   163,   164,   165,   162,   168,   166,   240,     0,
+       0,     0,     0,     0,   230,   229,   235,   236,     3,     0,
+       0,    83,     0,    83,    94,    98,    95,    96,    83,    83,
+     119,   121,     0,   149,   122,   152,   150,   151,   169,   170,
+     154,   155,   156,     0,   231,   131,     1,    27,     0,     0,
+       0,     0,    68,    68,    58,    68,    68,    12,     4,    18,
+     108,    19,     0,    24,     0,     0,    51,    55,    20,     0,
+       0,   208,   121,   149,     0,     0,     0,   193,     0,   121,
+       0,   149,   159,   161,     0,   172,   179,   180,     0,   173,
+     176,   177,     0,     0,     0,     0,     0,    89,     0,     8,
+       0,     9,     0,    85,    84,    15,    87,    97,    86,     0,
+       0,   218,   219,   216,   217,   220,   221,   222,   223,     0,
+       0,   125,   224,   225,   226,   227,   228,    88,     0,     0,
+       0,     0,     0,     0,     0,   213,   214,   211,   212,   215,
+       0,     0,   232,   233,   237,   123,   124,   133,   134,   130,
+       0,   129,     0,   238,     0,     0,   120,     0,     0,    26,
+       0,     0,     0,    54,    14,     0,    61,     0,     0,     0,
+       0,    66,    64,    67,    65,   109,    30,    43,     0,    93,
+      81,     0,    80,    56,     0,   124,     0,     0,   195,     0,
+       0,   205,     0,   196,     0,   203,   192,   148,   124,   128,
+     132,     0,   157,   171,   174,   175,   178,     0,     0,    91,
+       0,    90,     0,     7,    16,   110,   111,   114,     0,   126,
+     116,   112,   113,   117,   118,   141,   240,     0,   147,     0,
+     142,   136,     0,   239,   234,     0,   107,     0,   137,   105,
+     106,   241,     0,     0,    33,     0,     0,    34,     0,    46,
+       0,     0,    47,     0,     0,     0,     0,    60,     0,    57,
+      72,    71,   131,    69,    29,     0,    79,    82,    92,     0,
+       0,   191,     0,   200,   206,   194,   197,     0,   199,   127,
+     158,   160,     0,     0,     0,     0,   115,     0,   146,     0,
+     140,     0,   135,   104,     0,     0,     0,     0,     0,    32,
+      70,     0,     0,    45,    53,    13,    62,    59,     0,     0,
+       0,    78,    77,    73,    75,    28,    42,     0,     0,   202,
+     198,   204,   101,   100,   103,     0,   183,     0,   182,   181,
+     187,     0,   145,   139,   143,   138,     0,     0,    41,    31,
+      35,    50,    44,    48,     0,     0,    76,    99,     0,   201,
+     102,   186,   189,   188,     0,   184,   144,    38,    39,     0,
+       0,    63,    74,     0,   185,     0,     0,    40,    49,     0,
+      36,    37,   190
 };
 
 /* YYPGOTO[NTERM-NUM].  */
 static const yytype_int16 yypgoto[] =
 {
-    -319,  -319,  -319,  -319,   264,    19,   228,   256,    -3,     8,
-    -319,  -319,  -319,  -319,  -319,   -38,  -319,  -319,  -319,   -39,
-    -319,  -319,  -319,    -4,  -319,  -319,  -319,  -319,  -253,  -319,
-     -86,  -318,  -319,     9,   -41,   263,  -319,  -319,  -319,  -319,
-    -319,  -319,   -18,   -22,   223,     0,  -319,   268,  -319,    -2,
-       7,  -319,  -319,  -319,  -319,   -14,  -319,  -319,   141,  -319,
-    -319,  -319,  -319,  -319,  -319,   188,  -319,  -319,  -305,  -319,
-    -319,   199,  -319,    91,  -207,  -319,    12,  -319,  -319,  -319,
-    -319,  -319,  -319,  -319,  -319,   144,  -319,  -319,    18
+    -326,  -326,  -326,  -326,   322,    12,   282,   316,    -8,     8,
+    -326,  -326,  -326,  -326,  -326,     6,  -326,  -326,  -326,     5,
+    -326,  -326,  -326,     3,  -326,  -326,  -326,   132,  -326,  -255,
+    -326,   -40,  -325,  -326,  -326,    90,    14,   -41,   317,  -326,
+    -326,  -326,  -326,  -326,  -326,    -4,   -22,   270,     0,  -326,
+     309,  -326,    -2,    -5,  -326,  -326,  -326,  -326,    22,  -326,
+    -326,   178,  -326,  -326,  -326,  -326,  -326,  -326,   227,  -326,
+    -326,  -271,  -326,  -326,   241,  -326,   127,  -221,  -326,    43,
+    -326,  -326,  -326,  -326,  -326,  -326,  -326,  -326,   177,  -326,
+    -326,    13
 };
 
 /* YYDEFGOTO[NTERM-NUM].  */
 static const yytype_int16 yydefgoto[] =
 {
        0,     3,    10,    48,    11,    12,    50,    13,    14,    51,
-      16,    17,    92,   183,   264,   265,   198,   186,   269,   270,
-      18,    19,    95,    83,    84,   191,    20,    21,   277,   278,
-     331,   332,   200,   124,   343,   126,    53,    54,    55,    56,
-      57,    58,    90,    59,    60,   101,   152,    62,   169,   102,
-     170,   171,   172,   173,   247,   248,    64,    65,   113,    66,
-      67,    68,   117,    69,   121,   118,    70,   349,   350,   105,
-      71,   106,   211,   212,   291,   213,   214,    72,   174,   153,
-     154,   155,   156,    73,   175,    74,   176,   177,    75
+      16,    17,    93,   189,   276,   277,   208,   193,   281,   282,
+      18,    19,    96,    83,    84,   198,    20,   201,    21,   289,
+     290,   343,   344,   210,   211,   133,   125,   353,   127,    53,
+      54,    55,    56,    57,    58,   134,    59,    60,   102,   158,
+      62,   175,   103,   176,   177,   178,   179,   259,   260,    64,
+      65,   114,    66,    67,    68,   118,    69,   122,   119,    70,
+     359,   360,   106,    71,   107,   222,   223,   303,   224,   225,
+      72,   180,   159,   160,   161,   162,    73,   181,    74,   182,
+     183,    75
 };
 
 /* YYTABLE[YYPACT[STATE-NUM]] -- What to do in state STATE-NUM.  If
@@ -1058,280 +1067,266 @@ static const yytype_int16 yydefgoto[] =
    number is the opposite.  If YYTABLE_NINF, syntax error.  */
 static const yytype_int16 yytable[] =
 {
-      63,   125,    61,    97,   100,    85,   296,   107,   112,    15,
-      88,    52,    46,   366,   133,   329,   329,   259,   322,    15,
-     324,    15,   187,   327,    93,    80,   189,   110,    76,   108,
-      86,    81,   374,     1,     2,   255,   276,   295,    78,    89,
-      63,   371,    61,   375,    77,   290,   190,    63,    63,    61,
-      61,   272,    82,    63,    94,    61,   256,    38,    52,   131,
-     330,   330,   358,   157,   366,   158,   361,   347,    86,   384,
-      98,   181,   202,    89,   184,    79,    89,   107,   267,    47,
-     283,   206,   210,   285,    88,   368,   188,    38,   340,   260,
-     261,    63,    91,    61,   203,    15,   262,   110,   268,   197,
-     226,   122,   201,   377,   378,   230,   228,   157,   204,   158,
-     127,   381,   233,   234,   164,   217,   263,   325,   274,   362,
-     275,   165,   235,   166,   167,   168,   307,    63,   308,    61,
-     238,   239,   240,   241,   242,   246,   112,   326,   131,   268,
-     132,   181,   159,   160,   161,   162,   163,   260,   261,   103,
-     182,   119,   254,   104,   359,   120,   257,   258,   164,   114,
-     220,   195,   115,   116,   221,   165,     4,   166,   167,   168,
-       6,   281,   282,   224,   263,     8,     9,   225,   178,   195,
-     284,   309,   286,   185,     4,   310,   333,   292,     6,   210,
-     279,     4,     5,     8,     9,     6,     7,   316,   299,   317,
-       8,     9,     4,     5,   196,   301,     6,   320,   179,   321,
-     280,     8,     9,   192,   304,   145,   146,   147,   148,   149,
-     150,   151,   193,   306,   222,   194,   104,   115,   116,   218,
-     219,   311,   227,   312,   229,   232,   236,   251,   237,   253,
-     259,   266,   271,   273,   318,   287,   288,   290,   297,   339,
-     302,   313,   305,   315,   314,   319,   365,   323,   338,   356,
-     357,   364,   348,   369,   347,   337,    49,    87,   379,   279,
-     380,   279,   383,   210,   328,   385,   386,   129,   360,   382,
-     345,   363,    96,   352,    63,   246,    61,   299,    63,   280,
-      61,   280,   334,   354,   280,   336,   180,   109,    63,   250,
-      61,    63,   294,    61,   215,   223,   373,   341,     0,   252,
-       0,     0,     0,   279,     0,     0,     0,   279,     0,     0,
-       0,     0,     0,     0,     0,     0,     0,     0,     0,   376,
-       0,     0,     0,   280,     0,     0,   279,   280,     0,     0,
-       0,     0,    63,     0,    61,    63,     0,    61,     0,     0,
-       0,     0,     0,     0,   279,   279,   280,   387,   388,     0,
-       0,   389,   279,   390,   391,     0,     0,     0,     0,     0,
-       0,     0,     0,     0,   280,   280,     0,     0,    22,     0,
-       0,     0,   280,    23,     4,     0,    24,    25,     6,     7,
-      26,    27,     0,     8,     9,    28,     0,     0,     0,    29,
-       0,    30,     0,     0,     0,     0,     0,     0,     0,     0,
-       0,     0,     0,    31,    32,    33,    34,    35,    36,    37,
-      38,    39,     0,    40,     0,     0,     0,   128,     0,    41,
-      42,    43,    23,     4,     0,    24,    25,     6,     7,    26,
-      27,     0,     8,     9,    28,     0,     0,     0,    29,     0,
-      30,     0,    44,    45,     0,     0,     0,    46,     0,     0,
-       0,     0,    31,    32,    33,    34,    35,    36,    37,    38,
-      39,     0,    40,     0,     0,     0,   130,     0,    41,    42,
-      43,    23,     4,     0,    24,    25,     6,     0,    26,    27,
-       0,     8,     9,    28,     0,     0,     0,    29,     0,    30,
-       0,    44,    45,     0,     0,     0,    46,     0,     0,     0,
-       0,    31,    32,    33,    34,    35,    36,    37,    38,    39,
-       0,    40,     0,     0,    47,   231,     0,    41,    42,    43,
-      23,     4,     0,    24,    25,     6,     0,    26,    27,     0,
-       8,     9,    28,     0,     0,     0,    29,     0,    30,     0,
-      44,    45,     0,     0,     0,    46,     0,     0,     0,     0,
-      31,    32,    33,    34,    35,    36,    37,    38,    39,     0,
-      40,     0,     0,    47,     0,     0,    41,    42,    43,   134,
-     135,   136,   137,   138,   139,   140,   141,   142,   143,   144,
-     145,   146,   147,   148,   149,   150,   151,     0,     0,    44,
-      45,     0,     0,     0,    46,    23,     4,     0,    24,    25,
-       6,     0,    26,    27,     0,     8,     9,    28,     0,   346,
-       0,    29,    47,    30,     0,    93,     0,     0,     0,     0,
-       0,     0,     0,     0,     0,    31,    32,    33,    34,    35,
-      36,    37,    38,    39,     0,    40,     0,     0,     0,     0,
-       0,    41,    42,    43,   347,   136,   137,   138,   139,   140,
-     141,   142,   143,   144,   145,   146,   147,   148,   149,   150,
-     151,    47,     0,     0,    44,    45,     0,     0,     0,    46,
-      23,     4,     0,    24,    25,     6,     0,    26,    27,     0,
-       8,     9,    28,     0,   195,     0,    29,     0,    30,     0,
-       0,   335,     0,     0,     0,     0,     0,     0,     0,     0,
-      31,    32,    33,    34,    35,    36,    37,    38,    39,     0,
-      40,     0,     0,     0,     0,     0,    41,    42,    43,   135,
-     136,   137,   138,   139,   140,   141,   142,   143,   144,   145,
-     146,   147,   148,   149,   150,   151,    47,     0,     0,    44,
-      45,     0,     0,     0,    46,    23,     4,     0,    24,    25,
-       6,     0,    26,    27,     0,     8,     9,    28,     0,   342,
-       0,    29,     0,    30,     0,    93,     0,     0,     0,     0,
-       0,     0,     0,     0,     0,    31,    32,    33,    34,    35,
-      36,    37,    38,    39,     0,    40,     0,     0,     0,     0,
-       0,    41,    42,    43,     0,     0,     0,     0,     0,     0,
-       0,     0,     0,     0,     0,     0,     0,     0,     0,     0,
-       0,    47,     0,     0,    44,    45,     0,     0,     0,    46,
-      23,     4,     0,    24,    25,     6,     0,    26,    27,     0,
-       8,     9,    28,     0,   372,     0,    29,     0,    30,     0,
-      93,     0,     0,     0,     0,     0,     0,     0,     0,     0,
-      31,    32,    33,    34,    35,    36,    37,    38,    39,     0,
-      40,     0,     0,     0,     0,     0,    41,    42,    43,     0,
-       0,     0,     0,     0,     0,     0,     0,     0,     0,     0,
-       0,     0,     0,     0,     0,     0,    47,     0,     0,    44,
-      45,     0,     0,     0,    46,    23,     4,     0,    24,    25,
-       6,     0,    26,    27,     0,     8,     9,    28,     0,     0,
-       0,    29,     0,    30,     0,    93,     0,     0,     0,     0,
-       0,     0,     0,     0,     0,    31,    32,    33,    34,    35,
-      36,    37,    38,    39,     0,    40,     0,     0,     0,     0,
-       0,   123,    42,    43,     0,     0,     0,     0,     0,     0,
-       0,     0,     0,     0,     0,     0,     0,     0,     0,     0,
-       0,    47,     0,     0,    44,    45,     0,     0,     0,    46,
-      23,     4,     0,    24,    25,     6,     0,    26,    27,     0,
-       8,     9,    28,     0,     0,     0,    29,     0,    30,     0,
-      93,     0,     0,     0,     0,     0,     0,     0,     0,     0,
-      31,    32,    33,    34,    35,    36,    37,    38,    39,     0,
-      40,     0,     0,     0,     0,     0,    41,    42,    43,     0,
-       0,     0,     0,     0,     0,     0,     0,     0,     0,     0,
-       0,     0,     0,     0,     0,     0,    47,     0,     0,    44,
-      45,     0,     0,     0,    46,    23,     4,     0,    24,    25,
-       6,     0,    26,    27,     0,     8,     9,    28,     0,     0,
-       0,    29,     0,    30,     0,     0,   199,     0,     0,     0,
-       0,     0,     0,     0,     0,    31,    32,    33,    34,    35,
-      36,    37,    38,    39,     0,    40,     0,     0,     0,     0,
-       0,    41,    42,    43,     0,     0,     0,     0,     0,     0,
-      23,     0,     0,    24,     0,     0,     0,    26,    27,     0,
-       0,    47,    28,     0,    44,    45,    99,     0,    30,    46,
-       0,   207,     0,     0,     0,     0,     0,     0,     0,     0,
-      31,    32,    33,    34,    35,    36,    37,    38,    39,     0,
-      40,     0,     0,     0,     0,     0,     0,    23,    43,   208,
-      24,     0,     0,     0,    26,    27,     0,     0,     0,    28,
-       0,     0,     0,    99,     0,    30,   209,     0,   293,    44,
-      45,     0,     0,     0,    46,     0,     0,    31,    32,    33,
-      34,    35,    36,    37,    38,    39,    47,    40,     0,     0,
-       0,     0,     0,     0,    23,    43,   208,    24,     0,     0,
-       0,    26,    27,     0,     0,     0,    28,     0,     0,     0,
-      99,   243,    30,   209,     0,     0,    44,    45,     0,     0,
-       0,    46,     0,     0,    31,    32,    33,    34,    35,    36,
-      37,   244,    39,     0,    40,     0,     0,     0,     0,     0,
-       0,    47,    43,    23,     0,     0,    24,     0,     0,     0,
-      26,    27,     0,     0,     0,    28,     0,     0,     0,    99,
-       0,    30,     0,    44,    45,   245,   290,     0,    46,     0,
-       0,     0,     0,    31,    32,    33,    34,    35,    36,    37,
-      38,    39,     0,    40,     0,     0,     0,     0,    47,    23,
-       0,    43,    24,     0,     0,     0,    26,    27,     0,     0,
-       0,    28,     0,     0,     0,    99,   353,    30,     0,   209,
-       0,     0,    44,    45,     0,     0,     0,    46,     0,    31,
-      32,    33,    34,    35,    36,    37,   244,    39,     0,    40,
-       0,     0,     0,     0,     0,    47,     0,    43,    23,     0,
-       0,    24,     0,     0,     0,    26,    27,     0,     0,     0,
-      28,     0,     0,     0,    99,     0,    30,   111,    44,    45,
-     245,     0,     0,    46,     0,     0,     0,     0,    31,    32,
+      63,   126,    61,   308,   101,    89,   194,   108,   113,    15,
+      46,    91,    86,   341,   137,   341,    52,    98,   376,    15,
+      80,    15,   199,    87,    94,   272,   273,   111,   334,   109,
+     336,   271,   274,   339,     4,     5,   384,   196,     6,     7,
+      63,    81,    61,     8,     9,    81,    76,    63,    63,    61,
+      61,    77,   275,    63,    95,    61,    78,   197,   342,   200,
+     342,    87,    82,    52,   132,   284,    85,   376,    90,   187,
+     195,   357,   368,   213,    79,   294,   371,    47,   108,    38,
+      89,   191,   217,   221,    81,   381,   350,   385,   272,   273,
+     279,    90,    63,   378,    61,   369,    15,   215,   111,   267,
+     207,   237,   214,   288,   228,   190,   242,   286,   212,   287,
+     280,   387,   388,   394,   307,   275,    92,   245,   246,   391,
+     268,   239,   302,   241,    38,     4,   337,   247,    63,     6,
+      61,   372,    99,   123,     8,     9,   250,   251,   252,   253,
+     254,   258,   113,   136,   132,   206,   338,   128,   138,   157,
+     231,   280,   135,    23,   232,   104,    24,   184,   266,   105,
+      26,    27,   269,   270,   115,    28,   187,   116,   117,   100,
+     163,    30,   164,   233,   218,   321,   116,   117,   293,   322,
+     319,   205,   320,    31,    32,    33,    34,    35,    36,    37,
+      38,    39,   120,    40,     1,     2,   121,   291,   304,   235,
+     221,    43,   219,   236,   295,   328,   297,   329,    63,   311,
+      61,   163,   292,   164,   185,   202,   313,   203,   204,   220,
+     188,   170,    44,    45,   296,   192,   316,    46,   171,   200,
+     172,   173,   174,   105,   229,   318,   150,   151,   152,   153,
+     154,   155,   156,   323,   230,   324,   165,   166,   167,   168,
+     169,   332,   240,   333,   238,     4,   330,   244,   248,     6,
+     249,   349,   170,   263,     8,     9,   265,   271,   205,   171,
+     199,   172,   173,   174,   358,   345,   278,   347,     4,     5,
+     283,   291,     6,   291,   285,   221,   340,     8,     9,   298,
+     299,   309,   355,   300,    47,   362,   292,   258,   292,   311,
+      63,   292,    61,   346,   302,   314,   325,   326,   317,   327,
+      63,   331,    61,    63,   335,    61,   383,   348,   366,   367,
+     374,   357,   379,   389,    49,   291,   375,    88,   390,   291,
+     393,   130,   395,   396,   370,   392,    97,   373,   110,   386,
+     292,   364,   262,   186,   292,   234,   291,   226,   264,   306,
+     351,     0,    63,     0,    61,    63,     0,    61,     0,     0,
+       0,   292,     0,     0,   291,   291,     0,   397,   398,     0,
+       0,   399,   291,   400,   401,     0,     0,     0,     0,   292,
+     292,     0,     0,    22,     0,     0,     0,   292,    23,     4,
+       0,    24,    25,     6,     7,    26,    27,     0,     8,     9,
+      28,     0,     0,     0,    29,     0,    30,     0,     0,     0,
+       0,     0,     0,     0,     0,     0,     0,     0,    31,    32,
       33,    34,    35,    36,    37,    38,    39,     0,    40,     0,
-       0,     0,     0,     0,    47,    23,    43,     0,    24,     0,
-       0,     0,    26,    27,     0,   205,     0,    28,     0,     0,
-       0,    99,     0,    30,     0,     0,     0,    44,    45,     0,
-       0,     0,    46,     0,     0,    31,    32,    33,    34,    35,
-      36,    37,    38,    39,     0,    40,     0,     0,     0,     0,
-      47,     0,    23,    43,     0,    24,     0,     0,     0,    26,
-      27,     0,     0,     0,    28,     0,     0,     0,    99,     0,
-      30,   249,     0,     0,    44,    45,     0,     0,     0,    46,
-       0,     0,    31,    32,    33,    34,    35,    36,    37,    38,
-      39,     0,    40,     0,     0,     0,     0,     0,     0,    47,
-      43,    23,     0,     0,    24,     0,     0,     0,    26,    27,
-       0,     0,     0,    28,     0,     0,     0,    99,     0,    30,
-     298,    44,    45,     0,     0,     0,    46,     0,     0,     0,
-       0,    31,    32,    33,    34,    35,    36,    37,    38,    39,
-       0,    40,     0,     0,     0,     0,    47,    23,     0,    43,
-      24,     0,     0,     0,    26,    27,     0,     0,     0,    28,
-       0,     0,     0,    99,     0,    30,     0,     0,     0,     0,
-      44,    45,     0,     0,     0,    46,     0,    31,    32,    33,
+       0,     0,   129,     0,    41,    42,    43,    23,     4,     0,
+      24,    25,     6,     7,    26,    27,     0,     8,     9,    28,
+       0,     0,     0,    29,     0,    30,     0,    44,    45,     0,
+       0,     0,    46,     0,     0,     0,     0,    31,    32,    33,
       34,    35,    36,    37,    38,    39,     0,    40,     0,     0,
-       0,     0,     0,    47,     0,    43,    23,     0,     0,    24,
-       0,     0,     0,    26,    27,     0,     0,     0,    28,     0,
-       0,     0,    99,     0,    30,     0,    44,    45,   351,     0,
+       0,   131,     0,    41,    42,    43,    23,     4,     0,    24,
+      25,     6,     0,    26,    27,     0,     8,     9,    28,     0,
+       0,     0,    29,     0,    30,     0,    44,    45,     0,     0,
        0,    46,     0,     0,     0,     0,    31,    32,    33,    34,
-      35,    36,    37,    38,    39,     0,    40,     0,     0,     0,
-       0,     0,    47,    23,    43,     0,    24,     0,     0,     0,
-      26,    27,     0,   216,     0,    28,     0,     0,     0,    29,
-       0,    30,     0,     0,     0,    44,    45,     0,     0,     0,
-      46,     0,     0,    31,    32,    33,    34,    35,    36,    37,
-      38,    39,     0,    40,     0,     0,     0,     0,    47,     0,
-       0,    43,   134,   135,   136,   137,   138,   139,   140,   141,
-     142,   143,   144,   145,   146,   147,   148,   149,   150,   151,
-     289,     0,    44,    45,     0,     0,     0,    46,     0,     0,
-       0,     0,     0,     0,     0,     0,     0,     0,     0,     0,
-       0,     0,     0,     0,     0,     0,     0,    47,     0,     0,
-       0,     0,     0,     0,     0,     0,   300,     0,     0,   134,
-     135,   136,   137,   138,   139,   140,   141,   142,   143,   144,
-     145,   146,   147,   148,   149,   150,   151,   303,     0,     0,
-       0,     0,     0,     0,     0,     0,     0,     0,     0,     0,
-       0,     0,     0,     0,    47,   134,   135,   136,   137,   138,
-     139,   140,   141,   142,   143,   144,   145,   146,   147,   148,
-     149,   150,   151,   344,     0,     0,   134,   135,   136,   137,
-     138,   139,   140,   141,   142,   143,   144,   145,   146,   147,
-     148,   149,   150,   151,   355,     0,     0,     0,     0,     0,
-       0,     0,     0,     0,     0,     0,     0,     0,     0,     0,
-       0,     0,   134,   135,   136,   137,   138,   139,   140,   141,
-     142,   143,   144,   145,   146,   147,   148,   149,   150,   151,
-     367,     0,     0,   134,   135,   136,   137,   138,   139,   140,
+      35,    36,    37,    38,    39,     0,    40,     0,     0,    47,
+     243,     0,    41,    42,    43,    23,     4,     0,    24,    25,
+       6,     0,    26,    27,    90,     8,     9,    28,     0,     0,
+       0,    29,     0,    30,     0,    44,    45,     0,     0,     0,
+      46,     0,     0,     0,     0,    31,    32,    33,    34,    35,
+      36,    37,    38,    39,     0,    40,     0,     0,    47,     0,
+       0,    41,    42,    43,     0,     0,   139,   140,   141,   142,
+     143,   144,   145,   146,   147,   148,   149,   150,   151,   152,
+     153,   154,   155,   156,    44,    45,     0,     0,     0,    46,
+      23,     4,     0,    24,    25,     6,     0,    26,    27,     0,
+       8,     9,    28,     0,   356,     0,    29,    47,    30,     0,
+      94,     0,     0,     0,     0,     0,     0,     0,     0,     0,
+      31,    32,    33,    34,    35,    36,    37,    38,    39,     0,
+      40,     0,     0,     0,     0,     0,    41,    42,    43,   357,
      141,   142,   143,   144,   145,   146,   147,   148,   149,   150,
-     151,   370,     0,     0,     0,     0,     0,     0,     0,     0,
-       0,     0,     0,     0,     0,     0,     0,     0,     0,   134,
-     135,   136,   137,   138,   139,   140,   141,   142,   143,   144,
-     145,   146,   147,   148,   149,   150,   151,   392,     0,     0,
-     134,   135,   136,   137,   138,   139,   140,   141,   142,   143,
-     144,   145,   146,   147,   148,   149,   150,   151,     0,     0,
+     151,   152,   153,   154,   155,   156,    47,     0,     0,    44,
+      45,     0,     0,     0,    46,    23,     4,     0,    24,    25,
+       6,     0,    26,    27,     0,     8,     9,    28,     0,   352,
+       0,    29,     0,    30,     0,    94,     0,     0,     0,     0,
+       0,     0,     0,     0,     0,    31,    32,    33,    34,    35,
+      36,    37,    38,    39,     0,    40,     0,     0,     0,     0,
+       0,    41,    42,    43,   140,   141,   142,   143,   144,   145,
+     146,   147,   148,   149,   150,   151,   152,   153,   154,   155,
+     156,    47,     0,     0,    44,    45,     0,     0,     0,    46,
+      23,     4,     0,    24,    25,     6,     0,    26,    27,     0,
+       8,     9,    28,     0,   382,     0,    29,     0,    30,     0,
+      94,     0,     0,     0,     0,     0,     0,     0,     0,     0,
+      31,    32,    33,    34,    35,    36,    37,    38,    39,     0,
+      40,     0,     0,     0,     0,     0,    41,    42,    43,     0,
        0,     0,     0,     0,     0,     0,     0,     0,     0,     0,
-       0,     0,     0,     0,     0,     0,   134,   135,   136,   137,
-     138,   139,   140,   141,   142,   143,   144,   145,   146,   147,
-     148,   149,   150,   151
+       0,     0,     0,     0,     0,     0,    47,     0,     0,    44,
+      45,     0,     0,     0,    46,    23,     4,     0,    24,    25,
+       6,     0,    26,    27,     0,     8,     9,    28,     0,     0,
+       0,    29,     0,    30,     0,    94,     0,     0,     0,     0,
+       0,     0,     0,     0,     0,    31,    32,    33,    34,    35,
+      36,    37,    38,    39,     0,    40,     0,     0,     0,     0,
+       0,   124,    42,    43,     0,     0,     0,     0,     0,     0,
+       0,     0,     0,     0,     0,     0,     0,     0,     0,     0,
+       0,    47,     0,     0,    44,    45,     0,     0,     0,    46,
+      23,     4,     0,    24,    25,     6,     0,    26,    27,     0,
+       8,     9,    28,     0,     0,     0,    29,     0,    30,     0,
+      94,     0,     0,     0,     0,     0,     0,     0,     0,     0,
+      31,    32,    33,    34,    35,    36,    37,    38,    39,     0,
+      40,     0,     0,     0,     0,     0,    41,    42,    43,     0,
+       0,     0,     0,     0,     0,     0,     0,     0,     0,     0,
+       0,     0,     0,     0,     0,     0,    47,     0,     0,    44,
+      45,     0,     0,     0,    46,    23,     4,     0,    24,    25,
+       6,     0,    26,    27,     0,     8,     9,    28,     0,     0,
+       0,    29,     0,    30,     0,     0,   209,     0,     0,     0,
+       0,     0,     0,     0,     0,    31,    32,    33,    34,    35,
+      36,    37,    38,    39,     0,    40,     0,     0,     0,     0,
+       0,    41,    42,    43,    23,     4,     0,    24,    25,     6,
+       0,    26,    27,     0,     8,     9,    28,     0,    90,     0,
+      29,    47,    30,     0,    44,    45,     0,     0,     0,    46,
+       0,     0,     0,     0,    31,    32,    33,    34,    35,    36,
+      37,    38,    39,     0,    40,     0,     0,     0,     0,     0,
+      41,    42,    43,     0,    23,     0,     0,    24,     0,     0,
+       0,    26,    27,     0,     0,     0,    28,     0,     0,     0,
+     100,     0,    30,    44,    45,   305,     0,     0,    46,     0,
+       0,     0,     0,     0,    31,    32,    33,    34,    35,    36,
+      37,    38,    39,     0,    40,     0,    47,     0,     0,     0,
+       0,    23,    43,   219,    24,     0,     0,     0,    26,    27,
+       0,     0,     0,    28,     0,     0,     0,   100,   255,    30,
+     220,     0,     0,    44,    45,     0,     0,     0,    46,     0,
+       0,    31,    32,    33,    34,    35,    36,    37,   256,    39,
+       0,    40,     0,     0,     0,    47,     0,     0,     0,    43,
+      23,     0,     0,    24,     0,     0,     0,    26,    27,     0,
+       0,     0,    28,     0,     0,     0,   100,     0,    30,     0,
+      44,    45,   257,   302,     0,    46,     0,     0,     0,     0,
+      31,    32,    33,    34,    35,    36,    37,    38,    39,     0,
+      40,     0,     0,     0,     0,    47,    23,     0,    43,    24,
+       0,     0,     0,    26,    27,     0,     0,     0,    28,     0,
+       0,     0,   100,   363,    30,     0,   220,     0,     0,    44,
+      45,     0,     0,     0,    46,     0,    31,    32,    33,    34,
+      35,    36,    37,   256,    39,     0,    40,     0,     0,     0,
+       0,     0,    47,     0,    43,    23,     0,     0,    24,     0,
+       0,     0,    26,    27,     0,     0,     0,    28,     0,     0,
+       0,   100,     0,    30,   112,    44,    45,   257,     0,     0,
+      46,     0,     0,     0,     0,    31,    32,    33,    34,    35,
+      36,    37,    38,    39,     0,    40,     0,     0,     0,     0,
+       0,    47,    23,    43,     0,    24,     0,     0,     0,    26,
+      27,     0,   216,     0,    28,     0,     0,     0,   100,     0,
+      30,     0,     0,     0,    44,    45,     0,     0,     0,    46,
+       0,     0,    31,    32,    33,    34,    35,    36,    37,    38,
+      39,     0,    40,     0,     0,     0,     0,    47,     0,    23,
+      43,     0,    24,     0,     0,     0,    26,    27,     0,     0,
+       0,    28,     0,     0,     0,   100,     0,    30,   261,     0,
+       0,    44,    45,     0,     0,     0,    46,     0,     0,    31,
+      32,    33,    34,    35,    36,    37,    38,    39,     0,    40,
+       0,     0,     0,     0,     0,     0,    47,    43,    23,     0,
+       0,    24,     0,     0,     0,    26,    27,     0,     0,     0,
+      28,     0,     0,     0,   100,     0,    30,   310,    44,    45,
+       0,     0,     0,    46,     0,     0,     0,     0,    31,    32,
+      33,    34,    35,    36,    37,    38,    39,     0,    40,     0,
+       0,     0,     0,    47,    23,     0,    43,    24,     0,     0,
+       0,    26,    27,     0,     0,     0,    28,     0,     0,     0,
+     100,     0,    30,     0,     0,     0,     0,    44,    45,     0,
+       0,     0,    46,     0,    31,    32,    33,    34,    35,    36,
+      37,    38,    39,     0,    40,     0,     0,     0,     0,     0,
+      47,     0,    43,    23,     0,     0,    24,     0,     0,     0,
+      26,    27,     0,     0,     0,    28,     0,     0,     0,   100,
+       0,    30,     0,    44,    45,   361,     0,     0,    46,     0,
+       0,     0,     0,    31,    32,    33,    34,    35,    36,    37,
+      38,    39,     0,    40,     0,     0,     0,     0,     0,    47,
+      23,    43,     0,    24,     0,     0,     0,    26,    27,     0,
+     227,     0,    28,     0,     0,     0,    29,     0,    30,     0,
+       0,     0,    44,    45,     0,     0,     0,    46,     0,     0,
+      31,    32,    33,    34,    35,    36,    37,    38,    39,     0,
+      40,     0,     0,     0,     0,    47,     0,     0,    43,   139,
+     140,   141,   142,   143,   144,   145,   146,   147,   148,   149,
+     150,   151,   152,   153,   154,   155,   156,   301,     0,    44,
+      45,     0,     0,     0,    46,   139,   140,   141,   142,   143,
+     144,   145,   146,   147,   148,   149,   150,   151,   152,   153,
+     154,   155,   156,     0,    47,     0,     0,     0,     0,     0,
+       0,     0,     0,   312,     0,     0,   139,   140,   141,   142,
+     143,   144,   145,   146,   147,   148,   149,   150,   151,   152,
+     153,   154,   155,   156,   315,     0,     0,     0,     0,     0,
+       0,     0,     0,     0,     0,     0,     0,     0,     0,     0,
+       0,    47,   139,   140,   141,   142,   143,   144,   145,   146,
+     147,   148,   149,   150,   151,   152,   153,   154,   155,   156,
+     354,     0,     0,   139,   140,   141,   142,   143,   144,   145,
+     146,   147,   148,   149,   150,   151,   152,   153,   154,   155,
+     156,   365,     0,     0,     0,     0,     0,     0,     0,     0,
+       0,     0,     0,     0,     0,     0,     0,     0,     0,   139,
+     140,   141,   142,   143,   144,   145,   146,   147,   148,   149,
+     150,   151,   152,   153,   154,   155,   156,   377,     0,     0,
+     139,   140,   141,   142,   143,   144,   145,   146,   147,   148,
+     149,   150,   151,   152,   153,   154,   155,   156,   380,     0,
+       0,     0,     0,     0,     0,     0,     0,     0,     0,     0,
+       0,     0,     0,     0,     0,     0,   139,   140,   141,   142,
+     143,   144,   145,   146,   147,   148,   149,   150,   151,   152,
+     153,   154,   155,   156,   402,     0,     0,   139,   140,   141,
+     142,   143,   144,   145,   146,   147,   148,   149,   150,   151,
+     152,   153,   154,   155,   156,     0,     0,     0,     0,     0,
+       0,     0,     0,     0,     0,     0,     0,     0,     0,     0,
+       0,     0,     0,   139,   140,   141,   142,   143,   144,   145,
+     146,   147,   148,   149,   150,   151,   152,   153,   154,   155,
+     156
 };
 
 static const yytype_int16 yycheck[] =
 {
-       2,    42,     2,    21,    26,     9,   213,    29,    30,     1,
-      13,     2,    79,   331,    55,    27,    27,    42,   271,    11,
-     273,    13,    19,   276,    25,     7,    22,    29,     0,    29,
-      11,    21,    19,     3,     4,    21,    21,    20,    15,    19,
-      42,   346,    42,   348,    42,    28,    42,    49,    50,    49,
-      50,    76,    42,    55,    55,    55,    42,    42,    49,    50,
-      72,    72,   315,    21,   382,    23,   319,    54,    49,   374,
-      21,    83,    94,    19,    78,    42,    19,    99,    22,   146,
-      26,   103,   104,    26,    87,   338,    83,    42,   295,    15,
-      16,    93,    25,    93,    98,    87,    22,    99,    42,    91,
-     122,    21,    93,   356,   357,   127,   124,    21,   101,    23,
-      21,   364,   134,   135,    72,   108,    42,    22,    20,    22,
-      22,    79,   144,    81,    82,    83,    20,   129,    22,   129,
-     152,   153,   154,   155,   156,   157,   158,    42,   129,    42,
-      19,    83,    56,    57,    58,    59,    60,    15,    16,    21,
-      21,    46,   174,    25,    22,    50,   178,   179,    72,    44,
-      20,    19,    47,    48,    24,    79,     6,    81,    82,    83,
-      10,   193,   194,    46,    42,    15,    16,    50,    55,    19,
-     198,    20,   200,    21,     6,    24,    26,   209,    10,   211,
-     192,     6,     7,    15,    16,    10,    11,    20,   220,    22,
-      15,    16,     6,     7,    26,   227,    10,    20,    55,    22,
-     192,    15,    16,    18,   236,    72,    73,    74,    75,    76,
-      77,    78,    55,   245,    44,    55,    25,    47,    48,    22,
-      22,   253,    21,   255,    51,    19,    18,    83,    67,    55,
-      42,    55,    18,    18,   266,    71,    42,    28,    22,   290,
-      21,    42,    55,    18,    42,    18,    22,    19,    18,    18,
-      18,    18,   303,    19,    54,   287,     2,    11,    55,   271,
-      55,   273,    55,   295,   276,    55,    55,    49,   316,   365,
-     302,   320,    19,   305,   286,   307,   286,   309,   290,   271,
-     290,   273,   284,   307,   276,   286,    73,    29,   300,   158,
-     300,   303,   211,   303,   105,   117,   347,   295,    -1,   165,
-      -1,    -1,    -1,   315,    -1,    -1,    -1,   319,    -1,    -1,
-      -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,   351,
-      -1,    -1,    -1,   315,    -1,    -1,   338,   319,    -1,    -1,
-      -1,    -1,   344,    -1,   344,   347,    -1,   347,    -1,    -1,
-      -1,    -1,    -1,    -1,   356,   357,   338,   379,   380,    -1,
-      -1,   383,   364,   385,   386,    -1,    -1,    -1,    -1,    -1,
-      -1,    -1,    -1,    -1,   356,   357,    -1,    -1,     0,    -1,
-      -1,    -1,   364,     5,     6,    -1,     8,     9,    10,    11,
-      12,    13,    -1,    15,    16,    17,    -1,    -1,    -1,    21,
-      -1,    23,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,
-      -1,    -1,    -1,    35,    36,    37,    38,    39,    40,    41,
-      42,    43,    -1,    45,    -1,    -1,    -1,     0,    -1,    51,
-      52,    53,     5,     6,    -1,     8,     9,    10,    11,    12,
-      13,    -1,    15,    16,    17,    -1,    -1,    -1,    21,    -1,
-      23,    -1,    74,    75,    -1,    -1,    -1,    79,    -1,    -1,
-      -1,    -1,    35,    36,    37,    38,    39,    40,    41,    42,
-      43,    -1,    45,    -1,    -1,    -1,     0,    -1,    51,    52,
-      53,     5,     6,    -1,     8,     9,    10,    -1,    12,    13,
-      -1,    15,    16,    17,    -1,    -1,    -1,    21,    -1,    23,
-      -1,    74,    75,    -1,    -1,    -1,    79,    -1,    -1,    -1,
-      -1,    35,    36,    37,    38,    39,    40,    41,    42,    43,
-      -1,    45,    -1,    -1,   146,     0,    -1,    51,    52,    53,
+       2,    42,     2,   224,    26,    13,    19,    29,    30,     1,
+      79,    15,     9,    27,    55,    27,     2,    21,   343,    11,
+       7,    13,    18,    11,    25,    15,    16,    29,   283,    29,
+     285,    42,    22,   288,     6,     7,    19,    22,    10,    11,
+      42,    21,    42,    15,    16,    21,     0,    49,    50,    49,
+      50,    42,    42,    55,    55,    55,    15,    42,    72,    55,
+      72,    49,    42,    49,    50,    76,    42,   392,    19,    83,
+      83,    54,   327,    95,    42,    26,   331,   146,   100,    42,
+      88,    78,   104,   105,    21,   356,   307,   358,    15,    16,
+      22,    19,    94,   348,    94,    22,    88,   102,   100,    21,
+      92,   123,    99,    21,   109,    42,   128,    20,    94,    22,
+      42,   366,   367,   384,    20,    42,    25,   139,   140,   374,
+      42,   125,    28,   127,    42,     6,    22,   149,   130,    10,
+     130,    22,    21,    21,    15,    16,   158,   159,   160,   161,
+     162,   163,   164,    53,   130,    26,    42,    21,    58,    59,
+      20,    42,    19,     5,    24,    21,     8,    55,   180,    25,
+      12,    13,   184,   185,    44,    17,    83,    47,    48,    21,
+      21,    23,    23,    44,    26,    20,    47,    48,   200,    24,
+      20,    19,    22,    35,    36,    37,    38,    39,    40,    41,
+      42,    43,    46,    45,     3,     4,    50,   199,   220,    46,
+     222,    53,    54,    50,   208,    20,   210,    22,   210,   231,
+     210,    21,   199,    23,    55,    83,   238,    85,    86,    71,
+      21,    72,    74,    75,   210,    21,   248,    79,    79,    55,
+      81,    82,    83,    25,    22,   257,    72,    73,    74,    75,
+      76,    77,    78,   265,    22,   267,    56,    57,    58,    59,
+      60,    20,    51,    22,    21,     6,   278,    19,    18,    10,
+      67,   302,    72,    83,    15,    16,    55,    42,    19,    79,
+      18,    81,    82,    83,   315,    26,    55,   299,     6,     7,
+      18,   283,    10,   285,    18,   307,   288,    15,    16,    26,
+      71,    22,   314,    42,   146,   317,   283,   319,   285,   321,
+     302,   288,   302,   295,    28,    21,    42,    42,    55,    18,
+     312,    18,   312,   315,    19,   315,   357,    18,    18,    18,
+      18,    54,    19,    55,     2,   327,    22,    11,    55,   331,
+      55,    49,    55,    55,   328,   375,    19,   332,    29,   361,
+     327,   319,   164,    73,   331,   118,   348,   106,   171,   222,
+     307,    -1,   354,    -1,   354,   357,    -1,   357,    -1,    -1,
+      -1,   348,    -1,    -1,   366,   367,    -1,   389,   390,    -1,
+      -1,   393,   374,   395,   396,    -1,    -1,    -1,    -1,   366,
+     367,    -1,    -1,     0,    -1,    -1,    -1,   374,     5,     6,
+      -1,     8,     9,    10,    11,    12,    13,    -1,    15,    16,
+      17,    -1,    -1,    -1,    21,    -1,    23,    -1,    -1,    -1,
+      -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    35,    36,
+      37,    38,    39,    40,    41,    42,    43,    -1,    45,    -1,
+      -1,    -1,     0,    -1,    51,    52,    53,     5,     6,    -1,
+       8,     9,    10,    11,    12,    13,    -1,    15,    16,    17,
+      -1,    -1,    -1,    21,    -1,    23,    -1,    74,    75,    -1,
+      -1,    -1,    79,    -1,    -1,    -1,    -1,    35,    36,    37,
+      38,    39,    40,    41,    42,    43,    -1,    45,    -1,    -1,
+      -1,     0,    -1,    51,    52,    53,     5,     6,    -1,     8,
+       9,    10,    -1,    12,    13,    -1,    15,    16,    17,    -1,
+      -1,    -1,    21,    -1,    23,    -1,    74,    75,    -1,    -1,
+      -1,    79,    -1,    -1,    -1,    -1,    35,    36,    37,    38,
+      39,    40,    41,    42,    43,    -1,    45,    -1,    -1,   146,
+       0,    -1,    51,    52,    53,     5,     6,    -1,     8,     9,
+      10,    -1,    12,    13,    19,    15,    16,    17,    -1,    -1,
+      -1,    21,    -1,    23,    -1,    74,    75,    -1,    -1,    -1,
+      79,    -1,    -1,    -1,    -1,    35,    36,    37,    38,    39,
+      40,    41,    42,    43,    -1,    45,    -1,    -1,   146,    -1,
+      -1,    51,    52,    53,    -1,    -1,    61,    62,    63,    64,
+      65,    66,    67,    68,    69,    70,    71,    72,    73,    74,
+      75,    76,    77,    78,    74,    75,    -1,    -1,    -1,    79,
        5,     6,    -1,     8,     9,    10,    -1,    12,    13,    -1,
-      15,    16,    17,    -1,    -1,    -1,    21,    -1,    23,    -1,
-      74,    75,    -1,    -1,    -1,    79,    -1,    -1,    -1,    -1,
+      15,    16,    17,    -1,    19,    -1,    21,   146,    23,    -1,
+      25,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,
       35,    36,    37,    38,    39,    40,    41,    42,    43,    -1,
-      45,    -1,    -1,   146,    -1,    -1,    51,    52,    53,    61,
-      62,    63,    64,    65,    66,    67,    68,    69,    70,    71,
-      72,    73,    74,    75,    76,    77,    78,    -1,    -1,    74,
-      75,    -1,    -1,    -1,    79,     5,     6,    -1,     8,     9,
-      10,    -1,    12,    13,    -1,    15,    16,    17,    -1,    19,
-      -1,    21,   146,    23,    -1,    25,    -1,    -1,    -1,    -1,
-      -1,    -1,    -1,    -1,    -1,    35,    36,    37,    38,    39,
-      40,    41,    42,    43,    -1,    45,    -1,    -1,    -1,    -1,
-      -1,    51,    52,    53,    54,    63,    64,    65,    66,    67,
-      68,    69,    70,    71,    72,    73,    74,    75,    76,    77,
-      78,   146,    -1,    -1,    74,    75,    -1,    -1,    -1,    79,
-       5,     6,    -1,     8,     9,    10,    -1,    12,    13,    -1,
-      15,    16,    17,    -1,    19,    -1,    21,    -1,    23,    -1,
-      -1,    26,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,
-      35,    36,    37,    38,    39,    40,    41,    42,    43,    -1,
-      45,    -1,    -1,    -1,    -1,    -1,    51,    52,    53,    62,
+      45,    -1,    -1,    -1,    -1,    -1,    51,    52,    53,    54,
       63,    64,    65,    66,    67,    68,    69,    70,    71,    72,
       73,    74,    75,    76,    77,    78,   146,    -1,    -1,    74,
       75,    -1,    -1,    -1,    79,     5,     6,    -1,     8,     9,
@@ -1339,9 +1334,9 @@ static const yytype_int16 yycheck[] =
       -1,    21,    -1,    23,    -1,    25,    -1,    -1,    -1,    -1,
       -1,    -1,    -1,    -1,    -1,    35,    36,    37,    38,    39,
       40,    41,    42,    43,    -1,    45,    -1,    -1,    -1,    -1,
-      -1,    51,    52,    53,    -1,    -1,    -1,    -1,    -1,    -1,
-      -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,
-      -1,   146,    -1,    -1,    74,    75,    -1,    -1,    -1,    79,
+      -1,    51,    52,    53,    62,    63,    64,    65,    66,    67,
+      68,    69,    70,    71,    72,    73,    74,    75,    76,    77,
+      78,   146,    -1,    -1,    74,    75,    -1,    -1,    -1,    79,
        5,     6,    -1,     8,     9,    10,    -1,    12,    13,    -1,
       15,    16,    17,    -1,    19,    -1,    21,    -1,    23,    -1,
       25,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,
@@ -1369,80 +1364,74 @@ static const yytype_int16 yycheck[] =
       -1,    21,    -1,    23,    -1,    -1,    26,    -1,    -1,    -1,
       -1,    -1,    -1,    -1,    -1,    35,    36,    37,    38,    39,
       40,    41,    42,    43,    -1,    45,    -1,    -1,    -1,    -1,
-      -1,    51,    52,    53,    -1,    -1,    -1,    -1,    -1,    -1,
-       5,    -1,    -1,     8,    -1,    -1,    -1,    12,    13,    -1,
-      -1,   146,    17,    -1,    74,    75,    21,    -1,    23,    79,
-      -1,    26,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,
-      35,    36,    37,    38,    39,    40,    41,    42,    43,    -1,
-      45,    -1,    -1,    -1,    -1,    -1,    -1,     5,    53,    54,
-       8,    -1,    -1,    -1,    12,    13,    -1,    -1,    -1,    17,
-      -1,    -1,    -1,    21,    -1,    23,    71,    -1,    26,    74,
-      75,    -1,    -1,    -1,    79,    -1,    -1,    35,    36,    37,
-      38,    39,    40,    41,    42,    43,   146,    45,    -1,    -1,
-      -1,    -1,    -1,    -1,     5,    53,    54,     8,    -1,    -1,
-      -1,    12,    13,    -1,    -1,    -1,    17,    -1,    -1,    -1,
-      21,    22,    23,    71,    -1,    -1,    74,    75,    -1,    -1,
-      -1,    79,    -1,    -1,    35,    36,    37,    38,    39,    40,
+      -1,    51,    52,    53,     5,     6,    -1,     8,     9,    10,
+      -1,    12,    13,    -1,    15,    16,    17,    -1,    19,    -1,
+      21,   146,    23,    -1,    74,    75,    -1,    -1,    -1,    79,
+      -1,    -1,    -1,    -1,    35,    36,    37,    38,    39,    40,
       41,    42,    43,    -1,    45,    -1,    -1,    -1,    -1,    -1,
-      -1,   146,    53,     5,    -1,    -1,     8,    -1,    -1,    -1,
-      12,    13,    -1,    -1,    -1,    17,    -1,    -1,    -1,    21,
-      -1,    23,    -1,    74,    75,    76,    28,    -1,    79,    -1,
-      -1,    -1,    -1,    35,    36,    37,    38,    39,    40,    41,
-      42,    43,    -1,    45,    -1,    -1,    -1,    -1,   146,     5,
-      -1,    53,     8,    -1,    -1,    -1,    12,    13,    -1,    -1,
-      -1,    17,    -1,    -1,    -1,    21,    22,    23,    -1,    71,
-      -1,    -1,    74,    75,    -1,    -1,    -1,    79,    -1,    35,
+      51,    52,    53,    -1,     5,    -1,    -1,     8,    -1,    -1,
+      -1,    12,    13,    -1,    -1,    -1,    17,    -1,    -1,    -1,
+      21,    -1,    23,    74,    75,    26,    -1,    -1,    79,    -1,
+      -1,    -1,    -1,    -1,    35,    36,    37,    38,    39,    40,
+      41,    42,    43,    -1,    45,    -1,   146,    -1,    -1,    -1,
+      -1,     5,    53,    54,     8,    -1,    -1,    -1,    12,    13,
+      -1,    -1,    -1,    17,    -1,    -1,    -1,    21,    22,    23,
+      71,    -1,    -1,    74,    75,    -1,    -1,    -1,    79,    -1,
+      -1,    35,    36,    37,    38,    39,    40,    41,    42,    43,
+      -1,    45,    -1,    -1,    -1,   146,    -1,    -1,    -1,    53,
+       5,    -1,    -1,     8,    -1,    -1,    -1,    12,    13,    -1,
+      -1,    -1,    17,    -1,    -1,    -1,    21,    -1,    23,    -1,
+      74,    75,    76,    28,    -1,    79,    -1,    -1,    -1,    -1,
+      35,    36,    37,    38,    39,    40,    41,    42,    43,    -1,
+      45,    -1,    -1,    -1,    -1,   146,     5,    -1,    53,     8,
+      -1,    -1,    -1,    12,    13,    -1,    -1,    -1,    17,    -1,
+      -1,    -1,    21,    22,    23,    -1,    71,    -1,    -1,    74,
+      75,    -1,    -1,    -1,    79,    -1,    35,    36,    37,    38,
+      39,    40,    41,    42,    43,    -1,    45,    -1,    -1,    -1,
+      -1,    -1,   146,    -1,    53,     5,    -1,    -1,     8,    -1,
+      -1,    -1,    12,    13,    -1,    -1,    -1,    17,    -1,    -1,
+      -1,    21,    -1,    23,    24,    74,    75,    76,    -1,    -1,
+      79,    -1,    -1,    -1,    -1,    35,    36,    37,    38,    39,
+      40,    41,    42,    43,    -1,    45,    -1,    -1,    -1,    -1,
+      -1,   146,     5,    53,    -1,     8,    -1,    -1,    -1,    12,
+      13,    -1,    15,    -1,    17,    -1,    -1,    -1,    21,    -1,
+      23,    -1,    -1,    -1,    74,    75,    -1,    -1,    -1,    79,
+      -1,    -1,    35,    36,    37,    38,    39,    40,    41,    42,
+      43,    -1,    45,    -1,    -1,    -1,    -1,   146,    -1,     5,
+      53,    -1,     8,    -1,    -1,    -1,    12,    13,    -1,    -1,
+      -1,    17,    -1,    -1,    -1,    21,    -1,    23,    24,    -1,
+      -1,    74,    75,    -1,    -1,    -1,    79,    -1,    -1,    35,
       36,    37,    38,    39,    40,    41,    42,    43,    -1,    45,
-      -1,    -1,    -1,    -1,    -1,   146,    -1,    53,     5,    -1,
+      -1,    -1,    -1,    -1,    -1,    -1,   146,    53,     5,    -1,
       -1,     8,    -1,    -1,    -1,    12,    13,    -1,    -1,    -1,
       17,    -1,    -1,    -1,    21,    -1,    23,    24,    74,    75,
-      76,    -1,    -1,    79,    -1,    -1,    -1,    -1,    35,    36,
+      -1,    -1,    -1,    79,    -1,    -1,    -1,    -1,    35,    36,
       37,    38,    39,    40,    41,    42,    43,    -1,    45,    -1,
-      -1,    -1,    -1,    -1,   146,     5,    53,    -1,     8,    -1,
-      -1,    -1,    12,    13,    -1,    15,    -1,    17,    -1,    -1,
-      -1,    21,    -1,    23,    -1,    -1,    -1,    74,    75,    -1,
-      -1,    -1,    79,    -1,    -1,    35,    36,    37,    38,    39,
-      40,    41,    42,    43,    -1,    45,    -1,    -1,    -1,    -1,
-     146,    -1,     5,    53,    -1,     8,    -1,    -1,    -1,    12,
-      13,    -1,    -1,    -1,    17,    -1,    -1,    -1,    21,    -1,
-      23,    24,    -1,    -1,    74,    75,    -1,    -1,    -1,    79,
-      -1,    -1,    35,    36,    37,    38,    39,    40,    41,    42,
-      43,    -1,    45,    -1,    -1,    -1,    -1,    -1,    -1,   146,
-      53,     5,    -1,    -1,     8,    -1,    -1,    -1,    12,    13,
-      -1,    -1,    -1,    17,    -1,    -1,    -1,    21,    -1,    23,
-      24,    74,    75,    -1,    -1,    -1,    79,    -1,    -1,    -1,
-      -1,    35,    36,    37,    38,    39,    40,    41,    42,    43,
-      -1,    45,    -1,    -1,    -1,    -1,   146,     5,    -1,    53,
-       8,    -1,    -1,    -1,    12,    13,    -1,    -1,    -1,    17,
-      -1,    -1,    -1,    21,    -1,    23,    -1,    -1,    -1,    -1,
-      74,    75,    -1,    -1,    -1,    79,    -1,    35,    36,    37,
-      38,    39,    40,    41,    42,    43,    -1,    45,    -1,    -1,
-      -1,    -1,    -1,   146,    -1,    53,     5,    -1,    -1,     8,
-      -1,    -1,    -1,    12,    13,    -1,    -1,    -1,    17,    -1,
-      -1,    -1,    21,    -1,    23,    -1,    74,    75,    76,    -1,
-      -1,    79,    -1,    -1,    -1,    -1,    35,    36,    37,    38,
-      39,    40,    41,    42,    43,    -1,    45,    -1,    -1,    -1,
-      -1,    -1,   146,     5,    53,    -1,     8,    -1,    -1,    -1,
-      12,    13,    -1,    22,    -1,    17,    -1,    -1,    -1,    21,
-      -1,    23,    -1,    -1,    -1,    74,    75,    -1,    -1,    -1,
-      79,    -1,    -1,    35,    36,    37,    38,    39,    40,    41,
-      42,    43,    -1,    45,    -1,    -1,    -1,    -1,   146,    -1,
-      -1,    53,    61,    62,    63,    64,    65,    66,    67,    68,
-      69,    70,    71,    72,    73,    74,    75,    76,    77,    78,
-      22,    -1,    74,    75,    -1,    -1,    -1,    79,    -1,    -1,
-      -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,
-      -1,    -1,    -1,    -1,    -1,    -1,    -1,   146,    -1,    -1,
-      -1,    -1,    -1,    -1,    -1,    -1,    22,    -1,    -1,    61,
+      -1,    -1,    -1,   146,     5,    -1,    53,     8,    -1,    -1,
+      -1,    12,    13,    -1,    -1,    -1,    17,    -1,    -1,    -1,
+      21,    -1,    23,    -1,    -1,    -1,    -1,    74,    75,    -1,
+      -1,    -1,    79,    -1,    35,    36,    37,    38,    39,    40,
+      41,    42,    43,    -1,    45,    -1,    -1,    -1,    -1,    -1,
+     146,    -1,    53,     5,    -1,    -1,     8,    -1,    -1,    -1,
+      12,    13,    -1,    -1,    -1,    17,    -1,    -1,    -1,    21,
+      -1,    23,    -1,    74,    75,    76,    -1,    -1,    79,    -1,
+      -1,    -1,    -1,    35,    36,    37,    38,    39,    40,    41,
+      42,    43,    -1,    45,    -1,    -1,    -1,    -1,    -1,   146,
+       5,    53,    -1,     8,    -1,    -1,    -1,    12,    13,    -1,
+      22,    -1,    17,    -1,    -1,    -1,    21,    -1,    23,    -1,
+      -1,    -1,    74,    75,    -1,    -1,    -1,    79,    -1,    -1,
+      35,    36,    37,    38,    39,    40,    41,    42,    43,    -1,
+      45,    -1,    -1,    -1,    -1,   146,    -1,    -1,    53,    61,
       62,    63,    64,    65,    66,    67,    68,    69,    70,    71,
-      72,    73,    74,    75,    76,    77,    78,    22,    -1,    -1,
-      -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,
-      -1,    -1,    -1,    -1,   146,    61,    62,    63,    64,    65,
+      72,    73,    74,    75,    76,    77,    78,    22,    -1,    74,
+      75,    -1,    -1,    -1,    79,    61,    62,    63,    64,    65,
       66,    67,    68,    69,    70,    71,    72,    73,    74,    75,
-      76,    77,    78,    22,    -1,    -1,    61,    62,    63,    64,
+      76,    77,    78,    -1,   146,    -1,    -1,    -1,    -1,    -1,
+      -1,    -1,    -1,    22,    -1,    -1,    61,    62,    63,    64,
       65,    66,    67,    68,    69,    70,    71,    72,    73,    74,
       75,    76,    77,    78,    22,    -1,    -1,    -1,    -1,    -1,
       -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,
-      -1,    -1,    61,    62,    63,    64,    65,    66,    67,    68,
+      -1,   146,    61,    62,    63,    64,    65,    66,    67,    68,
       69,    70,    71,    72,    73,    74,    75,    76,    77,    78,
       22,    -1,    -1,    61,    62,    63,    64,    65,    66,    67,
       68,    69,    70,    71,    72,    73,    74,    75,    76,    77,
@@ -1451,11 +1440,17 @@ static const yytype_int16 yycheck[] =
       62,    63,    64,    65,    66,    67,    68,    69,    70,    71,
       72,    73,    74,    75,    76,    77,    78,    22,    -1,    -1,
       61,    62,    63,    64,    65,    66,    67,    68,    69,    70,
-      71,    72,    73,    74,    75,    76,    77,    78,    -1,    -1,
+      71,    72,    73,    74,    75,    76,    77,    78,    22,    -1,
       -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,
       -1,    -1,    -1,    -1,    -1,    -1,    61,    62,    63,    64,
       65,    66,    67,    68,    69,    70,    71,    72,    73,    74,
-      75,    76,    77,    78
+      75,    76,    77,    78,    22,    -1,    -1,    61,    62,    63,
+      64,    65,    66,    67,    68,    69,    70,    71,    72,    73,
+      74,    75,    76,    77,    78,    -1,    -1,    -1,    -1,    -1,
+      -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,
+      -1,    -1,    -1,    61,    62,    63,    64,    65,    66,    67,
+      68,    69,    70,    71,    72,    73,    74,    75,    76,    77,
+      78
 };
 
 /* YYSTOS[STATE-NUM] -- The symbol kind of the accessing symbol of
@@ -1464,44 +1459,45 @@ static const yytype_int16 yystos[] =
 {
        0,     3,     4,   177,     6,     7,    10,    11,    15,    16,
      178,   180,   181,   183,   184,   185,   186,   187,   196,   197,
-     202,   203,     0,     5,     8,     9,    12,    13,    17,    21,
+     202,   204,     0,     5,     8,     9,    12,    13,    17,    21,
       23,    35,    36,    37,    38,    39,    40,    41,    42,    43,
       45,    51,    52,    53,    74,    75,    79,   146,   179,   180,
-     182,   185,   209,   212,   213,   214,   215,   216,   217,   219,
-     220,   221,   223,   225,   232,   233,   235,   236,   237,   239,
-     242,   246,   253,   259,   261,   264,     0,    42,    15,    42,
-     264,    21,    42,   199,   200,   199,   181,   183,   184,    19,
-     218,    25,   188,    25,    55,   198,   211,   218,    21,    21,
-     219,   221,   225,    21,    25,   245,   247,   219,   221,   223,
-     225,    24,   219,   234,    44,    47,    48,   238,   241,    46,
-      50,   240,    21,    51,   209,   210,   211,    21,     0,   182,
-       0,   209,    19,   210,    61,    62,    63,    64,    65,    66,
-      67,    68,    69,    70,    71,    72,    73,    74,    75,    76,
-      77,    78,   222,   255,   256,   257,   258,    21,    23,    56,
-      57,    58,    59,    60,    72,    79,    81,    82,    83,   224,
-     226,   227,   228,   229,   254,   260,   262,   263,    55,    55,
-     220,    83,    21,   189,   199,    21,   193,    19,    83,    22,
-      42,   201,    18,    55,    55,    19,    26,   185,   192,    26,
-     208,   209,   219,   199,   226,    15,   219,    26,    54,    71,
-     219,   248,   249,   251,   252,   247,    22,   226,    22,    22,
-      20,    24,    44,   241,    46,    50,   219,    21,   218,    51,
-     219,     0,    19,   219,   219,   219,    18,    67,   219,   219,
-     219,   219,   219,    22,    42,    76,   219,   230,   231,    24,
-     234,    83,   261,    55,   219,    21,    42,   219,   219,    42,
-      15,    16,    22,    42,   190,   191,    55,    22,    42,   194,
-     195,    18,    76,    18,    20,    22,    21,   204,   205,   225,
-     264,   219,   219,    26,   218,    26,   218,    71,    42,    22,
-      28,   250,   219,    26,   249,    20,   250,    22,    24,   219,
-      22,   219,    21,    22,   219,    55,   219,    20,    22,    20,
-      24,   219,   219,    42,    42,    18,    20,    22,   219,    18,
-      20,    22,   204,    19,   204,    22,    42,   204,   225,    27,
-      72,   206,   207,    26,   185,    26,   209,   219,    18,   210,
-     250,   252,    19,   210,    22,   219,    19,    54,   210,   243,
-     244,    76,   219,    22,   231,    22,    18,    18,   204,    22,
-     191,   204,    22,   195,    18,    22,   207,    22,   204,    19,
-      22,   244,    19,   210,    19,   244,   219,   204,   204,    55,
-      55,   204,   206,    55,   244,    55,    55,   219,   219,   219,
-     219,   219,    22
+     182,   185,   212,   215,   216,   217,   218,   219,   220,   222,
+     223,   224,   226,   228,   235,   236,   238,   239,   240,   242,
+     245,   249,   256,   262,   264,   267,     0,    42,    15,    42,
+     267,    21,    42,   199,   200,    42,   199,   181,   183,   184,
+      19,   221,    25,   188,    25,    55,   198,   214,   221,    21,
+      21,   222,   224,   228,    21,    25,   248,   250,   222,   224,
+     226,   228,    24,   222,   237,    44,    47,    48,   241,   244,
+      46,    50,   243,    21,    51,   212,   213,   214,    21,     0,
+     182,     0,   212,   211,   221,    19,   211,   213,   211,    61,
+      62,    63,    64,    65,    66,    67,    68,    69,    70,    71,
+      72,    73,    74,    75,    76,    77,    78,   211,   225,   258,
+     259,   260,   261,    21,    23,    56,    57,    58,    59,    60,
+      72,    79,    81,    82,    83,   227,   229,   230,   231,   232,
+     257,   263,   265,   266,    55,    55,   223,    83,    21,   189,
+      42,   199,    21,   193,    19,    83,    22,    42,   201,    18,
+      55,   203,   203,   203,   203,    19,    26,   185,   192,    26,
+     209,   210,   212,   222,   199,   229,    15,   222,    26,    54,
+      71,   222,   251,   252,   254,   255,   250,    22,   229,    22,
+      22,    20,    24,    44,   244,    46,    50,   222,    21,   221,
+      51,   221,   222,     0,    19,   222,   222,   222,    18,    67,
+     222,   222,   222,   222,   222,    22,    42,    76,   222,   233,
+     234,    24,   237,    83,   264,    55,   222,    21,    42,   222,
+     222,    42,    15,    16,    22,    42,   190,   191,    55,    22,
+      42,   194,   195,    18,    76,    18,    20,    22,    21,   205,
+     206,   228,   267,   222,    26,   221,   212,   221,    26,    71,
+      42,    22,    28,   253,   222,    26,   252,    20,   253,    22,
+      24,   222,    22,   222,    21,    22,   222,    55,   222,    20,
+      22,    20,    24,   222,   222,    42,    42,    18,    20,    22,
+     222,    18,    20,    22,   205,    19,   205,    22,    42,   205,
+     228,    27,    72,   207,   208,    26,   185,   222,    18,   213,
+     253,   255,    19,   213,    22,   222,    19,    54,   213,   246,
+     247,    76,   222,    22,   234,    22,    18,    18,   205,    22,
+     191,   205,    22,   195,    18,    22,   208,    22,   205,    19,
+      22,   247,    19,   213,    19,   247,   222,   205,   205,    55,
+      55,   205,   207,    55,   247,    55,    55,   222,   222,   222,
+     222,   222,    22
 };
 
 /* YYR1[RULE-NUM] -- Symbol kind of the left-hand side of rule RULE-NUM.  */
@@ -1513,24 +1509,25 @@ static const yytype_int16 yyr1[] =
      188,   189,   189,   189,   190,   190,   191,   191,   191,   191,
      191,   191,   192,   192,   193,   193,   193,   194,   194,   195,
      195,   196,   196,   197,   197,   198,   198,   199,   199,   200,
-     200,   200,   201,   201,   202,   202,   202,   202,   203,   204,
+     200,   200,   201,   201,   202,   202,   202,   202,   203,   203,
      204,   205,   205,   206,   206,   207,   207,   208,   208,   209,
-     209,   209,   209,   210,   210,   211,   211,   211,   212,   212,
-     212,   213,   213,   214,   215,   215,   216,   216,   217,   217,
-     217,   217,   218,   218,   219,   219,   219,   219,   219,   219,
-     219,   219,   219,   219,   220,   220,   221,   221,   221,   222,
-     222,   223,   223,   224,   224,   225,   225,   226,   226,   227,
-     227,   228,   228,   229,   229,   229,   230,   230,   231,   231,
-     231,   231,   232,   232,   232,   232,   232,   232,   232,   232,
-     232,   233,   233,   233,   234,   234,   235,   235,   235,   235,
-     235,   235,   235,   236,   236,   237,   237,   238,   238,   239,
-     239,   240,   240,   241,   241,   242,   243,   243,   243,   243,
-     243,   243,   244,   244,   245,   245,   246,   246,   247,   247,
-     248,   248,   249,   249,   249,   250,   250,   251,   251,   252,
-     252,   253,   253,   253,   253,   254,   254,   254,   254,   254,
-     255,   255,   255,   255,   256,   256,   256,   256,   257,   257,
-     258,   258,   258,   259,   259,   259,   260,   260,   260,   261,
-     261,   262,   262,   263,   264,   264
+     209,   210,   210,   211,   211,   212,   212,   212,   212,   213,
+     213,   213,   214,   214,   215,   215,   215,   216,   216,   217,
+     218,   218,   219,   219,   220,   220,   220,   220,   221,   221,
+     222,   222,   222,   222,   222,   222,   222,   222,   222,   222,
+     223,   223,   224,   224,   224,   225,   225,   226,   226,   227,
+     227,   228,   228,   229,   229,   230,   230,   231,   231,   232,
+     232,   232,   233,   233,   234,   234,   234,   234,   235,   235,
+     235,   235,   235,   235,   235,   235,   235,   236,   236,   236,
+     237,   237,   238,   238,   238,   238,   238,   238,   238,   239,
+     239,   240,   240,   241,   241,   242,   242,   243,   243,   244,
+     244,   245,   246,   246,   246,   246,   246,   246,   247,   247,
+     248,   248,   249,   249,   250,   250,   251,   251,   252,   252,
+     252,   253,   253,   254,   254,   255,   255,   256,   256,   256,
+     256,   257,   257,   257,   257,   257,   258,   258,   258,   258,
+     259,   259,   259,   259,   260,   260,   261,   261,   261,   262,
+     262,   262,   263,   263,   263,   264,   264,   265,   265,   266,
+     267,   267
 };
 
 /* YYR2[RULE-NUM] -- Number of symbols on the right-hand side of rule RULE-NUM.  */
@@ -1542,24 +1539,25 @@ static const yytype_int8 yyr2[] =
        2,     4,     3,     2,     1,     3,     6,     6,     4,     4,
        5,     3,     3,     1,     4,     3,     2,     1,     3,     5,
        3,     2,     1,     5,     3,     1,     2,     3,     1,     4,
-       3,     2,     3,     5,     4,     4,     2,     2,     5,     1,
-       1,     2,     4,     1,     2,     1,     1,     3,     1,     1,
-       1,     1,     1,     1,     2,     4,     3,     2,     1,     1,
-       1,     2,     1,     6,     5,     5,     6,     5,     4,     3,
-       3,     3,     1,     2,     3,     3,     3,     3,     3,     4,
-       3,     3,     3,     1,     2,     1,     1,     2,     2,     1,
-       2,     4,     3,     1,     1,     1,     3,     1,     1,     3,
-       2,     2,     4,     4,     3,     2,     1,     3,     4,     3,
-       2,     1,     3,     1,     1,     1,     1,     1,     1,     1,
-       1,     3,     4,     2,     3,     1,     1,     1,     1,     1,
-       1,     1,     1,     1,     1,     3,     2,     1,     2,     3,
-       2,     1,     2,     1,     1,     5,     1,     1,     2,     3,
-       2,     1,     2,     2,     8,     3,     3,     2,     3,     2,
-       1,     2,     3,     2,     2,     3,     2,     1,     3,     1,
-       2,     1,     2,     1,     1,     1,     1,     1,     1,     1,
+       3,     2,     3,     5,     3,     3,     3,     3,     0,     2,
+       5,     1,     1,     2,     4,     1,     2,     1,     1,     2,
+       1,     1,     2,     0,     1,     2,     2,     2,     2,     1,
+       2,     2,     3,     2,     1,     1,     1,     2,     1,     6,
+       5,     5,     6,     5,     4,     3,     3,     3,     1,     2,
+       3,     3,     3,     3,     3,     4,     3,     3,     3,     1,
+       2,     1,     1,     2,     2,     1,     2,     4,     3,     1,
+       1,     1,     3,     1,     1,     3,     2,     2,     4,     4,
+       3,     2,     1,     3,     4,     3,     2,     1,     3,     1,
+       1,     1,     1,     1,     1,     1,     1,     3,     4,     2,
+       3,     1,     1,     1,     1,     1,     1,     1,     1,     1,
+       1,     3,     2,     1,     2,     3,     2,     1,     2,     1,
+       1,     5,     1,     1,     2,     3,     2,     1,     2,     2,
+       8,     3,     3,     2,     3,     2,     1,     2,     3,     2,
+       2,     3,     2,     1,     3,     1,     2,     1,     2,     1,
        1,     1,     1,     1,     1,     1,     1,     1,     1,     1,
-       1,     1,     1,     1,     1,     1,     1,     1,     2,     1,
-       1,     1,     1,     2,     1,     3
+       1,     1,     1,     1,     1,     1,     1,     1,     1,     1,
+       1,     1,     1,     1,     2,     1,     1,     1,     1,     2,
+       1,     3
 };
 
 
@@ -2025,1409 +2023,1433 @@ yyreduce:
   case 2: /* start: START_KFILE kotlinFile  */
 #line 223 "k0gram.y"
                                                                         { root = (yyvsp[0].node);  currentNode = (yyvsp[0].node); }
-#line 2029 "k0gram.tab.c"
+#line 2027 "k0gram.tab.c"
     break;
 
   case 3: /* start: START_SCRIPT script  */
 #line 224 "k0gram.y"
                                                                         { root = (yyvsp[0].node);  currentNode = (yyvsp[0].node); }
-#line 2035 "k0gram.tab.c"
+#line 2033 "k0gram.tab.c"
     break;
 
   case 4: /* kotlinFile: importHeader topLevelObjects  */
 #line 228 "k0gram.y"
                                                                         { root = (yyval.node) = make_tree_node(KFILE, "kotlin_file", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2041 "k0gram.tab.c"
+#line 2039 "k0gram.tab.c"
     break;
 
   case 5: /* kotlinFile: importHeader  */
 #line 229 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2047 "k0gram.tab.c"
+#line 2045 "k0gram.tab.c"
     break;
 
   case 6: /* kotlinFile: topLevelObjects  */
 #line 230 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2053 "k0gram.tab.c"
+#line 2051 "k0gram.tab.c"
     break;
 
   case 7: /* script: importHeader scriptStatements $end  */
 #line 234 "k0gram.y"
                                                                         { (yyval.node) = make_tree_node(SCRIPT, "script", 2, (yyvsp[-2].node), (yyvsp[-1].node));  currentNode = (yyval.node); }
-#line 2059 "k0gram.tab.c"
+#line 2057 "k0gram.tab.c"
     break;
 
   case 8: /* script: importHeader $end  */
 #line 235 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[-1].node);  currentNode = (yyval.node); }
-#line 2065 "k0gram.tab.c"
+#line 2063 "k0gram.tab.c"
     break;
 
   case 9: /* script: scriptStatements $end  */
 #line 236 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[-1].node);  currentNode = (yyval.node); }
-#line 2071 "k0gram.tab.c"
+#line 2069 "k0gram.tab.c"
     break;
 
   case 10: /* script: $end  */
 #line 237 "k0gram.y"
                                                                         { (yyval.node) = make_tree_node(EMPTY_FILE, "empty_file", 0);  currentNode = (yyval.node); }
-#line 2077 "k0gram.tab.c"
+#line 2075 "k0gram.tab.c"
     break;
 
   case 11: /* importHeader: importStatement  */
 #line 241 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2083 "k0gram.tab.c"
+#line 2081 "k0gram.tab.c"
     break;
 
   case 12: /* importHeader: importHeader importStatement  */
 #line 242 "k0gram.y"
                                                                         { (yyval.node) = make_tree_node(IMH_LIST, "import_header_list", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2089 "k0gram.tab.c"
+#line 2087 "k0gram.tab.c"
     break;
 
   case 13: /* importStatement: IMPORT identifier DOT MULT SEMICOLON  */
 #line 246 "k0gram.y"
                                                                         { (yyval.node) = make_tree_node(IMSTMT_WILDCARD, "import_statement_w_wildcard", 1, (yyvsp[-3].node));  currentNode = (yyval.node); }
-#line 2095 "k0gram.tab.c"
+#line 2093 "k0gram.tab.c"
     break;
 
   case 14: /* importStatement: IMPORT identifier SEMICOLON  */
 #line 247 "k0gram.y"
                                                                         { (yyval.node) = make_tree_node(IMSTMT, "import_statement", 1, (yyvsp[-1].node));  currentNode = (yyval.node); }
-#line 2101 "k0gram.tab.c"
+#line 2099 "k0gram.tab.c"
     break;
 
   case 15: /* scriptStatements: statement SEMICOLON  */
 #line 251 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[-1].node);  currentNode = (yyval.node); }
-#line 2107 "k0gram.tab.c"
+#line 2105 "k0gram.tab.c"
     break;
 
   case 16: /* scriptStatements: scriptStatements statement SEMICOLON  */
 #line 252 "k0gram.y"
                                                                         { (yyval.node) = make_tree_node(SSTMTS_LIST, "script_statements_list", 2, (yyvsp[-2].node), (yyvsp[-1].node));  currentNode = (yyval.node); }
-#line 2113 "k0gram.tab.c"
+#line 2111 "k0gram.tab.c"
     break;
 
   case 17: /* topLevelObjects: topLevelDeclaration  */
 #line 256 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2119 "k0gram.tab.c"
+#line 2117 "k0gram.tab.c"
     break;
 
   case 18: /* topLevelObjects: topLevelObjects topLevelDeclaration  */
 #line 257 "k0gram.y"
                                                                         { (yyval.node) = make_tree_node(TLO_LIST, "top_level_objects_list", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2125 "k0gram.tab.c"
+#line 2123 "k0gram.tab.c"
     break;
 
   case 19: /* topLevelDeclaration: declaration semis  */
 #line 261 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[-1].node);  currentNode = (yyval.node); }
-#line 2131 "k0gram.tab.c"
+#line 2129 "k0gram.tab.c"
     break;
 
   case 20: /* topLevelDeclaration: constPropertyDeclaration semis  */
 #line 262 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[-1].node);  currentNode = (yyval.node); }
-#line 2137 "k0gram.tab.c"
+#line 2135 "k0gram.tab.c"
     break;
 
   case 21: /* declaration: classDeclaration  */
 #line 266 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2143 "k0gram.tab.c"
+#line 2141 "k0gram.tab.c"
     break;
 
   case 22: /* declaration: functionDeclaration  */
 #line 267 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2149 "k0gram.tab.c"
+#line 2147 "k0gram.tab.c"
     break;
 
   case 23: /* declaration: propertyDeclaration  */
 #line 268 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2155 "k0gram.tab.c"
+#line 2153 "k0gram.tab.c"
     break;
 
   case 24: /* classDeclaration: classDeclarationHeader classBody  */
 #line 272 "k0gram.y"
                                                                         { (yyval.node) = make_tree_node(CLASSDECL, "class_declaration", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2161 "k0gram.tab.c"
+#line 2159 "k0gram.tab.c"
     break;
 
   case 25: /* classDeclaration: classDeclarationHeader  */
 #line 273 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2167 "k0gram.tab.c"
+#line 2165 "k0gram.tab.c"
     break;
 
   case 26: /* classDeclarationHeader: CLASS IDENTIFIER classParameters  */
 #line 277 "k0gram.y"
                                                                         { (yyval.node) = make_tree_node(CLASSHEADER_PARAMS, "class_header_w_parameters", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2173 "k0gram.tab.c"
+#line 2171 "k0gram.tab.c"
     break;
 
   case 27: /* classDeclarationHeader: CLASS IDENTIFIER  */
 #line 278 "k0gram.y"
                                                                         { (yyval.node) = make_tree_node(CLASSHEADER, "class_header", 1, (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2179 "k0gram.tab.c"
+#line 2177 "k0gram.tab.c"
     break;
 
   case 28: /* classBody: LCURL classMemberDeclarations semis RCURL  */
 #line 282 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[-2].node);  currentNode = (yyval.node); }
-#line 2185 "k0gram.tab.c"
+#line 2183 "k0gram.tab.c"
     break;
 
   case 29: /* classBody: LCURL classMemberDeclarations RCURL  */
 #line 283 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[-1].node);  currentNode = (yyval.node); }
-#line 2191 "k0gram.tab.c"
+#line 2189 "k0gram.tab.c"
     break;
 
   case 30: /* classBody: LCURL RCURL  */
 #line 284 "k0gram.y"
                                                                         { (yyval.node) = make_tree_node(CLASSMEMDECLS_EMPTY, "class_member_declarations_empty", 0);  currentNode = (yyval.node); }
-#line 2197 "k0gram.tab.c"
+#line 2195 "k0gram.tab.c"
     break;
 
   case 31: /* classParameters: LPAREN classParameterList COMMA RPAREN  */
 #line 288 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[-2].node);  currentNode = (yyval.node); }
-#line 2203 "k0gram.tab.c"
+#line 2201 "k0gram.tab.c"
     break;
 
   case 32: /* classParameters: LPAREN classParameterList RPAREN  */
 #line 289 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[-1].node);  currentNode = (yyval.node); }
-#line 2209 "k0gram.tab.c"
+#line 2207 "k0gram.tab.c"
     break;
 
   case 33: /* classParameters: LPAREN RPAREN  */
 #line 290 "k0gram.y"
                                                                         { (yyval.node) = make_tree_node(CLASSPARAMS_EMPTY, "class_parameters_empty", 0);  currentNode = (yyval.node); }
-#line 2215 "k0gram.tab.c"
+#line 2213 "k0gram.tab.c"
     break;
 
   case 34: /* classParameterList: classParameter  */
 #line 294 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2221 "k0gram.tab.c"
+#line 2219 "k0gram.tab.c"
     break;
 
   case 35: /* classParameterList: classParameterList COMMA classParameter  */
 #line 295 "k0gram.y"
                                                                         { (yyval.node) = make_tree_node(CLASSPARAMS_LIST, "class_parameters_list", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2227 "k0gram.tab.c"
+#line 2225 "k0gram.tab.c"
     break;
 
   case 36: /* classParameter: VAL IDENTIFIER COLON type ASSIGNMENT expression  */
 #line 299 "k0gram.y"
                                                                         { (yyval.node) = make_tree_node(CLASSPARAM_VAL_ASSN, "val_class_parameter_w_assignment", 3, (yyvsp[-4].node), (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2233 "k0gram.tab.c"
+#line 2231 "k0gram.tab.c"
     break;
 
   case 37: /* classParameter: VAR IDENTIFIER COLON type ASSIGNMENT expression  */
 #line 300 "k0gram.y"
                                                                         { (yyval.node) = make_tree_node(CLASSPARAM_VAR_ASSN, "var_class_parameter_w_assignment", 3, (yyvsp[-4].node), (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2239 "k0gram.tab.c"
+#line 2237 "k0gram.tab.c"
     break;
 
   case 38: /* classParameter: VAL IDENTIFIER COLON type  */
 #line 301 "k0gram.y"
                                                                         { (yyval.node) = make_tree_node(CLASSPARAM_VAL, "val_class_parameter", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2245 "k0gram.tab.c"
+#line 2243 "k0gram.tab.c"
     break;
 
   case 39: /* classParameter: VAR IDENTIFIER COLON type  */
 #line 302 "k0gram.y"
                                                                         { (yyval.node) = make_tree_node(CLASSPARAM_VAR, "var_class_parameter", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2251 "k0gram.tab.c"
+#line 2249 "k0gram.tab.c"
     break;
 
   case 40: /* classParameter: IDENTIFIER COLON type ASSIGNMENT expression  */
 #line 303 "k0gram.y"
                                                                         { (yyval.node) = make_tree_node(CLASSPARAM_ASSN, "class_parameter_w_assignment", 3, (yyvsp[-4].node), (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2257 "k0gram.tab.c"
+#line 2255 "k0gram.tab.c"
     break;
 
   case 41: /* classParameter: IDENTIFIER COLON type  */
 #line 304 "k0gram.y"
                                                                         { (yyval.node) = make_tree_node(CLASSPARAM, "class_parameter", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2263 "k0gram.tab.c"
+#line 2261 "k0gram.tab.c"
     break;
 
   case 42: /* classMemberDeclarations: classMemberDeclarations semis declaration  */
 #line 308 "k0gram.y"
                                                                         { (yyval.node) = make_tree_node(CLASSMEMDECLS_LIST, "class_member_declarations_list", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2269 "k0gram.tab.c"
+#line 2267 "k0gram.tab.c"
     break;
 
   case 43: /* classMemberDeclarations: declaration  */
 #line 309 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2275 "k0gram.tab.c"
+#line 2273 "k0gram.tab.c"
     break;
 
   case 44: /* functionValueParameters: LPAREN functionValueParamList COMMA RPAREN  */
 #line 313 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[-2].node);  currentNode = (yyval.node); }
-#line 2281 "k0gram.tab.c"
+#line 2279 "k0gram.tab.c"
     break;
 
   case 45: /* functionValueParameters: LPAREN functionValueParamList RPAREN  */
 #line 314 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[-1].node);  currentNode = (yyval.node); }
-#line 2287 "k0gram.tab.c"
+#line 2285 "k0gram.tab.c"
     break;
 
   case 46: /* functionValueParameters: LPAREN RPAREN  */
 #line 315 "k0gram.y"
                                                                         { (yyval.node) = make_tree_node(FUNVALPARAMS_EMPTY, "function_value_parameters_empty", 0);  currentNode = (yyval.node); }
-#line 2293 "k0gram.tab.c"
+#line 2291 "k0gram.tab.c"
     break;
 
   case 47: /* functionValueParamList: functionValueParameter  */
 #line 319 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2299 "k0gram.tab.c"
+#line 2297 "k0gram.tab.c"
     break;
 
   case 48: /* functionValueParamList: functionValueParamList COMMA functionValueParameter  */
 #line 320 "k0gram.y"
                                                                         { (yyval.node) = make_tree_node(FUNVALPARAMS_LIST, "function_value_parameters_list", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2305 "k0gram.tab.c"
+#line 2303 "k0gram.tab.c"
     break;
 
   case 49: /* functionValueParameter: IDENTIFIER COLON type ASSIGNMENT expression  */
 #line 324 "k0gram.y"
                                                                         { (yyval.node) = make_tree_node(FUNVALPARAM_ASSN, "function_value_parameter_w_assignment", 3, (yyvsp[-4].node), (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2311 "k0gram.tab.c"
+#line 2309 "k0gram.tab.c"
     break;
 
   case 50: /* functionValueParameter: IDENTIFIER COLON type  */
 #line 325 "k0gram.y"
                                                                         { (yyval.node) = make_tree_node(FUNVALPARAM, "function_value_parameter", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2317 "k0gram.tab.c"
+#line 2315 "k0gram.tab.c"
     break;
 
   case 51: /* functionDeclaration: functionHeader functionBody  */
 #line 329 "k0gram.y"
                                                                         { (yyval.node) = make_tree_node(FUNDECL, "function_declaration", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2323 "k0gram.tab.c"
+#line 2321 "k0gram.tab.c"
     break;
 
   case 52: /* functionDeclaration: functionHeader  */
 #line 330 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2329 "k0gram.tab.c"
+#line 2327 "k0gram.tab.c"
     break;
 
   case 53: /* functionHeader: FUN IDENTIFIER functionValueParameters COLON type  */
 #line 334 "k0gram.y"
                                                                         { (yyval.node) = make_tree_node(FUNHEADER_RETTYPE, "function_header_w_return_type", 3, (yyvsp[-3].node), (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2335 "k0gram.tab.c"
+#line 2333 "k0gram.tab.c"
     break;
 
   case 54: /* functionHeader: FUN IDENTIFIER functionValueParameters  */
 #line 335 "k0gram.y"
                                                                         { (yyval.node) = make_tree_node(FUNHEADER, "function_header", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2341 "k0gram.tab.c"
+#line 2339 "k0gram.tab.c"
     break;
 
   case 55: /* functionBody: block  */
 #line 339 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2347 "k0gram.tab.c"
+#line 2345 "k0gram.tab.c"
     break;
 
   case 56: /* functionBody: ASSIGNMENT expression  */
 #line 340 "k0gram.y"
                                                                         { (yyval.node) = make_tree_node(FUNBODY_ASSN, "function_body_assignment", 1, (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2353 "k0gram.tab.c"
+#line 2351 "k0gram.tab.c"
     break;
 
   case 57: /* anyVariableDeclaration: IDENTIFIER COLON type  */
 #line 344 "k0gram.y"
                                                                         { (yyval.node) = make_tree_node(VARDECL, "variable_declaration", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2359 "k0gram.tab.c"
+#line 2357 "k0gram.tab.c"
     break;
 
   case 58: /* anyVariableDeclaration: multiVariableDeclaration  */
 #line 345 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2365 "k0gram.tab.c"
+#line 2363 "k0gram.tab.c"
     break;
 
   case 59: /* multiVariableDeclaration: LPAREN varDecList COMMA RPAREN  */
 #line 349 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[-2].node);  currentNode = (yyval.node); }
-#line 2371 "k0gram.tab.c"
+#line 2369 "k0gram.tab.c"
     break;
 
   case 60: /* multiVariableDeclaration: LPAREN varDecList RPAREN  */
 #line 350 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[-1].node);  currentNode = (yyval.node); }
-#line 2377 "k0gram.tab.c"
+#line 2375 "k0gram.tab.c"
     break;
 
   case 61: /* multiVariableDeclaration: LPAREN RPAREN  */
 #line 351 "k0gram.y"
                                                                         { (yyval.node) = make_tree_node(VARDECL_MULTIPLE_EMPTY, "multivariable_declaration_empty", 0);  currentNode = (yyval.node); }
-#line 2383 "k0gram.tab.c"
+#line 2381 "k0gram.tab.c"
     break;
 
   case 62: /* varDecList: IDENTIFIER COLON type  */
 #line 355 "k0gram.y"
                                                                         { (yyval.node) = make_tree_node(VARDECL, "variable_declaration", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2389 "k0gram.tab.c"
+#line 2387 "k0gram.tab.c"
     break;
 
   case 63: /* varDecList: varDecList COMMA IDENTIFIER COLON type  */
 #line 356 "k0gram.y"
                                                                         { (yyval.node) = make_tree_node(VARDECL_MULTIPLE_LIST, "multivariable_declaration_list", 2, (yyvsp[-4].node), make_tree_node(VARDECL, "variable_declaration", 2, (yyvsp[-2].node), (yyvsp[0].node)));  currentNode = (yyval.node); }
-#line 2395 "k0gram.tab.c"
+#line 2393 "k0gram.tab.c"
     break;
 
-  case 64: /* propertyDeclaration: VAL anyVariableDeclaration ASSIGNMENT expression  */
+  case 64: /* propertyDeclaration: VAL anyVariableDeclaration optionalInitializer  */
 #line 360 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(PROPDECL_VAL_ASSN, "val_property_declaration_w_assignment", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2401 "k0gram.tab.c"
+                                                                        { (yyval.node) = make_tree_node(PROPDECL_VAL, "val_property_declaration", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 2399 "k0gram.tab.c"
     break;
 
-  case 65: /* propertyDeclaration: VAR anyVariableDeclaration ASSIGNMENT expression  */
+  case 65: /* propertyDeclaration: VAR anyVariableDeclaration optionalInitializer  */
 #line 361 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(PROPDECL_VAR_ASSN, "var_property_declaration_w_assignment", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2407 "k0gram.tab.c"
+                                                                        { (yyval.node) = make_tree_node(PROPDECL_VAR, "var_property_declaration", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 2405 "k0gram.tab.c"
     break;
 
-  case 66: /* propertyDeclaration: VAL anyVariableDeclaration  */
+  case 66: /* propertyDeclaration: VAL IDENTIFIER optionalInitializer  */
 #line 362 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(PROPDECL_VAL, "val_property_declaration", 1, (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2413 "k0gram.tab.c"
+                                                                        { (yyval.node) = make_tree_node(PROPDECL_VAL, "val_property_declaration_no_type", 1, (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 2411 "k0gram.tab.c"
     break;
 
-  case 67: /* propertyDeclaration: VAR anyVariableDeclaration  */
+  case 67: /* propertyDeclaration: VAR IDENTIFIER optionalInitializer  */
 #line 363 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(PROPDECL_VAR, "var_property_declaration", 1, (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2419 "k0gram.tab.c"
+                                                                        { (yyval.node) = make_tree_node(PROPDECL_VAR, "var_property_declaration_no_type", 1, (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 2417 "k0gram.tab.c"
     break;
 
-  case 68: /* constPropertyDeclaration: CONST VAL anyVariableDeclaration ASSIGNMENT expression  */
+  case 68: /* optionalInitializer: %empty  */
 #line 367 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(CONST_PROP_DECL, "const_property_declaration", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2425 "k0gram.tab.c"
+                                                                        { (yyval.node) = make_tree_node(EMPTY_INIT, "empty_initializer", 0);  currentNode = (yyval.node); }
+#line 2423 "k0gram.tab.c"
     break;
 
-  case 69: /* type: parenIdentifier  */
+  case 69: /* optionalInitializer: ASSIGNMENT expression  */
+#line 368 "k0gram.y"
+                                                                        { (yyval.node) = make_tree_node(INIT_ASSIGNMENT, "initializer_assignment", 1, (yyvsp[0].node)); currentNode = (yyval.node); }
+#line 2429 "k0gram.tab.c"
+    break;
+
+  case 70: /* constPropertyDeclaration: CONST VAL anyVariableDeclaration ASSIGNMENT expression  */
 #line 371 "k0gram.y"
+                                                                        { (yyval.node) = make_tree_node(CONST_PROP_DECL, "const_property_declaration", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 2435 "k0gram.tab.c"
+    break;
+
+  case 71: /* type: parenIdentifier  */
+#line 375 "k0gram.y"
                                                                         { (yyval.node) = make_tree_node(TYPE_USER, "user_type", 1, (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2431 "k0gram.tab.c"
+#line 2441 "k0gram.tab.c"
     break;
 
-  case 70: /* type: nullableType  */
-#line 372 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2437 "k0gram.tab.c"
-    break;
-
-  case 71: /* nullableType: identifier quests  */
+  case 72: /* type: nullableType  */
 #line 376 "k0gram.y"
+                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
+#line 2447 "k0gram.tab.c"
+    break;
+
+  case 73: /* nullableType: identifier quests  */
+#line 380 "k0gram.y"
                                                                           { (yyval.node) = make_tree_node(NTYPE_USER, "nullable_user_type", 1, (yyvsp[-1].node));  currentNode = (yyval.node); }
-#line 2443 "k0gram.tab.c"
+#line 2453 "k0gram.tab.c"
     break;
 
-  case 72: /* nullableType: LPAREN type RPAREN quests  */
-#line 377 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(NTYPE_PAREN, "nullable_type_w_parentheses", 1, (yyvsp[-2].node));  currentNode = (yyval.node); }
-#line 2449 "k0gram.tab.c"
-    break;
-
-  case 73: /* quests: quest  */
+  case 74: /* nullableType: LPAREN type RPAREN quests  */
 #line 381 "k0gram.y"
+                                                                        { (yyval.node) = make_tree_node(NTYPE_PAREN, "nullable_type_w_parentheses", 1, (yyvsp[-2].node));  currentNode = (yyval.node); }
+#line 2459 "k0gram.tab.c"
+    break;
+
+  case 75: /* quests: quest  */
+#line 385 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2455 "k0gram.tab.c"
+#line 2465 "k0gram.tab.c"
     break;
 
-  case 74: /* quests: quests quest  */
-#line 382 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(QUESTS_LIST, "question_marks_list", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2461 "k0gram.tab.c"
-    break;
-
-  case 75: /* quest: QUEST_NO_WS  */
+  case 76: /* quests: quests quest  */
 #line 386 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2467 "k0gram.tab.c"
+                                                                        { (yyval.node) = make_tree_node(QUESTS_LIST, "question_marks_list", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 2471 "k0gram.tab.c"
     break;
 
-  case 76: /* quest: QUEST_WS  */
-#line 387 "k0gram.y"
+  case 77: /* quest: QUEST_NO_WS  */
+#line 390 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2473 "k0gram.tab.c"
+#line 2477 "k0gram.tab.c"
     break;
 
-  case 77: /* statements: statements semis statement  */
+  case 78: /* quest: QUEST_WS  */
 #line 391 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(STMTS_LIST, "statements_list", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2479 "k0gram.tab.c"
-    break;
-
-  case 78: /* statements: statement  */
-#line 392 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2485 "k0gram.tab.c"
+#line 2483 "k0gram.tab.c"
     break;
 
-  case 79: /* statement: declaration  */
+  case 79: /* statements: statements statement  */
+#line 395 "k0gram.y"
+                                                                        { (yyval.node) = make_tree_node(STMTS_LIST, "statements_list", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 2489 "k0gram.tab.c"
+    break;
+
+  case 80: /* statements: statement  */
 #line 396 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2491 "k0gram.tab.c"
+#line 2495 "k0gram.tab.c"
     break;
 
-  case 80: /* statement: assignment  */
-#line 397 "k0gram.y"
+  case 81: /* optionalStatement: statements  */
+#line 400 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2497 "k0gram.tab.c"
+#line 2501 "k0gram.tab.c"
     break;
 
-  case 81: /* statement: loopStatement  */
-#line 398 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2503 "k0gram.tab.c"
-    break;
-
-  case 82: /* statement: expression  */
-#line 399 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2509 "k0gram.tab.c"
-    break;
-
-  case 83: /* controlStructureBody: block  */
-#line 403 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2515 "k0gram.tab.c"
-    break;
-
-  case 84: /* controlStructureBody: statement semis  */
-#line 404 "k0gram.y"
+  case 82: /* optionalStatement: statements semis  */
+#line 401 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[-1].node);  currentNode = (yyval.node); }
-#line 2521 "k0gram.tab.c"
+#line 2507 "k0gram.tab.c"
     break;
 
-  case 85: /* block: LCURL statements semis RCURL  */
-#line 408 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[-2].node);  currentNode = (yyval.node); }
-#line 2527 "k0gram.tab.c"
-    break;
-
-  case 86: /* block: LCURL statements RCURL  */
-#line 409 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[-1].node);  currentNode = (yyval.node); }
-#line 2533 "k0gram.tab.c"
-    break;
-
-  case 87: /* block: LCURL RCURL  */
+  case 85: /* statement: declaration semis_opt  */
 #line 410 "k0gram.y"
+                                                                                  { (yyval.node) = (yyvsp[-1].node);  currentNode = (yyval.node); }
+#line 2513 "k0gram.tab.c"
+    break;
+
+  case 86: /* statement: assignment semis_opt  */
+#line 411 "k0gram.y"
+                                                                                  { (yyval.node) = (yyvsp[-1].node);  currentNode = (yyval.node); }
+#line 2519 "k0gram.tab.c"
+    break;
+
+  case 87: /* statement: loopStatement semis_opt  */
+#line 412 "k0gram.y"
+                                                                                  { (yyval.node) = (yyvsp[-1].node);  currentNode = (yyval.node); }
+#line 2525 "k0gram.tab.c"
+    break;
+
+  case 88: /* statement: expression semis_opt  */
+#line 413 "k0gram.y"
+                                                                                  { (yyval.node) = (yyvsp[-1].node);  currentNode = (yyval.node); }
+#line 2531 "k0gram.tab.c"
+    break;
+
+  case 89: /* controlStructureBody: block  */
+#line 417 "k0gram.y"
+                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
+#line 2537 "k0gram.tab.c"
+    break;
+
+  case 90: /* controlStructureBody: block semis  */
+#line 418 "k0gram.y"
+                                                                        { (yyval.node) = (yyvsp[-1].node);  currentNode = (yyval.node); }
+#line 2543 "k0gram.tab.c"
+    break;
+
+  case 91: /* controlStructureBody: statement semis  */
+#line 419 "k0gram.y"
+                                                                        { (yyval.node) = (yyvsp[-1].node);  currentNode = (yyval.node); }
+#line 2549 "k0gram.tab.c"
+    break;
+
+  case 92: /* block: LCURL optionalStatement RCURL  */
+#line 423 "k0gram.y"
+                                                                           { (yyval.node) = (yyvsp[-1].node);  currentNode = (yyval.node); }
+#line 2555 "k0gram.tab.c"
+    break;
+
+  case 93: /* block: LCURL RCURL  */
+#line 424 "k0gram.y"
                                                                         { (yyval.node) = make_tree_node(BLOCK_EMPTY, "empty_block", 0);  currentNode = (yyval.node); }
-#line 2539 "k0gram.tab.c"
+#line 2561 "k0gram.tab.c"
     break;
 
-  case 88: /* loopStatement: forStatement  */
-#line 414 "k0gram.y"
+  case 94: /* loopStatement: forStatement  */
+#line 428 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2545 "k0gram.tab.c"
+#line 2567 "k0gram.tab.c"
     break;
 
-  case 89: /* loopStatement: whileStatement  */
-#line 415 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2551 "k0gram.tab.c"
-    break;
-
-  case 90: /* loopStatement: doWhileStatement  */
-#line 416 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2557 "k0gram.tab.c"
-    break;
-
-  case 91: /* forStatement: forHeader controlStructureBody  */
-#line 420 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(FOR_CSB, "for_statement", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2563 "k0gram.tab.c"
-    break;
-
-  case 92: /* forStatement: forHeader  */
-#line 421 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2569 "k0gram.tab.c"
-    break;
-
-  case 93: /* forHeader: FOR LPAREN anyVariableDeclaration IN expression RPAREN  */
-#line 425 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(FORHEADER, "for_header", 2, (yyvsp[-3].node), (yyvsp[-1].node));  currentNode = (yyval.node); }
-#line 2575 "k0gram.tab.c"
-    break;
-
-  case 94: /* whileStatement: WHILE LPAREN expression RPAREN controlStructureBody  */
+  case 95: /* loopStatement: whileStatement  */
 #line 429 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(WHILE_CSB, "while_statement", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2581 "k0gram.tab.c"
-    break;
-
-  case 95: /* whileStatement: WHILE LPAREN expression RPAREN SEMICOLON  */
-#line 430 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(WHILE_SEMI, "while_statement_only_semicolon", 1, (yyvsp[-2].node));  currentNode = (yyval.node); }
-#line 2587 "k0gram.tab.c"
-    break;
-
-  case 96: /* doWhileStatement: DO controlStructureBody WHILE LPAREN expression RPAREN  */
-#line 434 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(DOWHILE_CSB, "do_while_statement", 2, (yyvsp[-4].node), (yyvsp[-1].node));  currentNode = (yyval.node); }
-#line 2593 "k0gram.tab.c"
-    break;
-
-  case 97: /* doWhileStatement: DO WHILE LPAREN expression RPAREN  */
-#line 435 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(DOWHILE, "do_nothing_while_statement", 1, (yyvsp[-2].node));  currentNode = (yyval.node); }
-#line 2599 "k0gram.tab.c"
-    break;
-
-  case 98: /* assignment: postfixUnaryExpression assignableSuffix ASSIGNMENT expression  */
-#line 439 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(ASSN_EXPR, "assignment_of_expression", 3, (yyvsp[-3].node), (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2605 "k0gram.tab.c"
-    break;
-
-  case 99: /* assignment: parenAssignablePostfixExpression ASSIGNMENT expression  */
-#line 440 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(ASSN_EXPR_PAREN, "assignment_of_expression_w_parentheses", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2611 "k0gram.tab.c"
-    break;
-
-  case 100: /* assignment: parenIdentifier ASSIGNMENT expression  */
-#line 441 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(ASSN_ID, "assignment_of_identifier", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2617 "k0gram.tab.c"
-    break;
-
-  case 101: /* assignment: postfixUnaryExpression assignmentAndOperator expression  */
-#line 442 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(ASSN_WOP, "assignment_w_operator", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2623 "k0gram.tab.c"
-    break;
-
-  case 102: /* semis: SEMICOLON  */
-#line 446 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2629 "k0gram.tab.c"
+#line 2573 "k0gram.tab.c"
     break;
 
-  case 103: /* semis: semis SEMICOLON  */
-#line 447 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(SEMIS_LIST, "semicolons_list", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2635 "k0gram.tab.c"
+  case 96: /* loopStatement: doWhileStatement  */
+#line 430 "k0gram.y"
+                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
+#line 2579 "k0gram.tab.c"
     break;
 
-  case 104: /* expression: expression DISJ expression  */
-#line 451 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(EXPR_DISJ, "or_expression", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2641 "k0gram.tab.c"
+  case 97: /* forStatement: forHeader controlStructureBody  */
+#line 434 "k0gram.y"
+                                                                        { (yyval.node) = make_tree_node(FOR_CSB, "for_statement", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 2585 "k0gram.tab.c"
     break;
 
-  case 105: /* expression: expression CONJ expression  */
-#line 452 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(EXPR_CONJ, "and_expression", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2647 "k0gram.tab.c"
+  case 98: /* forStatement: forHeader  */
+#line 435 "k0gram.y"
+                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
+#line 2591 "k0gram.tab.c"
     break;
 
-  case 106: /* expression: expression equalityOperator expression  */
+  case 99: /* forHeader: FOR LPAREN anyVariableDeclaration IN expression RPAREN  */
+#line 439 "k0gram.y"
+                                                                        { (yyval.node) = make_tree_node(FORHEADER, "for_header", 2, (yyvsp[-3].node), (yyvsp[-1].node));  currentNode = (yyval.node); }
+#line 2597 "k0gram.tab.c"
+    break;
+
+  case 100: /* whileStatement: WHILE LPAREN expression RPAREN controlStructureBody  */
+#line 443 "k0gram.y"
+                                                                        { (yyval.node) = make_tree_node(WHILE_CSB, "while_statement", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 2603 "k0gram.tab.c"
+    break;
+
+  case 101: /* whileStatement: WHILE LPAREN expression RPAREN SEMICOLON  */
+#line 444 "k0gram.y"
+                                                                        { (yyval.node) = make_tree_node(WHILE_SEMI, "while_statement_only_semicolon", 1, (yyvsp[-2].node));  currentNode = (yyval.node); }
+#line 2609 "k0gram.tab.c"
+    break;
+
+  case 102: /* doWhileStatement: DO controlStructureBody WHILE LPAREN expression RPAREN  */
+#line 448 "k0gram.y"
+                                                                        { (yyval.node) = make_tree_node(DOWHILE_CSB, "do_while_statement", 2, (yyvsp[-4].node), (yyvsp[-1].node));  currentNode = (yyval.node); }
+#line 2615 "k0gram.tab.c"
+    break;
+
+  case 103: /* doWhileStatement: DO WHILE LPAREN expression RPAREN  */
+#line 449 "k0gram.y"
+                                                                        { (yyval.node) = make_tree_node(DOWHILE, "do_nothing_while_statement", 1, (yyvsp[-2].node));  currentNode = (yyval.node); }
+#line 2621 "k0gram.tab.c"
+    break;
+
+  case 104: /* assignment: postfixUnaryExpression assignableSuffix ASSIGNMENT expression  */
 #line 453 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(EXPR_EQ, "equality_expression", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2653 "k0gram.tab.c"
+                                                                        { (yyval.node) = make_tree_node(ASSN_EXPR, "assignment_of_expression", 3, (yyvsp[-3].node), (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 2627 "k0gram.tab.c"
     break;
 
-  case 107: /* expression: expression comparisonOperator expression  */
+  case 105: /* assignment: parenAssignablePostfixExpression ASSIGNMENT expression  */
 #line 454 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(EXPR_COMP, "comparison_expression", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2659 "k0gram.tab.c"
+                                                                        { (yyval.node) = make_tree_node(ASSN_EXPR_PAREN, "assignment_of_expression_w_parentheses", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 2633 "k0gram.tab.c"
     break;
 
-  case 108: /* expression: expression IN expression  */
+  case 106: /* assignment: parenIdentifier ASSIGNMENT expression  */
 #line 455 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(EXPR_IN, "in_expression", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2665 "k0gram.tab.c"
+                                                                        { (yyval.node) = make_tree_node(ASSN_ID, "assignment_of_identifier", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 2639 "k0gram.tab.c"
     break;
 
-  case 109: /* expression: expression QUEST_NO_WS COLON expression  */
+  case 107: /* assignment: postfixUnaryExpression assignmentAndOperator expression  */
 #line 456 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(EXPR_ELVIS, "elvis_expression", 2, (yyvsp[-3].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2671 "k0gram.tab.c"
+                                                                        { (yyval.node) = make_tree_node(ASSN_WOP, "assignment_w_operator", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 2645 "k0gram.tab.c"
     break;
 
-  case 110: /* expression: expression rangeOperator expression  */
-#line 457 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(EXPR_RANGE, "range_expression", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2677 "k0gram.tab.c"
-    break;
-
-  case 111: /* expression: expression additiveOperator expression  */
-#line 458 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(EXPR_ADD, "add_expression", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2683 "k0gram.tab.c"
-    break;
-
-  case 112: /* expression: expression multiplicativeOperator expression  */
-#line 459 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(EXPR_MULT, "multiply_expression", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2689 "k0gram.tab.c"
-    break;
-
-  case 113: /* expression: prefixUnaryExpression  */
+  case 108: /* semis: SEMICOLON  */
 #line 460 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2695 "k0gram.tab.c"
+#line 2651 "k0gram.tab.c"
     break;
 
-  case 114: /* prefixUnaryExpression: prefixUnaryOperator prefixUnaryExpression  */
-#line 464 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(PREFIXEXP, "prefix_expression", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2701 "k0gram.tab.c"
+  case 109: /* semis: semis SEMICOLON  */
+#line 461 "k0gram.y"
+                                                                        { (yyval.node) = make_tree_node(SEMIS_LIST, "semicolons_list", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 2657 "k0gram.tab.c"
     break;
 
-  case 115: /* prefixUnaryExpression: postfixUnaryExpression  */
+  case 110: /* expression: expression DISJ expression  */
 #line 465 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2707 "k0gram.tab.c"
+                                                                        { (yyval.node) = make_tree_node(EXPR_DISJ, "or_expression", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 2663 "k0gram.tab.c"
     break;
 
-  case 116: /* postfixUnaryExpression: primaryExpression  */
+  case 111: /* expression: expression CONJ expression  */
+#line 466 "k0gram.y"
+                                                                        { (yyval.node) = make_tree_node(EXPR_CONJ, "and_expression", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 2669 "k0gram.tab.c"
+    break;
+
+  case 112: /* expression: expression equalityOperator expression  */
+#line 467 "k0gram.y"
+                                                                        { (yyval.node) = make_tree_node(EXPR_EQ, "equality_expression", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 2675 "k0gram.tab.c"
+    break;
+
+  case 113: /* expression: expression comparisonOperator expression  */
+#line 468 "k0gram.y"
+                                                                        { (yyval.node) = make_tree_node(EXPR_COMP, "comparison_expression", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 2681 "k0gram.tab.c"
+    break;
+
+  case 114: /* expression: expression IN expression  */
 #line 469 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2713 "k0gram.tab.c"
+                                                                        { (yyval.node) = make_tree_node(EXPR_IN, "in_expression", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 2687 "k0gram.tab.c"
     break;
 
-  case 117: /* postfixUnaryExpression: postfixUnaryExpression unaryPostfix  */
+  case 115: /* expression: expression QUEST_NO_WS COLON expression  */
 #line 470 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(POSTFIXEXP, "postfix_expression", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2719 "k0gram.tab.c"
+                                                                        { (yyval.node) = make_tree_node(EXPR_ELVIS, "elvis_expression", 2, (yyvsp[-3].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 2693 "k0gram.tab.c"
     break;
 
-  case 118: /* postfixUnaryExpression: postfixUnaryExpression assignableSuffix  */
+  case 116: /* expression: expression rangeOperator expression  */
 #line 471 "k0gram.y"
+                                                                        { (yyval.node) = make_tree_node(EXPR_RANGE, "range_expression", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 2699 "k0gram.tab.c"
+    break;
+
+  case 117: /* expression: expression additiveOperator expression  */
+#line 472 "k0gram.y"
+                                                                        { (yyval.node) = make_tree_node(EXPR_ADD, "add_expression", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 2705 "k0gram.tab.c"
+    break;
+
+  case 118: /* expression: expression multiplicativeOperator expression  */
+#line 473 "k0gram.y"
+                                                                        { (yyval.node) = make_tree_node(EXPR_MULT, "multiply_expression", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 2711 "k0gram.tab.c"
+    break;
+
+  case 119: /* expression: prefixUnaryExpression  */
+#line 474 "k0gram.y"
+                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
+#line 2717 "k0gram.tab.c"
+    break;
+
+  case 120: /* prefixUnaryExpression: prefixUnaryOperator prefixUnaryExpression  */
+#line 478 "k0gram.y"
+                                                                        { (yyval.node) = make_tree_node(PREFIXEXP, "prefix_expression", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 2723 "k0gram.tab.c"
+    break;
+
+  case 121: /* prefixUnaryExpression: postfixUnaryExpression  */
+#line 479 "k0gram.y"
+                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
+#line 2729 "k0gram.tab.c"
+    break;
+
+  case 122: /* postfixUnaryExpression: primaryExpression  */
+#line 483 "k0gram.y"
+                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
+#line 2735 "k0gram.tab.c"
+    break;
+
+  case 123: /* postfixUnaryExpression: postfixUnaryExpression unaryPostfix  */
+#line 484 "k0gram.y"
                                                                         { (yyval.node) = make_tree_node(POSTFIXEXP, "postfix_expression", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2725 "k0gram.tab.c"
+#line 2741 "k0gram.tab.c"
     break;
 
-  case 119: /* rangeOperator: RANGE  */
-#line 475 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2731 "k0gram.tab.c"
-    break;
-
-  case 120: /* rangeOperator: RANGE LANGLE  */
-#line 476 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(RANGEUNTIL, "range_until", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2737 "k0gram.tab.c"
-    break;
-
-  case 121: /* parenAssignablePostfixExpression: LPAREN postfixUnaryExpression assignableSuffix RPAREN  */
-#line 480 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(PARENASSNEXP, "parenthesized_assignable_postfix_expression", 2, (yyvsp[-2].node), (yyvsp[-1].node));  currentNode = (yyval.node); }
-#line 2743 "k0gram.tab.c"
-    break;
-
-  case 122: /* parenAssignablePostfixExpression: LPAREN parenAssignablePostfixExpression RPAREN  */
-#line 481 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[-1].node);  currentNode = (yyval.node); }
-#line 2749 "k0gram.tab.c"
-    break;
-
-  case 123: /* unaryPostfix: postfixUnaryOperator  */
+  case 124: /* postfixUnaryExpression: postfixUnaryExpression assignableSuffix  */
 #line 485 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2755 "k0gram.tab.c"
+                                                                        { (yyval.node) = make_tree_node(POSTFIXEXP, "postfix_expression", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 2747 "k0gram.tab.c"
     break;
 
-  case 124: /* unaryPostfix: valueArguments  */
-#line 486 "k0gram.y"
+  case 125: /* rangeOperator: RANGE  */
+#line 489 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2761 "k0gram.tab.c"
+#line 2753 "k0gram.tab.c"
     break;
 
-  case 125: /* parenIdentifier: identifier  */
+  case 126: /* rangeOperator: RANGE LANGLE  */
 #line 490 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2767 "k0gram.tab.c"
+                                                                        { (yyval.node) = make_tree_node(RANGEUNTIL, "range_until", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 2759 "k0gram.tab.c"
     break;
 
-  case 126: /* parenIdentifier: LPAREN parenIdentifier RPAREN  */
-#line 491 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[-1].node);  currentNode = (yyval.node); }
-#line 2773 "k0gram.tab.c"
+  case 127: /* parenAssignablePostfixExpression: LPAREN postfixUnaryExpression assignableSuffix RPAREN  */
+#line 494 "k0gram.y"
+                                                                        { (yyval.node) = make_tree_node(PARENASSNEXP, "parenthesized_assignable_postfix_expression", 2, (yyvsp[-2].node), (yyvsp[-1].node));  currentNode = (yyval.node); }
+#line 2765 "k0gram.tab.c"
     break;
 
-  case 127: /* assignableSuffix: indexingSuffix  */
+  case 128: /* parenAssignablePostfixExpression: LPAREN parenAssignablePostfixExpression RPAREN  */
 #line 495 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2779 "k0gram.tab.c"
+                                                                        { (yyval.node) = (yyvsp[-1].node);  currentNode = (yyval.node); }
+#line 2771 "k0gram.tab.c"
     break;
 
-  case 128: /* assignableSuffix: navigationSuffix  */
-#line 496 "k0gram.y"
+  case 129: /* unaryPostfix: postfixUnaryOperator  */
+#line 499 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2785 "k0gram.tab.c"
+#line 2777 "k0gram.tab.c"
     break;
 
-  case 129: /* indexingSuffix: LSQUARE expressionList RSQUARE  */
+  case 130: /* unaryPostfix: valueArguments  */
 #line 500 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(INDEXSUFF, "indexing_suffix", 1, (yyvsp[-1].node));  currentNode = (yyval.node); }
-#line 2791 "k0gram.tab.c"
+                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
+#line 2783 "k0gram.tab.c"
     break;
 
-  case 130: /* indexingSuffix: LSQUARE RSQUARE  */
-#line 501 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(INDEXSUFF_EMPTY, "indexing_suffix_empty", 0);  currentNode = (yyval.node); }
-#line 2797 "k0gram.tab.c"
+  case 131: /* parenIdentifier: identifier  */
+#line 504 "k0gram.y"
+                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
+#line 2789 "k0gram.tab.c"
     break;
 
-  case 131: /* navigationSuffix: memberAccessOperator IDENTIFIER  */
+  case 132: /* parenIdentifier: LPAREN parenIdentifier RPAREN  */
 #line 505 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(NAVSUFF_ID, "navigation_suffix_w_identifier", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2803 "k0gram.tab.c"
+                                                                        { (yyval.node) = (yyvsp[-1].node);  currentNode = (yyval.node); }
+#line 2795 "k0gram.tab.c"
     break;
 
-  case 132: /* navigationSuffix: memberAccessOperator LPAREN expression RPAREN  */
-#line 506 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(NAVSUFF_PARENEXP, "navigation_suffix_w_parenthesized_expression", 2, (yyvsp[-3].node), (yyvsp[-1].node));  currentNode = (yyval.node); }
-#line 2809 "k0gram.tab.c"
+  case 133: /* assignableSuffix: indexingSuffix  */
+#line 509 "k0gram.y"
+                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
+#line 2801 "k0gram.tab.c"
     break;
 
-  case 133: /* valueArguments: LPAREN valueArgList COMMA RPAREN  */
+  case 134: /* assignableSuffix: navigationSuffix  */
 #line 510 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[-2].node);  currentNode = (yyval.node); }
-#line 2815 "k0gram.tab.c"
-    break;
-
-  case 134: /* valueArguments: LPAREN valueArgList RPAREN  */
-#line 511 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[-1].node);  currentNode = (yyval.node); }
-#line 2821 "k0gram.tab.c"
-    break;
-
-  case 135: /* valueArguments: LPAREN RPAREN  */
-#line 512 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(VALARGS_EMPTY, "value_arguments_empty", 0);  currentNode = (yyval.node); }
-#line 2827 "k0gram.tab.c"
-    break;
-
-  case 136: /* valueArgList: valueArgument  */
-#line 516 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2833 "k0gram.tab.c"
+#line 2807 "k0gram.tab.c"
     break;
 
-  case 137: /* valueArgList: valueArgList COMMA valueArgument  */
-#line 517 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(VALARGS_LIST, "value_arguments_list", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2839 "k0gram.tab.c"
+  case 135: /* indexingSuffix: LSQUARE expressionList RSQUARE  */
+#line 514 "k0gram.y"
+                                                                        { (yyval.node) = make_tree_node(INDEXSUFF, "indexing_suffix", 1, (yyvsp[-1].node));  currentNode = (yyval.node); }
+#line 2813 "k0gram.tab.c"
     break;
 
-  case 138: /* valueArgument: IDENTIFIER ASSIGNMENT MULT expression  */
-#line 521 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(VALARG_SPREAD_ASSN, "value_argument_w_spread_and_assignment", 2, (yyvsp[-3].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2845 "k0gram.tab.c"
+  case 136: /* indexingSuffix: LSQUARE RSQUARE  */
+#line 515 "k0gram.y"
+                                                                        { (yyval.node) = make_tree_node(INDEXSUFF_EMPTY, "indexing_suffix_empty", 0);  currentNode = (yyval.node); }
+#line 2819 "k0gram.tab.c"
     break;
 
-  case 139: /* valueArgument: IDENTIFIER ASSIGNMENT expression  */
-#line 522 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(VALARG_ASSN, "value_argument_w_assignment", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2851 "k0gram.tab.c"
+  case 137: /* navigationSuffix: memberAccessOperator IDENTIFIER  */
+#line 519 "k0gram.y"
+                                                                        { (yyval.node) = make_tree_node(NAVSUFF_ID, "navigation_suffix_w_identifier", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 2825 "k0gram.tab.c"
     break;
 
-  case 140: /* valueArgument: MULT expression  */
-#line 523 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(VALARG_SPREAD, "value_argument_w_spread", 1, (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2857 "k0gram.tab.c"
+  case 138: /* navigationSuffix: memberAccessOperator LPAREN expression RPAREN  */
+#line 520 "k0gram.y"
+                                                                        { (yyval.node) = make_tree_node(NAVSUFF_PARENEXP, "navigation_suffix_w_parenthesized_expression", 2, (yyvsp[-3].node), (yyvsp[-1].node));  currentNode = (yyval.node); }
+#line 2831 "k0gram.tab.c"
     break;
 
-  case 141: /* valueArgument: expression  */
+  case 139: /* valueArguments: LPAREN valueArgList COMMA RPAREN  */
 #line 524 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2863 "k0gram.tab.c"
+                                                                        { (yyval.node) = (yyvsp[-2].node);  currentNode = (yyval.node); }
+#line 2837 "k0gram.tab.c"
     break;
 
-  case 142: /* primaryExpression: LPAREN expression RPAREN  */
-#line 528 "k0gram.y"
+  case 140: /* valueArguments: LPAREN valueArgList RPAREN  */
+#line 525 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[-1].node);  currentNode = (yyval.node); }
-#line 2869 "k0gram.tab.c"
+#line 2843 "k0gram.tab.c"
     break;
 
-  case 143: /* primaryExpression: parenIdentifier  */
-#line 529 "k0gram.y"
-                                                                             { (yyval.node) = (yyvsp[0].node); currentNode = (yyval.node); }
-#line 2875 "k0gram.tab.c"
+  case 141: /* valueArguments: LPAREN RPAREN  */
+#line 526 "k0gram.y"
+                                                                        { (yyval.node) = make_tree_node(VALARGS_EMPTY, "value_arguments_empty", 0);  currentNode = (yyval.node); }
+#line 2849 "k0gram.tab.c"
     break;
 
-  case 144: /* primaryExpression: literalConstant  */
+  case 142: /* valueArgList: valueArgument  */
 #line 530 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2881 "k0gram.tab.c"
+#line 2855 "k0gram.tab.c"
     break;
 
-  case 145: /* primaryExpression: stringLiteral  */
+  case 143: /* valueArgList: valueArgList COMMA valueArgument  */
 #line 531 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2887 "k0gram.tab.c"
+                                                                        { (yyval.node) = make_tree_node(VALARGS_LIST, "value_arguments_list", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 2861 "k0gram.tab.c"
     break;
 
-  case 146: /* primaryExpression: collectionLiteral  */
-#line 532 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2893 "k0gram.tab.c"
-    break;
-
-  case 147: /* primaryExpression: THIS  */
-#line 533 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2899 "k0gram.tab.c"
-    break;
-
-  case 148: /* primaryExpression: ifExpression  */
-#line 534 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2905 "k0gram.tab.c"
-    break;
-
-  case 149: /* primaryExpression: whenExpression  */
+  case 144: /* valueArgument: IDENTIFIER ASSIGNMENT MULT expression  */
 #line 535 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2911 "k0gram.tab.c"
+                                                                        { (yyval.node) = make_tree_node(VALARG_SPREAD_ASSN, "value_argument_w_spread_and_assignment", 2, (yyvsp[-3].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 2867 "k0gram.tab.c"
     break;
 
-  case 150: /* primaryExpression: jumpExpression  */
+  case 145: /* valueArgument: IDENTIFIER ASSIGNMENT expression  */
 #line 536 "k0gram.y"
+                                                                        { (yyval.node) = make_tree_node(VALARG_ASSN, "value_argument_w_assignment", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 2873 "k0gram.tab.c"
+    break;
+
+  case 146: /* valueArgument: MULT expression  */
+#line 537 "k0gram.y"
+                                                                        { (yyval.node) = make_tree_node(VALARG_SPREAD, "value_argument_w_spread", 1, (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 2879 "k0gram.tab.c"
+    break;
+
+  case 147: /* valueArgument: expression  */
+#line 538 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2917 "k0gram.tab.c"
+#line 2885 "k0gram.tab.c"
     break;
 
-  case 151: /* collectionLiteral: LSQUARE expressionList RSQUARE  */
-#line 540 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(COLLECTION, "collection", 1, (yyvsp[-1].node));  currentNode = (yyval.node); }
-#line 2923 "k0gram.tab.c"
-    break;
-
-  case 152: /* collectionLiteral: LSQUARE expressionList COMMA RSQUARE  */
-#line 541 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(COLLECTION, "collection", 1, (yyvsp[-2].node));  currentNode = (yyval.node); }
-#line 2929 "k0gram.tab.c"
-    break;
-
-  case 153: /* collectionLiteral: LSQUARE RSQUARE  */
+  case 148: /* primaryExpression: LPAREN expression RPAREN  */
 #line 542 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(COLLECTION_EMPTY, "collection_empty", 0);  currentNode = (yyval.node); }
-#line 2935 "k0gram.tab.c"
+                                                                        { (yyval.node) = (yyvsp[-1].node);  currentNode = (yyval.node); }
+#line 2891 "k0gram.tab.c"
     break;
 
-  case 154: /* expressionList: expressionList COMMA expression  */
+  case 149: /* primaryExpression: parenIdentifier  */
+#line 543 "k0gram.y"
+                                                                             { (yyval.node) = (yyvsp[0].node); currentNode = (yyval.node); }
+#line 2897 "k0gram.tab.c"
+    break;
+
+  case 150: /* primaryExpression: literalConstant  */
+#line 544 "k0gram.y"
+                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
+#line 2903 "k0gram.tab.c"
+    break;
+
+  case 151: /* primaryExpression: stringLiteral  */
+#line 545 "k0gram.y"
+                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
+#line 2909 "k0gram.tab.c"
+    break;
+
+  case 152: /* primaryExpression: collectionLiteral  */
 #line 546 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(EXPRLIST, "expression_list", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 2941 "k0gram.tab.c"
+                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
+#line 2915 "k0gram.tab.c"
     break;
 
-  case 155: /* expressionList: expression  */
+  case 153: /* primaryExpression: THIS  */
 #line 547 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2947 "k0gram.tab.c"
+#line 2921 "k0gram.tab.c"
     break;
 
-  case 156: /* literalConstant: BooleanLiteral  */
-#line 551 "k0gram.y"
+  case 154: /* primaryExpression: ifExpression  */
+#line 548 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2953 "k0gram.tab.c"
+#line 2927 "k0gram.tab.c"
     break;
 
-  case 157: /* literalConstant: IntegerLiteral  */
-#line 552 "k0gram.y"
+  case 155: /* primaryExpression: whenExpression  */
+#line 549 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2959 "k0gram.tab.c"
+#line 2933 "k0gram.tab.c"
     break;
 
-  case 158: /* literalConstant: HexLiteral  */
-#line 553 "k0gram.y"
+  case 156: /* primaryExpression: jumpExpression  */
+#line 550 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2965 "k0gram.tab.c"
+#line 2939 "k0gram.tab.c"
     break;
 
-  case 159: /* literalConstant: BinLiteral  */
+  case 157: /* collectionLiteral: LSQUARE expressionList RSQUARE  */
 #line 554 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2971 "k0gram.tab.c"
+                                                                        { (yyval.node) = make_tree_node(COLLECTION, "collection", 1, (yyvsp[-1].node));  currentNode = (yyval.node); }
+#line 2945 "k0gram.tab.c"
     break;
 
-  case 160: /* literalConstant: CharacterLiteral  */
+  case 158: /* collectionLiteral: LSQUARE expressionList COMMA RSQUARE  */
 #line 555 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2977 "k0gram.tab.c"
+                                                                        { (yyval.node) = make_tree_node(COLLECTION, "collection", 1, (yyvsp[-2].node));  currentNode = (yyval.node); }
+#line 2951 "k0gram.tab.c"
     break;
 
-  case 161: /* literalConstant: RealLiteral  */
+  case 159: /* collectionLiteral: LSQUARE RSQUARE  */
 #line 556 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2983 "k0gram.tab.c"
+                                                                        { (yyval.node) = make_tree_node(COLLECTION_EMPTY, "collection_empty", 0);  currentNode = (yyval.node); }
+#line 2957 "k0gram.tab.c"
     break;
 
-  case 162: /* literalConstant: NullLiteral  */
-#line 557 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2989 "k0gram.tab.c"
+  case 160: /* expressionList: expressionList COMMA expression  */
+#line 560 "k0gram.y"
+                                                                        { (yyval.node) = make_tree_node(EXPRLIST, "expression_list", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 2963 "k0gram.tab.c"
     break;
 
-  case 163: /* stringLiteral: lineStringLiteral  */
+  case 161: /* expressionList: expression  */
 #line 561 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 2995 "k0gram.tab.c"
+#line 2969 "k0gram.tab.c"
     break;
 
-  case 164: /* stringLiteral: multiLineStringLiteral  */
-#line 562 "k0gram.y"
+  case 162: /* literalConstant: BooleanLiteral  */
+#line 565 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 3001 "k0gram.tab.c"
+#line 2975 "k0gram.tab.c"
     break;
 
-  case 165: /* lineStringLiteral: QUOTE_OPEN lineStringContents QUOTE_CLOSE  */
+  case 163: /* literalConstant: IntegerLiteral  */
 #line 566 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[-1].node);  currentNode = (yyval.node); }
-#line 3007 "k0gram.tab.c"
+                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
+#line 2981 "k0gram.tab.c"
     break;
 
-  case 166: /* lineStringLiteral: QUOTE_OPEN QUOTE_CLOSE  */
+  case 164: /* literalConstant: HexLiteral  */
 #line 567 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(STR_EMPTY, "string_empty", 0);  currentNode = (yyval.node); }
-#line 3013 "k0gram.tab.c"
+                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
+#line 2987 "k0gram.tab.c"
     break;
 
-  case 167: /* lineStringContents: lineStringContent  */
+  case 165: /* literalConstant: BinLiteral  */
+#line 568 "k0gram.y"
+                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
+#line 2993 "k0gram.tab.c"
+    break;
+
+  case 166: /* literalConstant: CharacterLiteral  */
+#line 569 "k0gram.y"
+                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
+#line 2999 "k0gram.tab.c"
+    break;
+
+  case 167: /* literalConstant: RealLiteral  */
+#line 570 "k0gram.y"
+                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
+#line 3005 "k0gram.tab.c"
+    break;
+
+  case 168: /* literalConstant: NullLiteral  */
 #line 571 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 3019 "k0gram.tab.c"
+#line 3011 "k0gram.tab.c"
     break;
 
-  case 168: /* lineStringContents: lineStringContents lineStringContent  */
-#line 572 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(STR_LIST, "string_list", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 3025 "k0gram.tab.c"
+  case 169: /* stringLiteral: lineStringLiteral  */
+#line 575 "k0gram.y"
+                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
+#line 3017 "k0gram.tab.c"
     break;
 
-  case 169: /* multiLineStringLiteral: TRIPLE_QUOTE_OPEN multilineStringContents TRIPLE_QUOTE_CLOSE  */
+  case 170: /* stringLiteral: multiLineStringLiteral  */
 #line 576 "k0gram.y"
+                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
+#line 3023 "k0gram.tab.c"
+    break;
+
+  case 171: /* lineStringLiteral: QUOTE_OPEN lineStringContents QUOTE_CLOSE  */
+#line 580 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[-1].node);  currentNode = (yyval.node); }
-#line 3031 "k0gram.tab.c"
+#line 3029 "k0gram.tab.c"
     break;
 
-  case 170: /* multiLineStringLiteral: TRIPLE_QUOTE_OPEN TRIPLE_QUOTE_CLOSE  */
-#line 577 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(STR_EMPTY, "string_empty", 0);  currentNode = (yyval.node); }
-#line 3037 "k0gram.tab.c"
-    break;
-
-  case 171: /* multilineStringContents: MultiLineStrText  */
+  case 172: /* lineStringLiteral: QUOTE_OPEN QUOTE_CLOSE  */
 #line 581 "k0gram.y"
+                                                                        { (yyval.node) = make_tree_node(STR_EMPTY, "string_empty", 0);  currentNode = (yyval.node); }
+#line 3035 "k0gram.tab.c"
+    break;
+
+  case 173: /* lineStringContents: lineStringContent  */
+#line 585 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 3043 "k0gram.tab.c"
+#line 3041 "k0gram.tab.c"
     break;
 
-  case 172: /* multilineStringContents: multilineStringContents MultiLineStrText  */
-#line 582 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(STR_LIST, "string_list", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 3049 "k0gram.tab.c"
-    break;
-
-  case 173: /* lineStringContent: LineStrText  */
+  case 174: /* lineStringContents: lineStringContents lineStringContent  */
 #line 586 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 3055 "k0gram.tab.c"
+                                                                        { (yyval.node) = make_tree_node(STR_LIST, "string_list", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 3047 "k0gram.tab.c"
     break;
 
-  case 174: /* lineStringContent: LineStrEscapedChar  */
-#line 587 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 3061 "k0gram.tab.c"
+  case 175: /* multiLineStringLiteral: TRIPLE_QUOTE_OPEN multilineStringContents TRIPLE_QUOTE_CLOSE  */
+#line 590 "k0gram.y"
+                                                                        { (yyval.node) = (yyvsp[-1].node);  currentNode = (yyval.node); }
+#line 3053 "k0gram.tab.c"
     break;
 
-  case 175: /* ifExpression: IF LPAREN expression RPAREN ifBody  */
+  case 176: /* multiLineStringLiteral: TRIPLE_QUOTE_OPEN TRIPLE_QUOTE_CLOSE  */
 #line 591 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(IFEXPR, "if_expression", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 3067 "k0gram.tab.c"
+                                                                        { (yyval.node) = make_tree_node(STR_EMPTY, "string_empty", 0);  currentNode = (yyval.node); }
+#line 3059 "k0gram.tab.c"
     break;
 
-  case 176: /* ifBody: controlStructureBody  */
+  case 177: /* multilineStringContents: MultiLineStrText  */
 #line 595 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(IFBODY_CSB, "if_body", 1, (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 3073 "k0gram.tab.c"
-    break;
-
-  case 177: /* ifBody: SEMICOLON  */
-#line 596 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(IFBODY_EMPTY, "if_body_empty", 0);  currentNode = (yyval.node); }
-#line 3079 "k0gram.tab.c"
-    break;
-
-  case 178: /* ifBody: controlStructureBody elseExpression  */
-#line 597 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(IFBODY_CSB_ELSE, "if_body_w_else", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 3085 "k0gram.tab.c"
-    break;
-
-  case 179: /* ifBody: controlStructureBody SEMICOLON elseExpression  */
-#line 598 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(IFBODY_CSB_ELSE, "if_body_w_else", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 3091 "k0gram.tab.c"
-    break;
-
-  case 180: /* ifBody: SEMICOLON elseExpression  */
-#line 599 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 3097 "k0gram.tab.c"
+#line 3065 "k0gram.tab.c"
     break;
 
-  case 181: /* ifBody: elseExpression  */
+  case 178: /* multilineStringContents: multilineStringContents MultiLineStrText  */
+#line 596 "k0gram.y"
+                                                                        { (yyval.node) = make_tree_node(STR_LIST, "string_list", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 3071 "k0gram.tab.c"
+    break;
+
+  case 179: /* lineStringContent: LineStrText  */
 #line 600 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 3103 "k0gram.tab.c"
+#line 3077 "k0gram.tab.c"
     break;
 
-  case 182: /* elseExpression: ELSE controlStructureBody  */
-#line 604 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(ELSE_CSB, "else_w_ctrl_structure_body", 1, (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 3109 "k0gram.tab.c"
+  case 180: /* lineStringContent: LineStrEscapedChar  */
+#line 601 "k0gram.y"
+                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
+#line 3083 "k0gram.tab.c"
     break;
 
-  case 183: /* elseExpression: ELSE SEMICOLON  */
+  case 181: /* ifExpression: IF LPAREN expression RPAREN ifBody  */
 #line 605 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(ELSE_SEMI, "else_w_semicolon", 0);  currentNode = (yyval.node); }
-#line 3115 "k0gram.tab.c"
+                                                                        { (yyval.node) = make_tree_node(IFEXPR, "if_expression", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 3089 "k0gram.tab.c"
     break;
 
-  case 184: /* whenSubject: LPAREN VAL IDENTIFIER COLON type ASSIGNMENT expression RPAREN  */
+  case 182: /* ifBody: controlStructureBody  */
 #line 609 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(WHENSUB_VAL, "when_subject_w_val", 4, (yyvsp[-6].node), (yyvsp[-5].node), (yyvsp[-3].node), (yyvsp[-1].node));  currentNode = (yyval.node); }
-#line 3121 "k0gram.tab.c"
+                                                                        { (yyval.node) = make_tree_node(IFBODY_CSB, "if_body", 1, (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 3095 "k0gram.tab.c"
     break;
 
-  case 185: /* whenSubject: LPAREN expression RPAREN  */
+  case 183: /* ifBody: SEMICOLON  */
 #line 610 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(WHENSUB, "when_subject", 1, (yyvsp[-1].node));  currentNode = (yyval.node); }
-#line 3127 "k0gram.tab.c"
+                                                                        { (yyval.node) = make_tree_node(IFBODY_EMPTY, "if_body_empty", 0);  currentNode = (yyval.node); }
+#line 3101 "k0gram.tab.c"
     break;
 
-  case 186: /* whenExpression: WHEN whenSubject whenBody  */
+  case 184: /* ifBody: controlStructureBody elseExpression  */
+#line 611 "k0gram.y"
+                                                                        { (yyval.node) = make_tree_node(IFBODY_CSB_ELSE, "if_body_w_else", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 3107 "k0gram.tab.c"
+    break;
+
+  case 185: /* ifBody: controlStructureBody SEMICOLON elseExpression  */
+#line 612 "k0gram.y"
+                                                                        { (yyval.node) = make_tree_node(IFBODY_CSB_ELSE, "if_body_w_else", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 3113 "k0gram.tab.c"
+    break;
+
+  case 186: /* ifBody: SEMICOLON elseExpression  */
+#line 613 "k0gram.y"
+                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
+#line 3119 "k0gram.tab.c"
+    break;
+
+  case 187: /* ifBody: elseExpression  */
 #line 614 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(WHENEXPR_WSUB, "when_expression_w_subject", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 3133 "k0gram.tab.c"
+                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
+#line 3125 "k0gram.tab.c"
     break;
 
-  case 187: /* whenExpression: WHEN whenBody  */
-#line 615 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(WHENEXPR, "when_expression", 1, (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 3139 "k0gram.tab.c"
+  case 188: /* elseExpression: ELSE controlStructureBody  */
+#line 618 "k0gram.y"
+                                                                        { (yyval.node) = make_tree_node(ELSE_CSB, "else_w_ctrl_structure_body", 1, (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 3131 "k0gram.tab.c"
     break;
 
-  case 188: /* whenBody: LCURL whenEntries RCURL  */
+  case 189: /* elseExpression: ELSE SEMICOLON  */
 #line 619 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[-2].node);  currentNode = (yyval.node); }
-#line 3145 "k0gram.tab.c"
+                                                                        { (yyval.node) = make_tree_node(ELSE_SEMI, "else_w_semicolon", 0);  currentNode = (yyval.node); }
+#line 3137 "k0gram.tab.c"
     break;
 
-  case 189: /* whenBody: LCURL RCURL  */
-#line 620 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(WHENENTRIES_EMPTY, "when_entries_empty", 0);  currentNode = (yyval.node); }
-#line 3151 "k0gram.tab.c"
+  case 190: /* whenSubject: LPAREN VAL IDENTIFIER COLON type ASSIGNMENT expression RPAREN  */
+#line 623 "k0gram.y"
+                                                                        { (yyval.node) = make_tree_node(WHENSUB_VAL, "when_subject_w_val", 4, (yyvsp[-6].node), (yyvsp[-5].node), (yyvsp[-3].node), (yyvsp[-1].node));  currentNode = (yyval.node); }
+#line 3143 "k0gram.tab.c"
     break;
 
-  case 190: /* whenEntries: whenEntry  */
+  case 191: /* whenSubject: LPAREN expression RPAREN  */
 #line 624 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 3157 "k0gram.tab.c"
+                                                                        { (yyval.node) = make_tree_node(WHENSUB, "when_subject", 1, (yyvsp[-1].node));  currentNode = (yyval.node); }
+#line 3149 "k0gram.tab.c"
     break;
 
-  case 191: /* whenEntries: whenEntries whenEntry  */
-#line 625 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(WHENENTRIES_LIST, "when_entries_list", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 3163 "k0gram.tab.c"
+  case 192: /* whenExpression: WHEN whenSubject whenBody  */
+#line 628 "k0gram.y"
+                                                                        { (yyval.node) = make_tree_node(WHENEXPR_WSUB, "when_expression_w_subject", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 3155 "k0gram.tab.c"
     break;
 
-  case 192: /* whenEntry: whenConditions COMMA whenEntryResult  */
+  case 193: /* whenExpression: WHEN whenBody  */
 #line 629 "k0gram.y"
+                                                                        { (yyval.node) = make_tree_node(WHENEXPR, "when_expression", 1, (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 3161 "k0gram.tab.c"
+    break;
+
+  case 194: /* whenBody: LCURL whenEntries RCURL  */
+#line 633 "k0gram.y"
+                                                                        { (yyval.node) = (yyvsp[-2].node);  currentNode = (yyval.node); }
+#line 3167 "k0gram.tab.c"
+    break;
+
+  case 195: /* whenBody: LCURL RCURL  */
+#line 634 "k0gram.y"
+                                                                        { (yyval.node) = make_tree_node(WHENENTRIES_EMPTY, "when_entries_empty", 0);  currentNode = (yyval.node); }
+#line 3173 "k0gram.tab.c"
+    break;
+
+  case 196: /* whenEntries: whenEntry  */
+#line 638 "k0gram.y"
+                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
+#line 3179 "k0gram.tab.c"
+    break;
+
+  case 197: /* whenEntries: whenEntries whenEntry  */
+#line 639 "k0gram.y"
+                                                                        { (yyval.node) = make_tree_node(WHENENTRIES_LIST, "when_entries_list", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 3185 "k0gram.tab.c"
+    break;
+
+  case 198: /* whenEntry: whenConditions COMMA whenEntryResult  */
+#line 643 "k0gram.y"
                                                                         { (yyval.node) = make_tree_node(WHENENTRY_CONDS, "when_entry_w_conditions", 2, (yyvsp[-2].node), (yyvsp[-1].node));  currentNode = (yyval.node); }
-#line 3169 "k0gram.tab.c"
+#line 3191 "k0gram.tab.c"
     break;
 
-  case 193: /* whenEntry: whenConditions whenEntryResult  */
-#line 630 "k0gram.y"
+  case 199: /* whenEntry: whenConditions whenEntryResult  */
+#line 644 "k0gram.y"
                                                                         { (yyval.node) = make_tree_node(WHENENTRY_CONDS, "when_entry_w_conditions", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 3175 "k0gram.tab.c"
+#line 3197 "k0gram.tab.c"
     break;
 
-  case 194: /* whenEntry: ELSE whenEntryResult  */
-#line 631 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(WHENENTRY_ELSE, "when_entry_else", 1, (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 3181 "k0gram.tab.c"
-    break;
-
-  case 195: /* whenEntryResult: ARROW controlStructureBody SEMICOLON  */
-#line 635 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(WHENENTRYRES, "when_entry_result", 1, (yyvsp[-1].node));  currentNode = (yyval.node); }
-#line 3187 "k0gram.tab.c"
-    break;
-
-  case 196: /* whenEntryResult: ARROW controlStructureBody  */
-#line 636 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(WHENENTRYRES, "when_entry_result", 1, (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 3193 "k0gram.tab.c"
-    break;
-
-  case 197: /* whenConditions: whenCondition  */
-#line 640 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 3199 "k0gram.tab.c"
-    break;
-
-  case 198: /* whenConditions: whenConditions COMMA whenCondition  */
-#line 641 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(WHENCONDS_LIST, "when_conditions_list", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 3205 "k0gram.tab.c"
-    break;
-
-  case 199: /* whenCondition: expression  */
+  case 200: /* whenEntry: ELSE whenEntryResult  */
 #line 645 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(WHENCOND_EXPR, "when_condition_expression", 1, (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 3211 "k0gram.tab.c"
+                                                                        { (yyval.node) = make_tree_node(WHENENTRY_ELSE, "when_entry_else", 1, (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 3203 "k0gram.tab.c"
     break;
 
-  case 200: /* whenCondition: IN expression  */
-#line 646 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(WHENCOND_INEXPR, "when_condition_in_expression", 1, (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 3217 "k0gram.tab.c"
+  case 201: /* whenEntryResult: ARROW controlStructureBody SEMICOLON  */
+#line 649 "k0gram.y"
+                                                                        { (yyval.node) = make_tree_node(WHENENTRYRES, "when_entry_result", 1, (yyvsp[-1].node));  currentNode = (yyval.node); }
+#line 3209 "k0gram.tab.c"
     break;
 
-  case 201: /* jumpExpression: RETURN  */
+  case 202: /* whenEntryResult: ARROW controlStructureBody  */
 #line 650 "k0gram.y"
+                                                                        { (yyval.node) = make_tree_node(WHENENTRYRES, "when_entry_result", 1, (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 3215 "k0gram.tab.c"
+    break;
+
+  case 203: /* whenConditions: whenCondition  */
+#line 654 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 3223 "k0gram.tab.c"
+#line 3221 "k0gram.tab.c"
     break;
 
-  case 202: /* jumpExpression: RETURN expression  */
-#line 651 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(RETURN_EXPR, "jump_return_expression", 1, (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 3229 "k0gram.tab.c"
+  case 204: /* whenConditions: whenConditions COMMA whenCondition  */
+#line 655 "k0gram.y"
+                                                                        { (yyval.node) = make_tree_node(WHENCONDS_LIST, "when_conditions_list", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 3227 "k0gram.tab.c"
     break;
 
-  case 203: /* jumpExpression: CONTINUE  */
-#line 652 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 3235 "k0gram.tab.c"
-    break;
-
-  case 204: /* jumpExpression: BREAK  */
-#line 653 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 3241 "k0gram.tab.c"
-    break;
-
-  case 205: /* assignmentAndOperator: ADD_ASSIGNMENT  */
-#line 657 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 3247 "k0gram.tab.c"
-    break;
-
-  case 206: /* assignmentAndOperator: SUB_ASSIGNMENT  */
-#line 658 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 3253 "k0gram.tab.c"
-    break;
-
-  case 207: /* assignmentAndOperator: MULT_ASSIGNMENT  */
+  case 205: /* whenCondition: expression  */
 #line 659 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 3259 "k0gram.tab.c"
+                                                                        { (yyval.node) = make_tree_node(WHENCOND_EXPR, "when_condition_expression", 1, (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 3233 "k0gram.tab.c"
     break;
 
-  case 208: /* assignmentAndOperator: DIV_ASSIGNMENT  */
+  case 206: /* whenCondition: IN expression  */
 #line 660 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 3265 "k0gram.tab.c"
+                                                                        { (yyval.node) = make_tree_node(WHENCOND_INEXPR, "when_condition_in_expression", 1, (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 3239 "k0gram.tab.c"
     break;
 
-  case 209: /* assignmentAndOperator: MOD_ASSIGNMENT  */
-#line 661 "k0gram.y"
+  case 207: /* jumpExpression: RETURN  */
+#line 664 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 3271 "k0gram.tab.c"
+#line 3245 "k0gram.tab.c"
     break;
 
-  case 210: /* equalityOperator: EXCL_EQ  */
+  case 208: /* jumpExpression: RETURN expression  */
 #line 665 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 3277 "k0gram.tab.c"
+                                                                        { (yyval.node) = make_tree_node(RETURN_EXPR, "jump_return_expression", 1, (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 3251 "k0gram.tab.c"
     break;
 
-  case 211: /* equalityOperator: EXCL_EQEQ  */
+  case 209: /* jumpExpression: CONTINUE  */
 #line 666 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 3283 "k0gram.tab.c"
+#line 3257 "k0gram.tab.c"
     break;
 
-  case 212: /* equalityOperator: EQEQ  */
+  case 210: /* jumpExpression: BREAK  */
 #line 667 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 3289 "k0gram.tab.c"
+#line 3263 "k0gram.tab.c"
     break;
 
-  case 213: /* equalityOperator: EQEQEQ  */
-#line 668 "k0gram.y"
+  case 211: /* assignmentAndOperator: ADD_ASSIGNMENT  */
+#line 671 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 3295 "k0gram.tab.c"
+#line 3269 "k0gram.tab.c"
     break;
 
-  case 214: /* comparisonOperator: LANGLE  */
+  case 212: /* assignmentAndOperator: SUB_ASSIGNMENT  */
 #line 672 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 3301 "k0gram.tab.c"
+#line 3275 "k0gram.tab.c"
     break;
 
-  case 215: /* comparisonOperator: RANGLE  */
+  case 213: /* assignmentAndOperator: MULT_ASSIGNMENT  */
 #line 673 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 3307 "k0gram.tab.c"
+#line 3281 "k0gram.tab.c"
     break;
 
-  case 216: /* comparisonOperator: LE  */
+  case 214: /* assignmentAndOperator: DIV_ASSIGNMENT  */
 #line 674 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 3313 "k0gram.tab.c"
+#line 3287 "k0gram.tab.c"
     break;
 
-  case 217: /* comparisonOperator: GE  */
+  case 215: /* assignmentAndOperator: MOD_ASSIGNMENT  */
 #line 675 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 3319 "k0gram.tab.c"
+#line 3293 "k0gram.tab.c"
     break;
 
-  case 218: /* additiveOperator: ADD  */
+  case 216: /* equalityOperator: EXCL_EQ  */
 #line 679 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 3325 "k0gram.tab.c"
+#line 3299 "k0gram.tab.c"
     break;
 
-  case 219: /* additiveOperator: SUB  */
+  case 217: /* equalityOperator: EXCL_EQEQ  */
 #line 680 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 3331 "k0gram.tab.c"
+#line 3305 "k0gram.tab.c"
     break;
 
-  case 220: /* multiplicativeOperator: MULT  */
-#line 684 "k0gram.y"
+  case 218: /* equalityOperator: EQEQ  */
+#line 681 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 3337 "k0gram.tab.c"
+#line 3311 "k0gram.tab.c"
     break;
 
-  case 221: /* multiplicativeOperator: DIV  */
-#line 685 "k0gram.y"
+  case 219: /* equalityOperator: EQEQEQ  */
+#line 682 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 3343 "k0gram.tab.c"
+#line 3317 "k0gram.tab.c"
     break;
 
-  case 222: /* multiplicativeOperator: MOD  */
+  case 220: /* comparisonOperator: LANGLE  */
 #line 686 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 3349 "k0gram.tab.c"
+#line 3323 "k0gram.tab.c"
     break;
 
-  case 223: /* prefixUnaryOperator: SUB  */
-#line 690 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(PREFIX_NEG, "prefix_neg", 1, (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 3355 "k0gram.tab.c"
-    break;
-
-  case 224: /* prefixUnaryOperator: ADD  */
-#line 691 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(PREFIX_POS, "prefix_pos", 1, (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 3361 "k0gram.tab.c"
-    break;
-
-  case 225: /* prefixUnaryOperator: excl  */
-#line 692 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(PREFIX_NOT, "prefix_not", 1, (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 3367 "k0gram.tab.c"
-    break;
-
-  case 226: /* postfixUnaryOperator: INCR  */
-#line 696 "k0gram.y"
+  case 221: /* comparisonOperator: RANGLE  */
+#line 687 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 3373 "k0gram.tab.c"
+#line 3329 "k0gram.tab.c"
     break;
 
-  case 227: /* postfixUnaryOperator: DECR  */
-#line 697 "k0gram.y"
+  case 222: /* comparisonOperator: LE  */
+#line 688 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 3379 "k0gram.tab.c"
+#line 3335 "k0gram.tab.c"
     break;
 
-  case 228: /* postfixUnaryOperator: EXCL_NO_WS excl  */
+  case 223: /* comparisonOperator: GE  */
+#line 689 "k0gram.y"
+                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
+#line 3341 "k0gram.tab.c"
+    break;
+
+  case 224: /* additiveOperator: ADD  */
+#line 693 "k0gram.y"
+                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
+#line 3347 "k0gram.tab.c"
+    break;
+
+  case 225: /* additiveOperator: SUB  */
+#line 694 "k0gram.y"
+                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
+#line 3353 "k0gram.tab.c"
+    break;
+
+  case 226: /* multiplicativeOperator: MULT  */
 #line 698 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(POSTFIX_EXCLEXCL, "postfix_exclexcl", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 3385 "k0gram.tab.c"
-    break;
-
-  case 229: /* excl: EXCL_NO_WS  */
-#line 702 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 3391 "k0gram.tab.c"
+#line 3359 "k0gram.tab.c"
     break;
 
-  case 230: /* excl: EXCL_WS  */
-#line 703 "k0gram.y"
+  case 227: /* multiplicativeOperator: DIV  */
+#line 699 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 3397 "k0gram.tab.c"
+#line 3365 "k0gram.tab.c"
     break;
 
-  case 231: /* memberAccessOperator: DOT  */
-#line 707 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(ACCESS_DOT, "access_dot", 1, (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 3403 "k0gram.tab.c"
-    break;
-
-  case 232: /* memberAccessOperator: safeNav  */
-#line 708 "k0gram.y"
+  case 228: /* multiplicativeOperator: MOD  */
+#line 700 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 3409 "k0gram.tab.c"
+#line 3371 "k0gram.tab.c"
     break;
 
-  case 233: /* safeNav: QUEST_NO_WS DOT  */
+  case 229: /* prefixUnaryOperator: SUB  */
+#line 704 "k0gram.y"
+                                                                        { (yyval.node) = make_tree_node(PREFIX_NEG, "prefix_neg", 1, (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 3377 "k0gram.tab.c"
+    break;
+
+  case 230: /* prefixUnaryOperator: ADD  */
+#line 705 "k0gram.y"
+                                                                        { (yyval.node) = make_tree_node(PREFIX_POS, "prefix_pos", 1, (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 3383 "k0gram.tab.c"
+    break;
+
+  case 231: /* prefixUnaryOperator: excl  */
+#line 706 "k0gram.y"
+                                                                        { (yyval.node) = make_tree_node(PREFIX_NOT, "prefix_not", 1, (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 3389 "k0gram.tab.c"
+    break;
+
+  case 232: /* postfixUnaryOperator: INCR  */
+#line 710 "k0gram.y"
+                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
+#line 3395 "k0gram.tab.c"
+    break;
+
+  case 233: /* postfixUnaryOperator: DECR  */
+#line 711 "k0gram.y"
+                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
+#line 3401 "k0gram.tab.c"
+    break;
+
+  case 234: /* postfixUnaryOperator: EXCL_NO_WS excl  */
 #line 712 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(SAFENAV, "safenav", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 3415 "k0gram.tab.c"
+                                                                        { (yyval.node) = make_tree_node(POSTFIX_EXCLEXCL, "postfix_exclexcl", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 3407 "k0gram.tab.c"
     break;
 
-  case 234: /* identifier: IDENTIFIER  */
+  case 235: /* excl: EXCL_NO_WS  */
 #line 716 "k0gram.y"
                                                                         { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
-#line 3421 "k0gram.tab.c"
+#line 3413 "k0gram.tab.c"
     break;
 
-  case 235: /* identifier: identifier DOT IDENTIFIER  */
+  case 236: /* excl: EXCL_WS  */
 #line 717 "k0gram.y"
+                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
+#line 3419 "k0gram.tab.c"
+    break;
+
+  case 237: /* memberAccessOperator: DOT  */
+#line 721 "k0gram.y"
+                                                                        { (yyval.node) = make_tree_node(ACCESS_DOT, "access_dot", 1, (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 3425 "k0gram.tab.c"
+    break;
+
+  case 238: /* memberAccessOperator: safeNav  */
+#line 722 "k0gram.y"
+                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
+#line 3431 "k0gram.tab.c"
+    break;
+
+  case 239: /* safeNav: QUEST_NO_WS DOT  */
+#line 726 "k0gram.y"
+                                                                        { (yyval.node) = make_tree_node(SAFENAV, "safenav", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+#line 3437 "k0gram.tab.c"
+    break;
+
+  case 240: /* identifier: IDENTIFIER  */
+#line 730 "k0gram.y"
+                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
+#line 3443 "k0gram.tab.c"
+    break;
+
+  case 241: /* identifier: identifier DOT IDENTIFIER  */
+#line 731 "k0gram.y"
                                                                         { (yyval.node) = make_tree_node(ID_COMPOSITE, "identifier", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
-#line 3427 "k0gram.tab.c"
+#line 3449 "k0gram.tab.c"
     break;
 
 
-#line 3431 "k0gram.tab.c"
+#line 3453 "k0gram.tab.c"
 
       default: break;
     }

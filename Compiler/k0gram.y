@@ -160,7 +160,7 @@
 %token MEMORY_ERROR
 %token LEXICAL_ERROR
 
-%type <node> kotlinFile script importHeader importStatement scriptStatements topLevelObjects topLevelDeclaration declaration classDeclaration classDeclarationHeader classBody classParameters classParameterList classParameter classMemberDeclarations functionValueParameters functionValueParamList functionValueParameter functionDeclaration functionHeader functionBody anyVariableDeclaration multiVariableDeclaration varDecList propertyDeclaration constPropertyDeclaration type nullableType quests quest statements statement controlStructureBody block loopStatement forStatement forHeader whileStatement doWhileStatement assignment semis expression prefixUnaryExpression postfixUnaryExpression rangeOperator parenAssignablePostfixExpression unaryPostfix parenIdentifier assignableSuffix indexingSuffix navigationSuffix valueArguments valueArgList valueArgument  primaryExpression collectionLiteral expressionList literalConstant stringLiteral lineStringLiteral lineStringContents multiLineStringLiteral multilineStringContents lineStringContent ifExpression ifBody elseExpression whenSubject whenExpression whenBody whenEntries whenEntry whenEntryResult whenConditions whenCondition jumpExpression assignmentAndOperator equalityOperator comparisonOperator additiveOperator multiplicativeOperator prefixUnaryOperator postfixUnaryOperator excl memberAccessOperator safeNav identifier
+%type <node> kotlinFile script importHeader importStatement scriptStatements topLevelObjects topLevelDeclaration declaration classDeclaration classDeclarationHeader classBody classParameters classParameterList classParameter classMemberDeclarations functionValueParameters functionValueParamList functionValueParameter functionDeclaration functionHeader functionBody anyVariableDeclaration multiVariableDeclaration varDecList propertyDeclaration constPropertyDeclaration type nullableType quests quest statements statement controlStructureBody block loopStatement forStatement forHeader whileStatement doWhileStatement assignment semis expression prefixUnaryExpression postfixUnaryExpression rangeOperator parenAssignablePostfixExpression unaryPostfix parenIdentifier assignableSuffix indexingSuffix navigationSuffix valueArguments valueArgList valueArgument  primaryExpression collectionLiteral expressionList literalConstant stringLiteral lineStringLiteral lineStringContents multiLineStringLiteral multilineStringContents lineStringContent ifExpression ifBody elseExpression whenSubject whenExpression whenBody whenEntries whenEntry whenEntryResult whenConditions whenCondition jumpExpression assignmentAndOperator equalityOperator comparisonOperator additiveOperator multiplicativeOperator prefixUnaryOperator postfixUnaryOperator excl memberAccessOperator safeNav identifier optionalStatement optionalInitializer
 
 %union {
   struct TreeNode* node;
@@ -357,11 +357,15 @@ varDecList
   ;
 
 propertyDeclaration
-  : VAL anyVariableDeclaration ASSIGNMENT expression                    { $$ = make_tree_node(PROPDECL_VAL_ASSN, "val_property_declaration_w_assignment", 2, $2, $4);  currentNode = $$; }
-  | VAR anyVariableDeclaration ASSIGNMENT expression                    { $$ = make_tree_node(PROPDECL_VAR_ASSN, "var_property_declaration_w_assignment", 2, $2, $4);  currentNode = $$; }
-  | VAL anyVariableDeclaration                                          { $$ = make_tree_node(PROPDECL_VAL, "val_property_declaration", 1, $2);  currentNode = $$; }
-  | VAR anyVariableDeclaration                                          { $$ = make_tree_node(PROPDECL_VAR, "var_property_declaration", 1, $2);  currentNode = $$; }
+  : VAL anyVariableDeclaration optionalInitializer                      { $$ = make_tree_node(PROPDECL_VAL, "val_property_declaration", 2, $2, $3);  currentNode = $$; }
+  | VAR anyVariableDeclaration optionalInitializer                      { $$ = make_tree_node(PROPDECL_VAR, "var_property_declaration", 2, $2, $3);  currentNode = $$; }
+  | VAL IDENTIFIER optionalInitializer                                  { $$ = make_tree_node(PROPDECL_VAL, "val_property_declaration_no_type", 1, $3);  currentNode = $$; }
+  | VAR IDENTIFIER optionalInitializer                                  { $$ = make_tree_node(PROPDECL_VAR, "var_property_declaration_no_type", 1, $3);  currentNode = $$; }
   ;
+
+optionalInitializer
+  : %empty                                                              { $$ = make_tree_node(EMPTY_INIT, "empty_initializer", 0);  currentNode = $$; }
+  | ASSIGNMENT expression                                               { $$ = make_tree_node(INIT_ASSIGNMENT, "initializer_assignment", 1, $2); currentNode = $$; }
 
 constPropertyDeclaration
   : CONST VAL anyVariableDeclaration ASSIGNMENT expression              { $$ = make_tree_node(CONST_PROP_DECL, "const_property_declaration", 2, $3, $5);  currentNode = $$; }
@@ -388,25 +392,35 @@ quest
   ;
 
 statements
-  : statements semis statement                                          { $$ = make_tree_node(STMTS_LIST, "statements_list", 2, $1, $3);  currentNode = $$; }
+  : statements statement                                                { $$ = make_tree_node(STMTS_LIST, "statements_list", 2, $1, $2);  currentNode = $$; }
   | statement                                                           { $$ = $1;  currentNode = $$; }
   ;
 
+optionalStatement
+  : statements                                                          { $$ = $1;  currentNode = $$; }
+  | statements semis                                                    { $$ = $1;  currentNode = $$; }
+  ;
+
+semis_opt
+  : %empty                                                              
+  | semis                                                               
+  ;
+
 statement
-  : declaration                                                         { $$ = $1;  currentNode = $$; }
-  | assignment                                                          { $$ = $1;  currentNode = $$; }
-  | loopStatement                                                       { $$ = $1;  currentNode = $$; }
-  | expression                                                          { $$ = $1;  currentNode = $$; }
+  : declaration semis_opt                                                         { $$ = $1;  currentNode = $$; }
+  | assignment semis_opt                                                          { $$ = $1;  currentNode = $$; }
+  | loopStatement semis_opt                                                       { $$ = $1;  currentNode = $$; }
+  | expression semis_opt                                                          { $$ = $1;  currentNode = $$; }
   ;
 
 controlStructureBody
   : block                                                               { $$ = $1;  currentNode = $$; }
+  | block semis                                                         { $$ = $1;  currentNode = $$; }
   | statement semis                                                     { $$ = $1;  currentNode = $$; }
   ;
 
 block
-  : LCURL statements semis RCURL                                        { $$ = $2;  currentNode = $$; }
-  | LCURL statements RCURL                                              { $$ = $2;  currentNode = $$; }
+  : LCURL optionalStatement RCURL                                          { $$ = $2;  currentNode = $$; }
   | LCURL RCURL                                                         { $$ = make_tree_node(BLOCK_EMPTY, "empty_block", 0);  currentNode = $$; }
   ;
 
