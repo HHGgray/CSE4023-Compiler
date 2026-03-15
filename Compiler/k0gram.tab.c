@@ -2088,13 +2088,13 @@ yyreduce:
 
   case 13: /* importStatement: IMPORT identifier DOT MULT SEMICOLON  */
 #line 246 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(IMSTMT_WILDCARD, "import_statement_w_wildcard", 1, (yyvsp[-3].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(IMSTMT_WILDCARD, "import_statement_w_wildcard", 4, (yyvsp[-4].node), (yyvsp[-3].node), (yyvsp[-2].node), (yyvsp[-1].node));  currentNode = (yyval.node); }
 #line 2093 "k0gram.tab.c"
     break;
 
   case 14: /* importStatement: IMPORT identifier SEMICOLON  */
 #line 247 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(IMSTMT, "import_statement", 1, (yyvsp[-1].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(IMSTMT, "import_statement", 2, (yyvsp[-2].node), (yyvsp[-1].node));  currentNode = (yyval.node); }
 #line 2099 "k0gram.tab.c"
     break;
 
@@ -2166,49 +2166,49 @@ yyreduce:
 
   case 26: /* classDeclarationHeader: CLASS IDENTIFIER classParameters  */
 #line 277 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(CLASSHEADER_PARAMS, "class_header_w_parameters", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(CLASSHEADER_PARAMS, "class_header_w_parameters", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2171 "k0gram.tab.c"
     break;
 
   case 27: /* classDeclarationHeader: CLASS IDENTIFIER  */
 #line 278 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(CLASSHEADER, "class_header", 1, (yyvsp[0].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(CLASSHEADER, "class_header", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2177 "k0gram.tab.c"
     break;
 
   case 28: /* classBody: LCURL classMemberDeclarations semis RCURL  */
 #line 282 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[-2].node);  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(CLASSMEMDECLS_LIST, "class_member_declarations", 3, (yyvsp[-3].node), (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2183 "k0gram.tab.c"
     break;
 
   case 29: /* classBody: LCURL classMemberDeclarations RCURL  */
 #line 283 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[-1].node);  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(CLASSMEMDECLS_LIST, "class_member_declarations", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2189 "k0gram.tab.c"
     break;
 
   case 30: /* classBody: LCURL RCURL  */
 #line 284 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(CLASSMEMDECLS_EMPTY, "class_member_declarations_empty", 0);  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(CLASSMEMDECLS_EMPTY, "class_member_declarations_empty", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2195 "k0gram.tab.c"
     break;
 
   case 31: /* classParameters: LPAREN classParameterList COMMA RPAREN  */
 #line 288 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[-2].node);  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(CLASSPARAMS_LIST, "class_parameters", 4, (yyvsp[-3].node), (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2201 "k0gram.tab.c"
     break;
 
   case 32: /* classParameters: LPAREN classParameterList RPAREN  */
 #line 289 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[-1].node);  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(CLASSPARAMS_LIST, "class_parameters", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2207 "k0gram.tab.c"
     break;
 
   case 33: /* classParameters: LPAREN RPAREN  */
 #line 290 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(CLASSPARAMS_EMPTY, "class_parameters_empty", 0);  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(CLASSPARAMS_EMPTY, "class_parameters_empty", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2213 "k0gram.tab.c"
     break;
 
@@ -2220,43 +2220,43 @@ yyreduce:
 
   case 35: /* classParameterList: classParameterList COMMA classParameter  */
 #line 295 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(CLASSPARAMS_LIST, "class_parameters_list", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(CLASSPARAMS_LIST, "class_parameters_list", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2225 "k0gram.tab.c"
     break;
 
   case 36: /* classParameter: VAL IDENTIFIER COLON type ASSIGNMENT expression  */
 #line 299 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(CLASSPARAM_VAL_ASSN, "val_class_parameter_w_assignment", 3, (yyvsp[-4].node), (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(CLASSPARAM_VAL_ASSN, "val_class_parameter_w_assignment", 6, (yyvsp[-5].node), (yyvsp[-4].node), (yyvsp[-3].node), (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2231 "k0gram.tab.c"
     break;
 
   case 37: /* classParameter: VAR IDENTIFIER COLON type ASSIGNMENT expression  */
 #line 300 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(CLASSPARAM_VAR_ASSN, "var_class_parameter_w_assignment", 3, (yyvsp[-4].node), (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(CLASSPARAM_VAR_ASSN, "var_class_parameter_w_assignment", 6, (yyvsp[-5].node), (yyvsp[-4].node), (yyvsp[-3].node), (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2237 "k0gram.tab.c"
     break;
 
   case 38: /* classParameter: VAL IDENTIFIER COLON type  */
 #line 301 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(CLASSPARAM_VAL, "val_class_parameter", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(CLASSPARAM_VAL, "val_class_parameter", 4, (yyvsp[-3].node), (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2243 "k0gram.tab.c"
     break;
 
   case 39: /* classParameter: VAR IDENTIFIER COLON type  */
 #line 302 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(CLASSPARAM_VAR, "var_class_parameter", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(CLASSPARAM_VAR, "var_class_parameter", 4, (yyvsp[-3].node), (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2249 "k0gram.tab.c"
     break;
 
   case 40: /* classParameter: IDENTIFIER COLON type ASSIGNMENT expression  */
 #line 303 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(CLASSPARAM_ASSN, "class_parameter_w_assignment", 3, (yyvsp[-4].node), (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(CLASSPARAM_ASSN, "class_parameter_w_assignment", 5, (yyvsp[-4].node), (yyvsp[-3].node), (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2255 "k0gram.tab.c"
     break;
 
   case 41: /* classParameter: IDENTIFIER COLON type  */
 #line 304 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(CLASSPARAM, "class_parameter", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(CLASSPARAM, "class_parameter", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2261 "k0gram.tab.c"
     break;
 
@@ -2274,19 +2274,19 @@ yyreduce:
 
   case 44: /* functionValueParameters: LPAREN functionValueParamList COMMA RPAREN  */
 #line 313 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[-2].node);  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(FUNVALPARAMS_LIST, "function_value_parameters", 4, (yyvsp[-3].node), (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2279 "k0gram.tab.c"
     break;
 
   case 45: /* functionValueParameters: LPAREN functionValueParamList RPAREN  */
 #line 314 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[-1].node);  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(FUNVALPARAMS_LIST, "function_value_parameters", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2285 "k0gram.tab.c"
     break;
 
   case 46: /* functionValueParameters: LPAREN RPAREN  */
 #line 315 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(FUNVALPARAMS_EMPTY, "function_value_parameters_empty", 0);  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(FUNVALPARAMS_EMPTY, "function_value_parameters_empty", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2291 "k0gram.tab.c"
     break;
 
@@ -2298,19 +2298,19 @@ yyreduce:
 
   case 48: /* functionValueParamList: functionValueParamList COMMA functionValueParameter  */
 #line 320 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(FUNVALPARAMS_LIST, "function_value_parameters_list", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(FUNVALPARAMS_LIST, "function_value_parameters_list", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2303 "k0gram.tab.c"
     break;
 
   case 49: /* functionValueParameter: IDENTIFIER COLON type ASSIGNMENT expression  */
 #line 324 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(FUNVALPARAM_ASSN, "function_value_parameter_w_assignment", 3, (yyvsp[-4].node), (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(FUNVALPARAM_ASSN, "function_value_parameter_w_assignment", 5, (yyvsp[-4].node), (yyvsp[-3].node), (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2309 "k0gram.tab.c"
     break;
 
   case 50: /* functionValueParameter: IDENTIFIER COLON type  */
 #line 325 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(FUNVALPARAM, "function_value_parameter", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(FUNVALPARAM, "function_value_parameter", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2315 "k0gram.tab.c"
     break;
 
@@ -2328,13 +2328,13 @@ yyreduce:
 
   case 53: /* functionHeader: FUN IDENTIFIER functionValueParameters COLON type  */
 #line 334 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(FUNHEADER_RETTYPE, "function_header_w_return_type", 3, (yyvsp[-3].node), (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(FUNHEADER_RETTYPE, "function_header_w_return_type", 5, (yyvsp[-4].node), (yyvsp[-3].node), (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2333 "k0gram.tab.c"
     break;
 
   case 54: /* functionHeader: FUN IDENTIFIER functionValueParameters  */
 #line 335 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(FUNHEADER, "function_header", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(FUNHEADER, "function_header", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2339 "k0gram.tab.c"
     break;
 
@@ -2346,13 +2346,13 @@ yyreduce:
 
   case 56: /* functionBody: ASSIGNMENT expression  */
 #line 340 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(FUNBODY_ASSN, "function_body_assignment", 1, (yyvsp[0].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(FUNBODY_ASSN, "function_body_assignment", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2351 "k0gram.tab.c"
     break;
 
   case 57: /* anyVariableDeclaration: IDENTIFIER COLON type  */
 #line 344 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(VARDECL, "variable_declaration", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(VARDECL, "variable_declaration", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2357 "k0gram.tab.c"
     break;
 
@@ -2364,13 +2364,13 @@ yyreduce:
 
   case 59: /* multiVariableDeclaration: LPAREN varDecList COMMA RPAREN  */
 #line 349 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[-2].node);  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(VARDECL_MULTIPLE_LIST, "multivariable_declaration", 4, (yyvsp[-3].node), (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2369 "k0gram.tab.c"
     break;
 
   case 60: /* multiVariableDeclaration: LPAREN varDecList RPAREN  */
 #line 350 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[-1].node);  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(VARDECL_MULTIPLE_LIST, "multivariable_declaration", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2375 "k0gram.tab.c"
     break;
 
@@ -2382,37 +2382,37 @@ yyreduce:
 
   case 62: /* varDecList: IDENTIFIER COLON type  */
 #line 355 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(VARDECL, "variable_declaration", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(VARDECL, "variable_declaration", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2387 "k0gram.tab.c"
     break;
 
   case 63: /* varDecList: varDecList COMMA IDENTIFIER COLON type  */
 #line 356 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(VARDECL_MULTIPLE_LIST, "multivariable_declaration_list", 2, (yyvsp[-4].node), make_tree_node(VARDECL, "variable_declaration", 2, (yyvsp[-2].node), (yyvsp[0].node)));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(VARDECL_MULTIPLE_LIST, "multivariable_declaration_list", 3, (yyvsp[-4].node), (yyvsp[-3].node), make_tree_node(VARDECL, "variable_declaration", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node)));  currentNode = (yyval.node); }
 #line 2393 "k0gram.tab.c"
     break;
 
   case 64: /* propertyDeclaration: VAL anyVariableDeclaration optionalInitializer  */
 #line 360 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(PROPDECL_VAL, "val_property_declaration", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(PROPDECL_VAL, "val_property_declaration", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2399 "k0gram.tab.c"
     break;
 
   case 65: /* propertyDeclaration: VAR anyVariableDeclaration optionalInitializer  */
 #line 361 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(PROPDECL_VAR, "var_property_declaration", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(PROPDECL_VAR, "var_property_declaration", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2405 "k0gram.tab.c"
     break;
 
   case 66: /* propertyDeclaration: VAL IDENTIFIER optionalInitializer  */
 #line 362 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(PROPDECL_VAL, "val_property_declaration_no_type", 1, (yyvsp[0].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(PROPDECL_VAL, "val_property_declaration_no_type", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2411 "k0gram.tab.c"
     break;
 
   case 67: /* propertyDeclaration: VAR IDENTIFIER optionalInitializer  */
 #line 363 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(PROPDECL_VAR, "var_property_declaration_no_type", 1, (yyvsp[0].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(PROPDECL_VAR, "var_property_declaration_no_type", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2417 "k0gram.tab.c"
     break;
 
@@ -2424,13 +2424,13 @@ yyreduce:
 
   case 69: /* optionalInitializer: ASSIGNMENT expression  */
 #line 368 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(INIT_ASSIGNMENT, "initializer_assignment", 1, (yyvsp[0].node)); currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(INIT_ASSIGNMENT, "initializer_assignment", 2, (yyvsp[-1].node), (yyvsp[0].node)); currentNode = (yyval.node); }
 #line 2429 "k0gram.tab.c"
     break;
 
   case 70: /* constPropertyDeclaration: CONST VAL anyVariableDeclaration ASSIGNMENT expression  */
 #line 371 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(CONST_PROP_DECL, "const_property_declaration", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(CONST_PROP_DECL, "const_property_declaration", 5, (yyvsp[-4].node), (yyvsp[-3].node), (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2435 "k0gram.tab.c"
     break;
 
@@ -2448,13 +2448,13 @@ yyreduce:
 
   case 73: /* nullableType: identifier quests  */
 #line 380 "k0gram.y"
-                                                                          { (yyval.node) = make_tree_node(NTYPE_USER, "nullable_user_type", 1, (yyvsp[-1].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(NTYPE_USER, "nullable_user_type", 1, (yyvsp[-1].node));  currentNode = (yyval.node); }
 #line 2453 "k0gram.tab.c"
     break;
 
   case 74: /* nullableType: LPAREN type RPAREN quests  */
 #line 381 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(NTYPE_PAREN, "nullable_type_w_parentheses", 1, (yyvsp[-2].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(NTYPE_PAREN, "nullable_type_w_parentheses", 3, (yyvsp[-3].node), (yyvsp[-2].node), (yyvsp[-1].node));  currentNode = (yyval.node); }
 #line 2459 "k0gram.tab.c"
     break;
 
@@ -2550,13 +2550,13 @@ yyreduce:
 
   case 92: /* block: LCURL optionalStatement RCURL  */
 #line 423 "k0gram.y"
-                                                                           { (yyval.node) = (yyvsp[-1].node);  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(BLOCK, "block", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2555 "k0gram.tab.c"
     break;
 
   case 93: /* block: LCURL RCURL  */
 #line 424 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(BLOCK_EMPTY, "empty_block", 0);  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(BLOCK_EMPTY, "empty_block", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2561 "k0gram.tab.c"
     break;
 
@@ -2592,49 +2592,49 @@ yyreduce:
 
   case 99: /* forHeader: FOR LPAREN anyVariableDeclaration IN expression RPAREN  */
 #line 439 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(FORHEADER, "for_header", 2, (yyvsp[-3].node), (yyvsp[-1].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(FORHEADER, "for_header", 6, (yyvsp[-5].node), (yyvsp[-4].node), (yyvsp[-3].node), (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2597 "k0gram.tab.c"
     break;
 
   case 100: /* whileStatement: WHILE LPAREN expression RPAREN controlStructureBody  */
 #line 443 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(WHILE_CSB, "while_statement", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(WHILE_CSB, "while_statement", 5, (yyvsp[-4].node), (yyvsp[-3].node), (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2603 "k0gram.tab.c"
     break;
 
   case 101: /* whileStatement: WHILE LPAREN expression RPAREN SEMICOLON  */
 #line 444 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(WHILE_SEMI, "while_statement_only_semicolon", 1, (yyvsp[-2].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(WHILE_SEMI, "while_statement_only_semicolon", 4, (yyvsp[-4].node), (yyvsp[-3].node), (yyvsp[-2].node), (yyvsp[-1].node));  currentNode = (yyval.node); }
 #line 2609 "k0gram.tab.c"
     break;
 
   case 102: /* doWhileStatement: DO controlStructureBody WHILE LPAREN expression RPAREN  */
 #line 448 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(DOWHILE_CSB, "do_while_statement", 2, (yyvsp[-4].node), (yyvsp[-1].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(DOWHILE_CSB, "do_while_statement", 6, (yyvsp[-5].node), (yyvsp[-4].node), (yyvsp[-3].node), (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2615 "k0gram.tab.c"
     break;
 
   case 103: /* doWhileStatement: DO WHILE LPAREN expression RPAREN  */
 #line 449 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(DOWHILE, "do_nothing_while_statement", 1, (yyvsp[-2].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(DOWHILE, "do_nothing_while_statement", 5, (yyvsp[-4].node), (yyvsp[-3].node), (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2621 "k0gram.tab.c"
     break;
 
   case 104: /* assignment: postfixUnaryExpression assignableSuffix ASSIGNMENT expression  */
 #line 453 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(ASSN_EXPR, "assignment_of_expression", 3, (yyvsp[-3].node), (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(ASSN_EXPR, "assignment_of_expression", 4, (yyvsp[-3].node), (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2627 "k0gram.tab.c"
     break;
 
   case 105: /* assignment: parenAssignablePostfixExpression ASSIGNMENT expression  */
 #line 454 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(ASSN_EXPR_PAREN, "assignment_of_expression_w_parentheses", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(ASSN_EXPR_PAREN, "assignment_of_expression_w_parentheses", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2633 "k0gram.tab.c"
     break;
 
   case 106: /* assignment: parenIdentifier ASSIGNMENT expression  */
 #line 455 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(ASSN_ID, "assignment_of_identifier", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(ASSN_ID, "assignment_of_identifier", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2639 "k0gram.tab.c"
     break;
 
@@ -2652,19 +2652,19 @@ yyreduce:
 
   case 109: /* semis: semis SEMICOLON  */
 #line 461 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(SEMIS_LIST, "semicolons_list", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(SEMIS_LIST, "semicolons_list", 1, (yyvsp[-1].node));  currentNode = (yyval.node); }
 #line 2657 "k0gram.tab.c"
     break;
 
   case 110: /* expression: expression DISJ expression  */
 #line 465 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(EXPR_DISJ, "or_expression", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(EXPR_DISJ, "or_expression", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2663 "k0gram.tab.c"
     break;
 
   case 111: /* expression: expression CONJ expression  */
 #line 466 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(EXPR_CONJ, "and_expression", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(EXPR_CONJ, "and_expression", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2669 "k0gram.tab.c"
     break;
 
@@ -2682,13 +2682,13 @@ yyreduce:
 
   case 114: /* expression: expression IN expression  */
 #line 469 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(EXPR_IN, "in_expression", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(EXPR_IN, "in_expression", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2687 "k0gram.tab.c"
     break;
 
   case 115: /* expression: expression QUEST_NO_WS COLON expression  */
 #line 470 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(EXPR_ELVIS, "elvis_expression", 2, (yyvsp[-3].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(EXPR_ELVIS, "elvis_expression", 3, (yyvsp[-3].node), (yyvsp[-2].node), (yyvsp[-1].node));  currentNode = (yyval.node); }
 #line 2693 "k0gram.tab.c"
     break;
 
@@ -2760,13 +2760,13 @@ yyreduce:
 
   case 127: /* parenAssignablePostfixExpression: LPAREN postfixUnaryExpression assignableSuffix RPAREN  */
 #line 494 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(PARENASSNEXP, "parenthesized_assignable_postfix_expression", 2, (yyvsp[-2].node), (yyvsp[-1].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(PARENASSNEXP, "parenthesized_assignable_postfix_expression", 4, (yyvsp[-3].node), (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2765 "k0gram.tab.c"
     break;
 
   case 128: /* parenAssignablePostfixExpression: LPAREN parenAssignablePostfixExpression RPAREN  */
 #line 495 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[-1].node);  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(PARENASSNEXP, "parenthesized_assignable_postfix_expression", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2771 "k0gram.tab.c"
     break;
 
@@ -2808,13 +2808,13 @@ yyreduce:
 
   case 135: /* indexingSuffix: LSQUARE expressionList RSQUARE  */
 #line 514 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(INDEXSUFF, "indexing_suffix", 1, (yyvsp[-1].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(INDEXSUFF, "indexing_suffix", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2813 "k0gram.tab.c"
     break;
 
   case 136: /* indexingSuffix: LSQUARE RSQUARE  */
 #line 515 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(INDEXSUFF_EMPTY, "indexing_suffix_empty", 0);  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(INDEXSUFF_EMPTY, "indexing_suffix_empty", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2819 "k0gram.tab.c"
     break;
 
@@ -2826,25 +2826,25 @@ yyreduce:
 
   case 138: /* navigationSuffix: memberAccessOperator LPAREN expression RPAREN  */
 #line 520 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(NAVSUFF_PARENEXP, "navigation_suffix_w_parenthesized_expression", 2, (yyvsp[-3].node), (yyvsp[-1].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(NAVSUFF_PARENEXP, "navigation_suffix_w_parenthesized_expression", 4, (yyvsp[-3].node), (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2831 "k0gram.tab.c"
     break;
 
   case 139: /* valueArguments: LPAREN valueArgList COMMA RPAREN  */
 #line 524 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[-2].node);  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(VALARGS_LIST, "value_arguments", 4, (yyvsp[-3].node), (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2837 "k0gram.tab.c"
     break;
 
   case 140: /* valueArguments: LPAREN valueArgList RPAREN  */
 #line 525 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[-1].node);  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(VALARGS_LIST, "value_arguments", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2843 "k0gram.tab.c"
     break;
 
   case 141: /* valueArguments: LPAREN RPAREN  */
 #line 526 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(VALARGS_EMPTY, "value_arguments_empty", 0);  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(VALARGS_EMPTY, "value_arguments_empty", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2849 "k0gram.tab.c"
     break;
 
@@ -2856,25 +2856,25 @@ yyreduce:
 
   case 143: /* valueArgList: valueArgList COMMA valueArgument  */
 #line 531 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(VALARGS_LIST, "value_arguments_list", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(VALARGS_LIST, "value_arguments_list", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2861 "k0gram.tab.c"
     break;
 
   case 144: /* valueArgument: IDENTIFIER ASSIGNMENT MULT expression  */
 #line 535 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(VALARG_SPREAD_ASSN, "value_argument_w_spread_and_assignment", 2, (yyvsp[-3].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(VALARG_SPREAD_ASSN, "value_argument_w_spread_and_assignment", 4, (yyvsp[-3].node), (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2867 "k0gram.tab.c"
     break;
 
   case 145: /* valueArgument: IDENTIFIER ASSIGNMENT expression  */
 #line 536 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(VALARG_ASSN, "value_argument_w_assignment", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(VALARG_ASSN, "value_argument_w_assignment", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2873 "k0gram.tab.c"
     break;
 
   case 146: /* valueArgument: MULT expression  */
 #line 537 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(VALARG_SPREAD, "value_argument_w_spread", 1, (yyvsp[0].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(VALARG_SPREAD, "value_argument_w_spread", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2879 "k0gram.tab.c"
     break;
 
@@ -2886,13 +2886,13 @@ yyreduce:
 
   case 148: /* primaryExpression: LPAREN expression RPAREN  */
 #line 542 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[-1].node);  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(EXPR, "expression", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2891 "k0gram.tab.c"
     break;
 
   case 149: /* primaryExpression: parenIdentifier  */
 #line 543 "k0gram.y"
-                                                                             { (yyval.node) = (yyvsp[0].node); currentNode = (yyval.node); }
+                                                                        { (yyval.node) = (yyvsp[0].node);  currentNode = (yyval.node); }
 #line 2897 "k0gram.tab.c"
     break;
 
@@ -2940,25 +2940,25 @@ yyreduce:
 
   case 157: /* collectionLiteral: LSQUARE expressionList RSQUARE  */
 #line 554 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(COLLECTION, "collection", 1, (yyvsp[-1].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(COLLECTION, "collection", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2945 "k0gram.tab.c"
     break;
 
   case 158: /* collectionLiteral: LSQUARE expressionList COMMA RSQUARE  */
 #line 555 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(COLLECTION, "collection", 1, (yyvsp[-2].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(COLLECTION, "collection", 4, (yyvsp[-3].node), (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2951 "k0gram.tab.c"
     break;
 
   case 159: /* collectionLiteral: LSQUARE RSQUARE  */
 #line 556 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(COLLECTION_EMPTY, "collection_empty", 0);  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(COLLECTION_EMPTY, "collection_empty", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2957 "k0gram.tab.c"
     break;
 
   case 160: /* expressionList: expressionList COMMA expression  */
 #line 560 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(EXPRLIST, "expression_list", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(EXPRLIST, "expression_list", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 2963 "k0gram.tab.c"
     break;
 
@@ -3024,13 +3024,13 @@ yyreduce:
 
   case 171: /* lineStringLiteral: QUOTE_OPEN lineStringContents QUOTE_CLOSE  */
 #line 580 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[-1].node);  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(STR_LIST, "string_literal", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 3029 "k0gram.tab.c"
     break;
 
   case 172: /* lineStringLiteral: QUOTE_OPEN QUOTE_CLOSE  */
 #line 581 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(STR_EMPTY, "string_empty", 0);  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(STR_EMPTY, "string_empty", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 3035 "k0gram.tab.c"
     break;
 
@@ -3048,13 +3048,13 @@ yyreduce:
 
   case 175: /* multiLineStringLiteral: TRIPLE_QUOTE_OPEN multilineStringContents TRIPLE_QUOTE_CLOSE  */
 #line 590 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[-1].node);  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(STR_LIST, "string_literal", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 3053 "k0gram.tab.c"
     break;
 
   case 176: /* multiLineStringLiteral: TRIPLE_QUOTE_OPEN TRIPLE_QUOTE_CLOSE  */
 #line 591 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(STR_EMPTY, "string_empty", 0);  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(STR_EMPTY, "string_empty", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 3059 "k0gram.tab.c"
     break;
 
@@ -3084,7 +3084,7 @@ yyreduce:
 
   case 181: /* ifExpression: IF LPAREN expression RPAREN ifBody  */
 #line 605 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(IFEXPR, "if_expression", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(IFEXPR, "if_expression", 5, (yyvsp[-4].node), (yyvsp[-3].node), (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 3089 "k0gram.tab.c"
     break;
 
@@ -3126,49 +3126,49 @@ yyreduce:
 
   case 188: /* elseExpression: ELSE controlStructureBody  */
 #line 618 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(ELSE_CSB, "else_w_ctrl_structure_body", 1, (yyvsp[0].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(ELSE_CSB, "else_w_ctrl_structure_body", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 3131 "k0gram.tab.c"
     break;
 
   case 189: /* elseExpression: ELSE SEMICOLON  */
 #line 619 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(ELSE_SEMI, "else_w_semicolon", 0);  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(ELSE_SEMI, "else_w_semicolon", 1, (yyvsp[-1].node));  currentNode = (yyval.node); }
 #line 3137 "k0gram.tab.c"
     break;
 
   case 190: /* whenSubject: LPAREN VAL IDENTIFIER COLON type ASSIGNMENT expression RPAREN  */
 #line 623 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(WHENSUB_VAL, "when_subject_w_val", 4, (yyvsp[-6].node), (yyvsp[-5].node), (yyvsp[-3].node), (yyvsp[-1].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(WHENSUB_VAL, "when_subject_w_val", 7, (yyvsp[-7].node), (yyvsp[-6].node), (yyvsp[-5].node), (yyvsp[-4].node), (yyvsp[-3].node), (yyvsp[-2].node), (yyvsp[-1].node));  currentNode = (yyval.node); }
 #line 3143 "k0gram.tab.c"
     break;
 
   case 191: /* whenSubject: LPAREN expression RPAREN  */
 #line 624 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(WHENSUB, "when_subject", 1, (yyvsp[-1].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(WHENSUB, "when_subject", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 3149 "k0gram.tab.c"
     break;
 
   case 192: /* whenExpression: WHEN whenSubject whenBody  */
 #line 628 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(WHENEXPR_WSUB, "when_expression_w_subject", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(WHENEXPR_WSUB, "when_expression_w_subject", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 3155 "k0gram.tab.c"
     break;
 
   case 193: /* whenExpression: WHEN whenBody  */
 #line 629 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(WHENEXPR, "when_expression", 1, (yyvsp[0].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(WHENEXPR, "when_expression", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 3161 "k0gram.tab.c"
     break;
 
   case 194: /* whenBody: LCURL whenEntries RCURL  */
 #line 633 "k0gram.y"
-                                                                        { (yyval.node) = (yyvsp[-2].node);  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(WHENENTRIES_LIST, "when_entries", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 3167 "k0gram.tab.c"
     break;
 
   case 195: /* whenBody: LCURL RCURL  */
 #line 634 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(WHENENTRIES_EMPTY, "when_entries_empty", 0);  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(WHENENTRIES_EMPTY, "when_entries_empty", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 3173 "k0gram.tab.c"
     break;
 
@@ -3186,7 +3186,7 @@ yyreduce:
 
   case 198: /* whenEntry: whenConditions COMMA whenEntryResult  */
 #line 643 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(WHENENTRY_CONDS, "when_entry_w_conditions", 2, (yyvsp[-2].node), (yyvsp[-1].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(WHENENTRY_CONDS, "when_entry_w_conditions", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 3191 "k0gram.tab.c"
     break;
 
@@ -3198,19 +3198,19 @@ yyreduce:
 
   case 200: /* whenEntry: ELSE whenEntryResult  */
 #line 645 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(WHENENTRY_ELSE, "when_entry_else", 1, (yyvsp[0].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(WHENENTRY_ELSE, "when_entry_else", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 3203 "k0gram.tab.c"
     break;
 
   case 201: /* whenEntryResult: ARROW controlStructureBody SEMICOLON  */
 #line 649 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(WHENENTRYRES, "when_entry_result", 1, (yyvsp[-1].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(WHENENTRYRES, "when_entry_result", 2, (yyvsp[-2].node), (yyvsp[-1].node));  currentNode = (yyval.node); }
 #line 3209 "k0gram.tab.c"
     break;
 
   case 202: /* whenEntryResult: ARROW controlStructureBody  */
 #line 650 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(WHENENTRYRES, "when_entry_result", 1, (yyvsp[0].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(WHENENTRYRES, "when_entry_result", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 3215 "k0gram.tab.c"
     break;
 
@@ -3222,7 +3222,7 @@ yyreduce:
 
   case 204: /* whenConditions: whenConditions COMMA whenCondition  */
 #line 655 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(WHENCONDS_LIST, "when_conditions_list", 2, (yyvsp[-2].node), (yyvsp[0].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(WHENCONDS_LIST, "when_conditions_list", 3, (yyvsp[-2].node), (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 3227 "k0gram.tab.c"
     break;
 
@@ -3234,7 +3234,7 @@ yyreduce:
 
   case 206: /* whenCondition: IN expression  */
 #line 660 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(WHENCOND_INEXPR, "when_condition_in_expression", 1, (yyvsp[0].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(WHENCOND_INEXPR, "when_condition_in_expression", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 3239 "k0gram.tab.c"
     break;
 
@@ -3246,7 +3246,7 @@ yyreduce:
 
   case 208: /* jumpExpression: RETURN expression  */
 #line 665 "k0gram.y"
-                                                                        { (yyval.node) = make_tree_node(RETURN_EXPR, "jump_return_expression", 1, (yyvsp[0].node));  currentNode = (yyval.node); }
+                                                                        { (yyval.node) = make_tree_node(RETURN_EXPR, "jump_return_expression", 2, (yyvsp[-1].node), (yyvsp[0].node));  currentNode = (yyval.node); }
 #line 3251 "k0gram.tab.c"
     break;
 

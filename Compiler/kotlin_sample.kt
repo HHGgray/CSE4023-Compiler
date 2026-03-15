@@ -19,3 +19,7 @@ fun main() {
     val x: Int = 5
     // var y = x as Float
 }
+
+fun a() {
+    
+}

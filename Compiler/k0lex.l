@@ -212,7 +212,12 @@
             saw_newline = 0;
             savedtoken = 0;
             set_token(lasttoken);
-            print_token(yytoken);
+            yylval.node = allocate_tree_node();
+            yylval.node->rule = lasttoken;
+            yylval.node->nodeType = cpy("token");
+            yylval.node->childCount = 0;
+            yylval.node->data.token = allocate_token();
+            *(yylval.node->data.token) = yytoken;
             return lasttoken;
         }
 
@@ -246,7 +251,6 @@
             set_token(SEMICOLON);
             strcpy(yytoken.text, ";");
             lasttoken = SEMICOLON;
-            print_token(yytoken);
             yylval.node = allocate_tree_node();
             yylval.node->rule = lasttoken;
             yylval.node->nodeType = cpy("token");
@@ -260,7 +264,6 @@
         lasttoken = nexttoken;
         if (nexttoken != 0) {
             set_token(lasttoken);
-            print_token(yytoken);
         }
 
         yylval.node = allocate_tree_node();
@@ -367,9 +370,9 @@ mlstrquote ("\"\"\"[\"]*")
 <MULTILINE_STRING_MODE>[^\"\$]*|\$                                  { set_token(MultiLineStrText); yytoken.sval = cpy(yytext); return MultiLineStrText; }
 <MULTILINE_STRING_MODE>(\$\{)                                       { return MultiLineStrExprStart; }
 
-<MULTILINE_COMMENT_MODE>(\*\/)                                      { char* newText = concat(commentBuffer, yytext); yytext = newText; free(commentBuffer); BEGIN(INITIAL); return DelimitedComment; }
-<MULTILINE_COMMENT_MODE>([^\*\/]*)                                  { commentBuffer = concat(commentBuffer, yytext); return DelimitedCommentInProgress; }
-<MULTILINE_COMMENT_MODE>(.|\n)                                      { BEGIN(INITIAL); return MULTILINE_COMMENT_ERROR; }
+<MULTILINE_COMMENT_MODE>(\*\/)                                      { BEGIN(INITIAL); }
+<MULTILINE_COMMENT_MODE>([^\*\/]*)                                  {  }
+<MULTILINE_COMMENT_MODE>(.|\n)                                      {  }
 
 %{                                      
 // Tokens                                       
@@ -527,8 +530,8 @@ mlstrquote ("\"\"\"[\"]*")
 // whitespace
 %}
 \#\![^\r\n]*                                                        { set_token(ShebangLine); return ShebangLine; }
-(\/\*)                                                              { commentBuffer = "/*"; BEGIN(MULTILINE_COMMENT_MODE); return DelimitedCommentInProgress; }
-{linecom}                                                           { set_token(LineComment); return LineComment; }
+(\/\*)                                                              { BEGIN(MULTILINE_COMMENT_MODE); }
+{linecom}                                                           { /* Ignore line comments for grammar */ }
 {ws}                                                                { }
 {nl}                                                                { set_token(NL); return NL; }
 

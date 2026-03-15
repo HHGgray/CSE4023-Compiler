@@ -14,8 +14,6 @@ int main(int argc, char** argv) {
     }
     if (!setup(argv[1])) return 1;
 
-    print_header();
-
     int code = yyparse();
     if (!check_ending_mode()) return 1;
     printf("yyparse returned = %d\n", code);

@@ -4,17 +4,6 @@
 #include <stdbool.h>
 #include "tree_node.h"
 
-void print_prefix(bool prefix_flags[], int depth) {
-    printf("printing prefix\n");
-    for (int i = 0; i < depth; i++) {
-        if (prefix_flags[i]) {
-            printf("|   ");
-        } else {
-            printf("    ");
-        }
-    }
-}
-
 void print_tree_recursive(struct TreeNode* node, char* prefix, int depth, bool isLast) {
     if (node == NULL) {
         return;
@@ -36,7 +25,7 @@ void print_tree_recursive(struct TreeNode* node, char* prefix, int depth, bool i
         }
     }
     if (node->childCount == 0 && node->data.token) {
-        printf("%s (%s)\n", node->nodeType, node->data.token->text);
+        printf("%s [%d] (%s)\n", node->nodeType, node->rule, node->data.token->text);
     } else {
         printf("%s\n", node->nodeType);
     }
