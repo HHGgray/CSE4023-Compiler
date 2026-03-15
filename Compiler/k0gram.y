@@ -160,7 +160,7 @@
 %token MEMORY_ERROR
 %token LEXICAL_ERROR
 
-%type <node> kotlinFile script importHeader importStatement scriptStatements topLevelObjects topLevelDeclaration declaration classDeclaration classDeclarationHeader classBody classParameters classParameterList classParameter classMemberDeclarations functionValueParameters functionValueParamList functionValueParameter functionDeclaration functionHeader functionBody anyVariableDeclaration multiVariableDeclaration varDecList propertyDeclaration constPropertyDeclaration type nullableType quests quest statements statement controlStructureBody block loopStatement forStatement forHeader whileStatement doWhileStatement assignment semis expression prefixUnaryExpression postfixUnaryExpression rangeOperator parenAssignablePostfixExpression unaryPostfix parenIdentifier assignableSuffix indexingSuffix navigationSuffix valueArguments valueArgList valueArgument  primaryExpression collectionLiteral expressionList literalConstant stringLiteral lineStringLiteral lineStringContents multiLineStringLiteral multilineStringContents lineStringContent ifExpression ifBody elseExpression whenSubject whenExpression whenBody whenEntries whenEntry whenEntryResult whenConditions whenCondition jumpExpression assignmentAndOperator equalityOperator comparisonOperator additiveOperator multiplicativeOperator prefixUnaryOperator postfixUnaryOperator excl memberAccessOperator safeNav identifier optionalStatement optionalInitializer
+%type <node> kotlinFile script importHeader importStatement scriptStatements topLevelObjects topLevelDeclaration declaration classDeclaration classDeclarationHeader classBody classParameters classParameterList classParameter classMemberDeclarations functionValueParameters functionValueParamList functionValueParameter functionDeclaration functionHeader functionBody anyVariableDeclaration multiVariableDeclaration varDecList propertyDeclaration constPropertyDeclaration type nullableType quests quest statements statement controlStructureBody block loopStatement forStatement forHeader whileStatement doWhileStatement assignment semis expression prefixUnaryExpression postfixUnaryExpression rangeOperator parenAssignablePostfixExpression unaryPostfix parenIdentifier assignableSuffix indexingSuffix navigationSuffix valueArguments valueArgList valueArgument  primaryExpression collectionLiteral expressionList literalConstant stringLiteral lineStringLiteral lineStringContents multiLineStringLiteral multilineStringContents lineStringContent ifExpression ifBody elseExpression whenSubject whenExpression whenBody whenEntries whenEntry whenEntryResult whenConditions whenCondition jumpExpression assignmentAndOperator equalityOperator comparisonOperator additiveOperator multiplicativeOperator prefixUnaryOperator postfixUnaryOperator excl memberAccessOperator safeNav identifier optionalStatement optionalInitializer typeList typeArguments
 
 %union {
   struct TreeNode* node;
@@ -183,26 +183,29 @@
     struct TreeNode* currentNode;
 
     struct TreeNode* allocate_tree_node() {
-        struct TreeNode* node = (struct TreeNode*)malloc(sizeof(node));
+        struct TreeNode* node = malloc(sizeof(struct TreeNode));;
         return node;
     }
 
     struct TreeNode* make_tree_node(enum RuleNumber rule, char* nodeType, int childCount, ...) {
         struct TreeNode* node = allocate_tree_node();
         node->childCount = childCount;
-        struct TreeNode** children = (struct TreeNode**)malloc(childCount * sizeof(children));
-        va_list args;
-        va_start(args, childCount);
-        for (int i = 0; i < childCount; i++) {
-            children[i] = va_arg(args, struct TreeNode*);
-        }
-        if (childCount == 0) {
-            children = NULL;
-        }
-        va_end(args);
+        struct TreeNode** children = NULL;
+        if (childCount > 0) {
+            children = malloc(childCount * sizeof(struct TreeNode*));
+            va_list args;
+            va_start(args, childCount);
+            for (int i = 0; i < childCount; i++) {
+                children[i] = va_arg(args, struct TreeNode*);
+            }
+            if (childCount == 0) {
+                children = NULL;
+            }
+            va_end(args);
+            }
         node->data.children = children;
         node->rule = rule;
-        node->nodeType = (char*)malloc(strlen(nodeType) + 1);
+        node->nodeType = malloc(strlen(nodeType) + 1);
         strcpy(node->nodeType, nodeType); 
         return node;
     }
@@ -211,10 +214,14 @@
         if (!tree) {
           return;
         } 
-        if (tree->nodeType) free(tree->nodeType);
+
         for (int i = 0; i < tree->childCount; i++) {
             free_tree(tree->data.children[i]);
         }
+
+        free(tree->data.children);
+        free(tree->nodeType);
+        free(tree);
     }
 %}
 %%
@@ -225,9 +232,9 @@ start
   ;
 
 kotlinFile
-  : importHeader topLevelObjects                                        { root = $$ = make_tree_node(KFILE, "kotlin_file", 2, $1, $2);  currentNode = $$; }
+  : importHeader topLevelObjects                                        { $$ = make_tree_node(KFILE, "kotlin_file", 2, $1, $2);  currentNode = $$; }
   | importHeader                                                        { $$ = $1;  currentNode = $$; }
-  | topLevelObjects                                                     { $$ = $1;  currentNode = $$; }
+  | topLevelObjects                                                     { $$ = make_tree_node(KFILE, "kotlin_file", 1, $1);  currentNode = $$; }
   ;
 
 script
@@ -373,7 +380,17 @@ constPropertyDeclaration
 
 type
   : parenIdentifier                                                     { $$ = make_tree_node(TYPE_USER, "user_type", 1, $1);  currentNode = $$; }
+  | parenIdentifier typeArguments                                       { $$ = make_tree_node(TYPE_USER, "user_type", 2, $1, $2);  currentNode = $$; }
   | nullableType                                                        { $$ = $1;  currentNode = $$; }
+  ;
+
+typeArguments
+  : LANGLE typeList RANGLE                                              { $$ = make_tree_node(TYPE_ARGUMENTS, "type_arguments", 3, $1, $2, $3);  currentNode = $$; }
+  ;
+
+typeList
+  : type                                                                { $$ = $1;  currentNode = $$; }
+  | typeList COMMA type                                                 { $$ = make_tree_node(MULTI_TYPES, "multi_types", 3, $1, $2, $3);  currentNode = $$; }
   ;
 
 nullableType
@@ -467,7 +484,7 @@ expression
   | expression equalityOperator expression                              { $$ = make_tree_node(EXPR_EQ, "equality_expression", 3, $1, $2, $3);  currentNode = $$; }
   | expression comparisonOperator expression                            { $$ = make_tree_node(EXPR_COMP, "comparison_expression", 3, $1, $2, $3);  currentNode = $$; }
   | expression IN expression                                            { $$ = make_tree_node(EXPR_IN, "in_expression", 3, $1, $2, $3);  currentNode = $$; }
-  | expression QUEST_NO_WS COLON expression                             { $$ = make_tree_node(EXPR_ELVIS, "elvis_expression", 3, $1, $2, $3);  currentNode = $$; }
+  | expression QUEST_NO_WS COLON expression                             { $$ = make_tree_node(EXPR_ELVIS, "elvis_expression", 4, $1, $2, $3, $4);  currentNode = $$; }
   | expression rangeOperator expression                                 { $$ = make_tree_node(EXPR_RANGE, "range_expression", 3, $1, $2, $3);  currentNode = $$; }
   | expression additiveOperator expression                              { $$ = make_tree_node(EXPR_ADD, "add_expression", 3, $1, $2, $3);  currentNode = $$; }
   | expression multiplicativeOperator expression                        { $$ = make_tree_node(EXPR_MULT, "multiply_expression", 3, $1, $2, $3);  currentNode = $$; }

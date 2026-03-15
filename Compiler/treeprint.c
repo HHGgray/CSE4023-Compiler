@@ -11,18 +11,19 @@ void print_tree_recursive(struct TreeNode* node, char* prefix, int depth, bool i
 
     printf("%s", prefix);
 
-    int nextPrefixSize = strlen(prefix) + 4;
-    char* nextPrefix = (char*)malloc(nextPrefixSize);
-    strcpy(nextPrefix, prefix);
-    
+    size_t nextPrefixSize = strlen(prefix) + 6;
+    char* nextPrefix = malloc(nextPrefixSize);
+
     if (depth > 0) {
         if (isLast) {
             printf("└──");
-            strcat(nextPrefix, "   ");
+            snprintf(nextPrefix, nextPrefixSize, "%s   ", prefix);
         } else {
             printf("├──");
-            strcat(nextPrefix, "│  ");
+            snprintf(nextPrefix, nextPrefixSize, "%s│  ", prefix);
         }
+    } else {
+        snprintf(nextPrefix, nextPrefixSize, "%s", prefix);
     }
     if (node->childCount == 0 && node->data.token) {
         printf("%s [%d] (%s)\n", node->nodeType, node->rule, node->data.token->text);

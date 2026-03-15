@@ -11,6 +11,7 @@ union NodeData {
 
 struct TreeNode {
     int rule;
+    int id;
     char* nodeType;
     int childCount;
     union NodeData data;
@@ -58,6 +59,8 @@ enum RuleNumber {
     TYPE_PAREN,
     NTYPE_USER,
     NTYPE_PAREN,
+    TYPE_ARGUMENTS,
+    MULTI_TYPES,
     QUESTS_LIST,
     UTYPE_COMPOSITE,
     STMTS_LIST,
