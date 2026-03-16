@@ -15,7 +15,6 @@ struct TreeNode {
     int id;
     char* nodeType;
     int childCount;
-    struct Token *leaf;
     union NodeData data;
 };
 
