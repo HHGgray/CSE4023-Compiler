@@ -22,6 +22,7 @@
     extern struct TreeNode* currentNode;
     extern void print_tree(struct TreeNode*);
     extern int start_token;
+    extern int serial;
     bool inword = false;
     char* commentBuffer = "XX";
     struct Token yytoken;
