@@ -37,4 +37,4 @@ tests.o: tests.c
 	gcc ${CFLAGS} tests.c -o tests.o
 
 clean:
-	rm -f main.o lex.yy.c lex.yy.o lex.o tests.o k0gram.tab.o k0gram.tab.h k0gram.tab.c k0 k0_test treeprint.o
+	rm -f main.o lex.yy.c lex.yy.o lex.o tests.o k0gram.tab.o k0gram.tab.h k0gram.tab.c k0 k0_test treeprint.o dot_graph.o
