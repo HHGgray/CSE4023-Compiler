@@ -1,6 +1,5 @@
 // foo.kt
 fun foo() {
-   abstract
    return x
    }
 fun main() {

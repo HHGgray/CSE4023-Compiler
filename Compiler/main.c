@@ -7,6 +7,7 @@
 extern struct TreeNode* root;
 extern void print_tree(struct TreeNode*);
 extern void free_tree(struct TreeNode*);
+extern void printsyms(struct TreeNode*);
 
 int main(int argc, char** argv) {
     if (argc != 2) {
@@ -24,6 +25,7 @@ int main(int argc, char** argv) {
     printf("Lexing & parsing completed!\n");
 
     print_tree(root);
+    printsyms(root);
 
     teardown();                                 // tear down lexer
     free_tree(root);
