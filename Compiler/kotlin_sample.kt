@@ -1,5 +1,6 @@
 // foo.kt
-fun foo(x : Int, y : String) : Int {
+fun foo() {
+   88k
    return x
    }
 fun main() {

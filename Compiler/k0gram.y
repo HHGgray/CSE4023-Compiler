@@ -182,11 +182,15 @@
     struct TreeNode* root;
     struct TreeNode* currentNode;
 
+    /** Allocates memory for a tree node; must be freed later
+     */
     struct TreeNode* allocate_tree_node() {
         struct TreeNode* node = malloc(sizeof(struct TreeNode));;
         return node;
     }
 
+    /** Creates a tree node for a particular rule & with given list of children
+     */
     struct TreeNode* make_tree_node(enum RuleNumber rule, char* nodeType, int childCount, ...) {
         struct TreeNode* node = allocate_tree_node();
         node->childCount = childCount;
@@ -210,6 +214,8 @@
         return node;
     }
 
+    /** Frees memory from a tree whose root is the given node
+     */
     void free_tree(struct TreeNode* tree) {
         if (!tree) {
           return;

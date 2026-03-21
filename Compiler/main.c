@@ -6,16 +6,18 @@
 
 extern struct TreeNode* root;
 extern void print_tree(struct TreeNode*);
+extern void free_tree(struct TreeNode*);
 
 int main(int argc, char** argv) {
     if (argc != 2) {
         printf("Error: Compiler takes exactly one argument, the filename to compile.");
         return 1;
     }
-    if (!setup(argv[1])) return 1;
 
-    int code = yyparse();
-    if (!check_ending_mode()) return 1;
+    if (!setup(argv[1])) return 1;              // set up lexer; if fail, exit
+
+    int code = yyparse();                       // lex & parse!
+    if (!check_ending_mode()) return 1;         // check for incomplete string/similar
     printf("yyparse returned = %d\n", code);
     if (code == 1) return 2;
 
@@ -23,7 +25,8 @@ int main(int argc, char** argv) {
 
     print_tree(root);
 
-    teardown();
+    teardown();                                 // tear down lexer
+    free_tree(root);
 
     return EXIT_SUCCESS;
 }

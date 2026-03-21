@@ -16,17 +16,17 @@
     #include <stdbool.h>
     #include <stdio.h>
     #include <regex.h>
+    extern char* cpy(char* str);
+    extern char* concat(char* str1, char* str2);
     extern enum Status check_token(int code);
     extern void print_token(struct Token token);
     extern struct TreeNode* allocate_tree_node();
     extern struct TreeNode* currentNode;
     extern void print_tree(struct TreeNode*);
-    extern int start_token;
-    bool inword = false;
-    char* commentBuffer = "XX";
-    struct Token yytoken;
+    extern int start_token;                         // KFILE or SCRIPT based on file ext
+    struct Token yytoken;                           // current token
     char* yyfilename;
-    const char* ext;
+    const char* ext;                                // file extension
     int lasttoken = 0;
     int savedtoken = 0;
     int saw_newline = 0;
@@ -34,52 +34,23 @@
     int start_token = 0;
     int yylex();
 
+    /** Prints an error message with location details & the AST so far
+    *   @param s Error message
+    */
     void yyerror(const char *s) {
-        fprintf(stderr, "%s, %d, %s, %d, %s\n", s, yylineno, yyfilename, yytoken.category, yytoken.text);
+        fprintf(stderr, "%s:%d: %s on token %d with text %s\n", yyfilename, yylineno, s, yytoken.category, yytoken.text);
         fprintf(stderr, "Rule: %d of type %s, with %d children: \n", currentNode->rule, currentNode->nodeType, currentNode->childCount);
         print_tree(currentNode);
     }
 
+    /** Returns current lexing mode
+     */
     int get_mode() {
         return YY_START;
     }
 
-    int commentNestingNum = 0;
-
-    void push_comment() {
-        commentNestingNum++;
-    }
-
-    void pop_comment() {
-        commentNestingNum--;
-        if (commentNestingNum == 0) {
-            BEGIN(0);
-        }
-    }
-
-    // remember to free
-    char* cpy(char* str) {
-        size_t length = strlen(str) + 1;
-        char* newstr = (char*)malloc(length * sizeof(char));
-        if (!newstr) {
-            // TODO: error
-        }
-        strcpy(newstr, str);
-        return newstr;
-    }
-
-    // remember to free
-    char* concat(char* str1, char* str2) {
-        size_t length = strlen(str1) + strlen(str2) + 1;
-        char* newstr = (char*)malloc(length * sizeof(char));
-        if (!newstr) {
-            // TODO: error
-        }
-        strcpy(newstr, str1);
-        strcat(newstr, str2);
-        return newstr;
-    }
-
+    /** Converts a string with escape sequences to have the represented characters instead
+     */
     char* deescape(char* str) {
         int length = strlen(str) + 1;
         char* newstr = (char*)malloc(length * sizeof(char));
@@ -129,24 +100,24 @@
         return newstr;
     }
 
+    /** Allocates memory for one token
+     */
     struct Token* allocate_token() {
         struct Token* token = malloc(sizeof(*token));
         return token;
     }
 
+    /** Sets yytoken to the current token
+     */
     void set_token(int cat) {
         yytoken.category = cat;
-        size_t strSize = strlen(yytext) + 1;
-        char* newString = (char*)malloc(strSize);
-        yytoken.text = newString;
-        if(!yytoken.text) {
-            // TODO: memory error
-        }
-        strcpy(yytoken.text, yytext);
+        yytoken.text = cpy(yytext);
         yytoken.lineno = yylineno;
         yytoken.filename = yyfilename;
     }
 
+    /** Gets the file extension from the current filename
+     */
     void get_ext() {
         ext = strrchr(yyfilename, '.');
         if (!ext || ext == yyfilename) {
@@ -154,7 +125,9 @@
         }
     }
 
-    int isender(int i)
+    /** Checks if a token can end a statement
+     */
+    int is_ender(int i)
     {
         switch(i) {
             case IDENTIFIER:
@@ -176,7 +149,9 @@
         return 0;
     }
 
-    int isbeginner(int i)
+    /** Checks if a token can begin a statement
+     */
+    int is_beginner(int i)
     {
         switch(i) {
             case IDENTIFIER:
@@ -194,8 +169,21 @@
         return 0;
     }
 
+    void set_tree_token() {
+        yylval.node = allocate_tree_node();
+        yylval.node->rule = lasttoken;
+        yylval.node->nodeType = cpy("token");
+        yylval.node->childCount = 0;
+        yylval.node->data.token = allocate_token();
+        *(yylval.node->data.token) = yytoken;
+    }
+
+    /** Intermediate lexing function that processes yylex data before returning, including doing semicolon insertion
+     */
     int yylex2() {
         int nexttoken = 0;
+
+        // at start of file, set and return start_token to indicate file type
         if (first_token) {
             first_token = 0;
             get_ext();
@@ -207,22 +195,28 @@
             return start_token;
         }
 
+        // if there is a saved token, set and return that
         if (savedtoken) {
             lasttoken = savedtoken;
             saw_newline = 0;
             savedtoken = 0;
             set_token(lasttoken);
-            yylval.node = allocate_tree_node();
-            yylval.node->rule = lasttoken;
-            yylval.node->nodeType = cpy("token");
-            yylval.node->childCount = 0;
-            yylval.node->data.token = allocate_token();
-            *(yylval.node->data.token) = yytoken;
+            set_tree_token();
             return lasttoken;
         }
 
+        // get next token
         nexttoken = yylex();
 
+        // check for newline & clear extras
+        if (nexttoken == NL) {
+            saw_newline = 1;
+            while (nexttoken == NL) {
+                nexttoken = yylex();
+            }
+        }
+
+        // check for error code, print message & halt if so
         enum Status status = check_token(nexttoken);
         if (status == FAIL) {
             if (nexttoken >= ERROR_THRESHOLD) {
@@ -236,14 +230,8 @@
             }
         }
 
-        if (nexttoken == NL) {
-            saw_newline = 1;
-            while (nexttoken == NL) {
-                nexttoken = yylex();
-            }
-        }
-
-        if (lasttoken != SEMICOLON && isender(lasttoken) && ((saw_newline && isbeginner(nexttoken)) || nexttoken == 0)) {
+        // insert semicolon if appropriate
+        if (lasttoken != SEMICOLON && is_ender(lasttoken) && ((saw_newline && is_beginner(nexttoken)) || nexttoken == 0)) {
             if (nexttoken != 0) {
                 savedtoken = nexttoken;
             }
@@ -251,27 +239,17 @@
             set_token(SEMICOLON);
             strcpy(yytoken.text, ";");
             lasttoken = SEMICOLON;
-            yylval.node = allocate_tree_node();
-            yylval.node->rule = lasttoken;
-            yylval.node->nodeType = cpy("token");
-            yylval.node->childCount = 0;
-            yylval.node->data.token = allocate_token();
-            *(yylval.node->data.token) = yytoken;
+            set_tree_token();
             return lasttoken;
         }
 
+        // normal token addition process
         saw_newline = 0;
         lasttoken = nexttoken;
         if (nexttoken != 0) {
             set_token(lasttoken);
         }
-
-        yylval.node = allocate_tree_node();
-        yylval.node->rule = lasttoken;
-        yylval.node->nodeType = cpy("token");
-        yylval.node->childCount = 0;
-        yylval.node->data.token = allocate_token();
-        *(yylval.node->data.token) = yytoken;
+        set_tree_token();
         return lasttoken;
     }
 %}

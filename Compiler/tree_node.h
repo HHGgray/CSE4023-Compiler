@@ -18,7 +18,7 @@ struct TreeNode {
 };
 
 enum RuleNumber {
-    KFILE = 620,
+    KFILE = 621,        // start higher than tokens so token codes can be used in same places
     SCRIPT,
     EMPTY_FILE,
     IMH_LIST,
