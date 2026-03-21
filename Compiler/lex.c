@@ -25,37 +25,38 @@ void print_error(int code) {
     printf("%s:%d ", yyfilename, yylineno);
     switch(code) {
         case BAD_NUMBER_ERROR:
-            yyerror("Number Lexical Error\n");
+            yyerror("Number Lexical Error");
             break;
         case EMPTY_CHAR_ERROR:
-            printf("Character Lexical Error: empty character literal\n");
+            yyerror("Character Lexical Error: empty character literal");
             break;
         case LONG_CHAR_ERROR:
-            printf("Character Lexical Error: %s is too long\n", yytext);
+            yyerror("Character Lexical Error: did you mean to make a string?");
+            break;
         case BAD_CHAR_ERROR:
-            printf("Character Lexical Error: %s is not allowed\n", yytext);
+            yyerror("Character Lexical Error: not an allowed character");
             break;
         case BAD_ESCAPE_ERROR:
-            printf("Escape Sequence Lexical Error: %s is not allowed\n", yytext);
+            yyerror("Escape Sequence Lexical Error");
             break;
         case UNFINISHED_STRING_ERROR:
-            printf("Unfinished String Error: did you forget a closing \"?\n");
+            yyerror("Unfinished String Error: did you forget a closing \"?");
             break;
         case UNFINISHED_MULTILINE_STRING_ERROR:
-            printf("Unfinished Multiline String Error: did you forget a closing \"\"\"?\n");
+            yyerror("Unfinished Multiline String Error: did you forget a closing \"\"\"?");
             break;
         case UNFINISHED_COMMENT_ERROR:
-            printf("Unfinished Multiline Comment Error: did you forget a closing */?\n");
+            yyerror("Unfinished Multiline Comment Error: did you forget a closing */?");
             break;
         case MULTILINE_COMMENT_ERROR:
-            printf("Invalid Multiline Comment Error: %s is not allowed\n", yytext);
+            yyerror("Invalid Multiline Comment Error");
             break;
         case MEMORY_ERROR:
-            printf("Memory Error: a memory error occurred during lexical analysis\n");
+            yyerror("Memory Error");
             break;
         case LEXICAL_ERROR:
         default:
-            printf("Unknown Lexical Error: %s is not allowed\n", yytext);
+            printf("Unknown Lexical Error");
     }
 }
 

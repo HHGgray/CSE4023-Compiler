@@ -225,7 +225,8 @@
                 exit(1);
             }
             else if (nexttoken >= K0_THRESHOLD) {
-                printf("Language error: \"%s\" is valid in Kotlin but isn't in k0. Halting.\n", yytext);
+                yyerror("Language error: valid in Kotlin but not in k0");
+                printf("Halting program.\n");
                 exit(1);
             }
         }
