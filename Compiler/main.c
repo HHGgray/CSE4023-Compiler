@@ -3,6 +3,7 @@
 #include <stdbool.h>
 #include "k0gram.tab.h"
 #include "lex.h"
+#include "symtab.h"
 
 extern struct TreeNode* root;
 extern void print_tree(struct TreeNode*);
@@ -25,10 +26,13 @@ int main(int argc, char** argv) {
     printf("Lexing & parsing completed!\n");
 
     print_tree(root);
-    printsyms(root);
+    SymbolTable table = make_symbol_tables(root);
+    printf("---Symbol tables---\n");
+    print_sym_table(table);
 
     teardown();                                 // tear down lexer
     free_tree(root);
+    free_symbol_tables(table);
 
     return EXIT_SUCCESS;
 }

@@ -36,7 +36,7 @@ tests.o: tests.c
 utility_helpers.o: utility_helpers.c
 	gcc ${CFLAGS} utility_helpers.c -o utility_helpers.o
 
-symbol_table.o: symbol_table.c
+symbol_table.o: symbol_table.c symtab.h
 	gcc ${CFLAGS} symbol_table.c -o symbol_table.o
 
 clean:

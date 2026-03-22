@@ -7,7 +7,7 @@
  */
 char* cpy(char* str) {
     size_t length = strlen(str) + 1;
-    char* newstr = (char*)malloc(length * sizeof(char));
+    char* newstr = (char*)malloc(length);
     if (!newstr) {
         // TODO: error
     }
@@ -20,7 +20,7 @@ char* cpy(char* str) {
  */
 char* concat(char* str1, char* str2) {
     size_t length = strlen(str1) + strlen(str2) + 1;
-    char* newstr = (char*)malloc(length * sizeof(char));
+    char* newstr = (char*)malloc(length);
     if (!newstr) {
         // TODO: error
     }

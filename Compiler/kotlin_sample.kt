@@ -1,5 +1,5 @@
 // foo.kt
-fun foo() {
+fun foo(x: Int) {
    return x
    }
 fun main() {

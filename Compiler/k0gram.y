@@ -160,7 +160,7 @@
 %token MEMORY_ERROR
 %token LEXICAL_ERROR
 
-%type <node> kotlinFile script importHeader importStatement scriptStatements topLevelObjects topLevelDeclaration declaration classDeclaration classDeclarationHeader classBody classParameters classParameterList classParameter classMemberDeclarations functionValueParameters functionValueParamList functionValueParameter functionDeclaration functionHeader functionBody anyVariableDeclaration multiVariableDeclaration varDecList propertyDeclaration constPropertyDeclaration type nullableType quests quest statements statement controlStructureBody block loopStatement forStatement forHeader whileStatement doWhileStatement assignment semis expression prefixUnaryExpression postfixUnaryExpression rangeOperator parenAssignablePostfixExpression unaryPostfix parenIdentifier assignableSuffix indexingSuffix navigationSuffix valueArguments valueArgList valueArgument  primaryExpression collectionLiteral expressionList literalConstant stringLiteral lineStringLiteral lineStringContents multiLineStringLiteral multilineStringContents lineStringContent ifExpression ifBody elseExpression whenSubject whenExpression whenBody whenEntries whenEntry whenEntryResult whenConditions whenCondition jumpExpression assignmentAndOperator equalityOperator comparisonOperator additiveOperator multiplicativeOperator prefixUnaryOperator postfixUnaryOperator excl memberAccessOperator safeNav identifier optionalStatement optionalInitializer typeList typeArguments
+%type <node> kotlinFile script importHeader importStatement scriptStatements topLevelObjects topLevelDeclaration declaration classDeclaration classDetails classBody classParameters classParameterList classParameter classMemberDeclarations functionValueParameters functionValueParamList functionValueParameter functionDeclaration functionDetails functionBody anyVariableDeclaration multiVariableDeclaration varDecList propertyDeclaration constPropertyDeclaration type nullableType quests quest statements statement controlStructureBody block loopStatement forStatement forHeader whileStatement doWhileStatement assignment semis expression prefixUnaryExpression postfixUnaryExpression rangeOperator parenAssignablePostfixExpression unaryPostfix parenIdentifier assignableSuffix indexingSuffix navigationSuffix valueArguments valueArgList valueArgument  primaryExpression collectionLiteral expressionList literalConstant stringLiteral lineStringLiteral lineStringContents multiLineStringLiteral multilineStringContents lineStringContent ifExpression ifBody elseExpression whenSubject whenExpression whenBody whenEntries whenEntry whenEntryResult whenConditions whenCondition jumpExpression assignmentAndOperator equalityOperator comparisonOperator additiveOperator multiplicativeOperator prefixUnaryOperator postfixUnaryOperator excl memberAccessOperator safeNav identifier optionalStatement optionalInitializer typeList typeArguments
 
 %union {
   struct TreeNode* node;
@@ -282,13 +282,13 @@ declaration
   ;
 
 classDeclaration
-  : classDeclarationHeader classBody                                    { $$ = make_tree_node(CLASSDECL, "class_declaration", 2, $1, $2);  currentNode = $$; }
-  | classDeclarationHeader                                              { $$ = $1;  currentNode = $$; }
+  : CLASS IDENTIFIER classDetails                                    { $$ = make_tree_node(CLASSDECL, "class_declaration", 2, $2, $3);  currentNode = $$; }
+  | CLASS IDENTIFIER                                              { $$ = make_tree_node(CLASSDECL_EMPTY, "class_declaration_empty", 1, $2);  currentNode = $$; }
   ;
 
-classDeclarationHeader
-  : CLASS IDENTIFIER classParameters                                    { $$ = make_tree_node(CLASSHEADER_PARAMS, "class_header_w_parameters", 3, $1, $2, $3);  currentNode = $$; }
-  | CLASS IDENTIFIER                                                    { $$ = make_tree_node(CLASSHEADER, "class_header", 2, $1, $2);  currentNode = $$; }
+classDetails
+  : classParameters classBody                                   { $$ = make_tree_node(CLASSBODY_PARAMS, "class_body_w_parameters", 2, $1, $2);  currentNode = $$; }
+  | classBody                                                  { $$ = make_tree_node(CLASSBODY, "class_body", 1, $1);  currentNode = $$; }
   ;
 
 classBody
@@ -309,12 +309,12 @@ classParameterList
   ;
 
 classParameter
-  : VAL IDENTIFIER COLON type ASSIGNMENT expression                     { $$ = make_tree_node(CLASSPARAM_VAL_ASSN, "val_class_parameter_w_assignment", 6, $1, $2, $3, $4, $5, $6);  currentNode = $$; }
-  | VAR IDENTIFIER COLON type ASSIGNMENT expression                     { $$ = make_tree_node(CLASSPARAM_VAR_ASSN, "var_class_parameter_w_assignment", 6, $1, $2, $3, $4, $5, $6);  currentNode = $$; }
-  | VAL IDENTIFIER COLON type                                           { $$ = make_tree_node(CLASSPARAM_VAL, "val_class_parameter", 4, $1, $2, $3, $4);  currentNode = $$; }
-  | VAR IDENTIFIER COLON type                                           { $$ = make_tree_node(CLASSPARAM_VAR, "var_class_parameter", 4, $1, $2, $3, $4);  currentNode = $$; }
-  | IDENTIFIER COLON type ASSIGNMENT expression                         { $$ = make_tree_node(CLASSPARAM_ASSN, "class_parameter_w_assignment", 5, $1, $2, $3, $4, $5);  currentNode = $$; }
-  | IDENTIFIER COLON type                                               { $$ = make_tree_node(CLASSPARAM, "class_parameter", 3, $1, $2, $3);  currentNode = $$; }
+  : VAL IDENTIFIER COLON type ASSIGNMENT expression                     { $$ = make_tree_node(CLASSPARAM_VAL_ASSN, "val_class_parameter_w_assignment", 3, $2, $4, $6);  currentNode = $$; }
+  | VAR IDENTIFIER COLON type ASSIGNMENT expression                     { $$ = make_tree_node(CLASSPARAM_VAR_ASSN, "var_class_parameter_w_assignment", 3, $2, $4, $6);  currentNode = $$; }
+  | VAL IDENTIFIER COLON type                                           { $$ = make_tree_node(CLASSPARAM_VAL, "val_class_parameter", 2, $2, $4);  currentNode = $$; }
+  | VAR IDENTIFIER COLON type                                           { $$ = make_tree_node(CLASSPARAM_VAR, "var_class_parameter", 2, $2, $4);  currentNode = $$; }
+  | IDENTIFIER COLON type ASSIGNMENT expression                         { $$ = make_tree_node(CLASSPARAM_ASSN, "class_parameter_w_assignment", 3, $1, $3, $5);  currentNode = $$; }
+  | IDENTIFIER COLON type                                               { $$ = make_tree_node(CLASSPARAM, "class_parameter", 2, $1, $3);  currentNode = $$; }
   ;
 
 classMemberDeclarations
@@ -339,13 +339,14 @@ functionValueParameter
   ;
 
 functionDeclaration
-  : functionHeader functionBody                                         { $$ = make_tree_node(FUNDECL, "function_declaration", 2, $1, $2);  currentNode = $$; }
-  | functionHeader                                                      { $$ = $1;  currentNode = $$; }
+  : FUN IDENTIFIER functionDetails                                         { $$ = make_tree_node(FUNDECL, "function_declaration", 2, $2, $3);  currentNode = $$; }
   ;
 
-functionHeader
-  : FUN IDENTIFIER functionValueParameters COLON type                   { $$ = make_tree_node(FUNHEADER_RETTYPE, "function_header_w_return_type", 5, $1, $2, $3, $4, $5);  currentNode = $$; }
-  | FUN IDENTIFIER functionValueParameters                              { $$ = make_tree_node(FUNHEADER, "function_header", 3, $1, $2, $3);  currentNode = $$; }
+functionDetails
+  : functionValueParameters COLON type functionBody                  { $$ = make_tree_node(FUNBODY_RETTYPE, "function_body_w_return_type", 3, $1, $3, $4);  currentNode = $$; }
+  | functionValueParameters functionBody                             { $$ = make_tree_node(FUNBODY, "function_body", 2, $1, $2);  currentNode = $$; }
+  | functionValueParameters COLON type                               { $$ = make_tree_node(FUNBODY_EMPTY_RETTYPE, "function_body_empty_w_return_type", 2, $1, $3); currentNode = $$; }
+  | functionValueParameters                                          { $$ = make_tree_node(FUNBODY_EMPTY, "function_body_empty", 1, $1); }
   ;
 
 functionBody
@@ -455,7 +456,7 @@ loopStatement
 
 forStatement
   : forHeader controlStructureBody                                      { $$ = make_tree_node(FOR_CSB, "for_statement", 2, $1, $2);  currentNode = $$; }
-  | forHeader                                                           { $$ = $1;  currentNode = $$; }
+  | forHeader                                                           { $$ = make_tree_node(FOR_EMPTY, "for_statement_empty", 1, $1);  currentNode = $$; }
   ;
 
 forHeader
