@@ -30,37 +30,42 @@ void printsyms(struct TreeNode* tree) {
 
 /** Creates a new symbol table and initializes to default values
  */
-SymbolTable make_sym_tab() {
+SymbolTable make_sym_tab(int bucketCount) {
     SymbolTable table = (SymbolTable)malloc(sizeof(struct sym_table));
     table->entryCount = 0;
     table->depth = 0;
     table->parent = NULL;
-    table->next = NULL;
     table->nextTable = NULL;
     table->children = NULL;
+    
+    table->bucketCount = bucketCount;
+    table->tbl = malloc(sizeof(SymbolTableEntry) * bucketCount);
     return table;
 }
 
 /** Adds a symbol to a table
  */
 void add_to_table(char* s, SymbolTable table) {
+    int index = hash(table, s);
     char* scpy = cpy(s);
     SymbolTableEntry entry = (SymbolTableEntry)malloc(sizeof(struct sym_table));
     entry->table = table;
     entry->s = scpy;
-    entry->next = table->next;
-    table->next = entry;
+    entry->next = table->tbl[index];
+    table->tbl[index] = entry;
     table->entryCount++;
 }
 
 /** Prints a symbol table recursively
  */
 void print_sym_table(SymbolTable table) {
-    SymbolTableEntry entry = table->next;
     printf("Table at depth %d with %d entries:\n", table->depth, table->entryCount);
-    while (entry != NULL) {
-        printsymbol(entry->s);
-        entry = entry->next;
+    for (int i = 0; i < table->bucketCount; i++) {
+        SymbolTableEntry entry = table->tbl[i];
+        while (entry != NULL) {
+            printsymbol(entry->s);
+            entry = entry->next;
+        }
     }
     if (table->children != NULL) {
         print_sym_table(table->children);
@@ -107,7 +112,7 @@ void populate_sym_tab(struct TreeNode* tree, SymbolTable table) {
         case WHENEXPR:
         case IFEXPR:
         case BLOCK:
-            SymbolTable newTable = make_sym_tab();
+            SymbolTable newTable = make_sym_tab(128);
             newTable->parent = table;
             newTable->depth = table->depth + 1;
             newTable->nextTable = table->children;
@@ -122,21 +127,37 @@ void populate_sym_tab(struct TreeNode* tree, SymbolTable table) {
 /** Outward-facing function to make the symbol tables from the AST
  */
 SymbolTable make_symbol_tables(struct TreeNode* tree) {
-    SymbolTable rootTable = make_sym_tab();
+    SymbolTable rootTable = make_sym_tab(128);
     populate_sym_tab(tree, rootTable);
     return rootTable;
+}
+
+/** Create the hash using the string and the symbol table
+ */
+int hash(SymbolTable st, char *s) {
+   register int h = 0;
+   register char c;
+   while ((c = *s++)) {
+      h += c & 0377;
+      h *= 37;
+      }
+   if (h < 0) h = -h;
+   return h % st->bucketCount;
 }
 
 /** Recursively frees memory used by symbol tables
  */
 void free_symbol_tables(SymbolTable table) {
-    SymbolTableEntry entry = table->next;
-    while (entry != NULL) {
-        free(entry->s);
-        SymbolTableEntry next = entry->next;
-        free(entry);
-        entry = next;
+    for (int i = 0; i < table->bucketCount; i++) {
+        SymbolTableEntry entry = table->tbl[i];
+        while (entry != NULL) {
+            free(entry->s);
+            SymbolTableEntry next = entry->next;
+            free(entry);
+            entry = next;
+        }
     }
+    free(table->tbl);
     if (table->children != NULL) {
         free_symbol_tables(table->children);
     }

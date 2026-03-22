@@ -27,7 +27,7 @@ int main(int argc, char** argv) {
 
     print_tree(root);
     SymbolTable table = make_symbol_tables(root);
-    printf("---Symbol tables---\n");
+    printf("---Symbol tables With Hashing---\n");
     print_sym_table(table);
 
     teardown();                                 // tear down lexer
