@@ -7,6 +7,8 @@
 
 extern char* cpy(char* str);
 
+int errorNum = 0;
+
 /** Prints a symbol's name
  */
 void printsymbol(char* s) {
@@ -46,6 +48,11 @@ SymbolTable make_sym_tab(int bucketCount) {
 /** Adds a symbol to a table
  */
 void add_to_table(char* s, SymbolTable table) {
+    if (lookup_current(table, s) != NULL) {
+        fprintf(stderr, "Error: redeclaration of variable '%s' at depth %d\n", s, table->depth);
+        errorNum = 1;
+        return;
+    }
     int index = hash(table, s);
     char* scpy = cpy(s);
     SymbolTableEntry entry = (SymbolTableEntry)malloc(sizeof(struct sym_table));
@@ -118,6 +125,16 @@ void populate_sym_tab(struct TreeNode* tree, SymbolTable table) {
             newTable->nextTable = table->children;
             table->children = newTable;
             table = newTable;
+            break;
+        case ASSN_ID:
+            struct TreeNode* idNode = tree->data.children[0];
+            if (strcmp(idNode->nodeType, "token") == 0 && idNode->data.token->category == IDENTIFIER) {
+                if (lookup_all(table, idNode->data.token->text) == NULL) {
+                    fprintf(stderr, "Error: undeclared variable %s\n", idNode->data.token->text);
+                    errorNum = 1;
+                }
+            break;
+            }
     }
     for (unsigned i = 0; i < tree->childCount; i++) {
         populate_sym_tab(tree->data.children[i], table);
@@ -143,6 +160,33 @@ int hash(SymbolTable st, char *s) {
       }
    if (h < 0) h = -h;
    return h % st->bucketCount;
+}
+
+/** Look up string in the current scope for redeclared variables
+*/
+SymbolTableEntry lookup_current(SymbolTable table, char* s) {
+    int index = hash(table, s);
+    SymbolTableEntry entry = table->tbl[index];
+    while (entry != NULL) {
+        if (strcmp(entry->s, s) == 0) {
+            return entry;
+        }
+        entry = entry->next;
+    }
+    return NULL;
+}
+
+/** Look up string in all scopes for undeclared variables */
+SymbolTableEntry lookup_all(SymbolTable table, char* s) {
+    SymbolTable t = table;
+    while(t != NULL) {
+        SymbolTableEntry found = lookup_current(t, s);
+        if (found != NULL) {
+            return found;
+        }
+        t = t->parent;
+    }
+    return NULL;
 }
 
 /** Recursively frees memory used by symbol tables

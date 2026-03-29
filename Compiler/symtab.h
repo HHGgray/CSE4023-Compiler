@@ -18,6 +18,8 @@ typedef struct sym_entry {
 } *SymbolTableEntry; // note: SymbolTableEntry is a pointer type
 
 SymbolTable make_symbol_tables(struct TreeNode* tree);
+SymbolTableEntry lookup_current(SymbolTable table, char* s);
+SymbolTableEntry lookup_all(SymbolTable, char* s);
 void print_sym_table(SymbolTable table);
 void free_symbol_tables(SymbolTable table);
 int hash(SymbolTable st, char *s);
