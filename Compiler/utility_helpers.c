@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include <stdarg.h>
     
 /** Copies a string to a new string of the same length and returns the copy
  *  Returned string must later be freed

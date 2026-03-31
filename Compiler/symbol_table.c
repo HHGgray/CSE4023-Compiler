@@ -6,13 +6,14 @@
 #include "symtab.h"
 
 extern char* cpy(char* str);
+extern char* concat(char* str1, char* str2);
 
-int errorNum = 0;
+int symtabErrorNum = 0;
 
 /** Prints a symbol's name
  */
 void printsymbol(char* s) {
-    printf("%s\n", s);
+    printf("    %s\n", s);
     fflush(stdout);
 }
 
@@ -50,7 +51,7 @@ SymbolTable make_sym_tab(int bucketCount) {
 void add_to_table(char* s, SymbolTable table) {
     if (lookup_current(table, s) != NULL) {
         fprintf(stderr, "Error: redeclaration of variable '%s' at depth %d\n", s, table->depth);
-        errorNum = 1;
+        symtabErrorNum += 1;
         return;
     }
     int index = hash(table, s);
@@ -63,10 +64,11 @@ void add_to_table(char* s, SymbolTable table) {
     table->entryCount++;
 }
 
-/** Prints a symbol table recursively
+/** Prints a single symbol table
+ * 
  */
-void print_sym_table(SymbolTable table) {
-    printf("Table at depth %d with %d entries:\n", table->depth, table->entryCount);
+void print_sym_table_single(SymbolTable table) {
+    printf("--- symbol table for: %s ---\n", table->scope_name);
     for (int i = 0; i < table->bucketCount; i++) {
         SymbolTableEntry entry = table->tbl[i];
         while (entry != NULL) {
@@ -74,6 +76,13 @@ void print_sym_table(SymbolTable table) {
             entry = entry->next;
         }
     }
+    printf("---\n");
+}
+
+/** Prints a symbol table recursively
+ */
+void print_sym_table(SymbolTable table) {
+    print_sym_table_single(table);
     if (table->children != NULL) {
         print_sym_table(table->children);
     }
@@ -82,71 +91,150 @@ void print_sym_table(SymbolTable table) {
     }
 }
 
+void print_sym_table_parents(SymbolTable table) {
+    printf("Symbol table parent chain: ");
+    while (table != NULL) {
+        print_sym_table_single(table);
+        table = table->parent;
+    }
+}
+
+SymbolTable make_child_table(SymbolTable parent, char* scope) {
+    SymbolTable child = make_sym_tab(128);
+    child->parent = parent;
+    child->depth = parent->depth + 1;
+    child->nextTable = parent->children;
+    child->scope_name = cpy(scope);
+    parent->children = child;
+    return child;
+}
+
 /** Traverses an AST recursively and adds symbols to symbol table structure
+ * @param scope a string representing the scope for the next table made
+ * @param newTable a flag indicating that any symbol found will be in a new symbol table
+ * @return the current symbol table (may have made a new one at this scope)
  */
-void populate_sym_tab(struct TreeNode* tree, SymbolTable table) {
-    if (tree->childCount <= 0) return; // if leaf is reached, done
+SymbolTable populate_sym_tab(struct TreeNode* tree, SymbolTable table, char* scope, bool newTable) {
+    if (tree->childCount <= 0) return table; // if leaf is reached, done
+    char* newScope = NULL; // scope for children
+    // bool nextNewTable = false;
     switch(tree->rule) {
-        // rules that indicate a symbol
+        // rules that indicate a symbol declaration
+        case FUNDECL:
+            // make a new table if we are in a new scope and see a symbol declaration
+            if (newTable) {
+                table = make_child_table(table, scope);
+            }
+            add_to_table(tree->data.children[0]->data.token->text, table); // fundecl should have an identifier as its first child
+            newScope = concat("fun ", tree->data.children[0]->data.token->text); // new scope = declared function
+            newTable = true;
+            break;
+        case CLASSDECL:
+            // make a new table if we are in a new scope and see a symbol declaration
+            if (newTable) {
+                table = make_child_table(table, scope);
+            }
+            add_to_table(tree->data.children[0]->data.token->text, table); // classdecl should have an identifier as its first child
+            newScope = concat("class ", tree->data.children[0]->data.token->text); // new scope = declared class
+            newTable = true;
+            break;
+        case CLASSDECL_EMPTY:
         case VARDECL:
         case FUNVALPARAM:
         case FUNVALPARAM_ASSN:
         case CLASSPARAM:
         case CLASSPARAM_ASSN:
-        case FUNDECL:
-        case CLASSDECL:
-        case CLASSDECL_EMPTY:
         case CLASSPARAM_VAL:
         case CLASSPARAM_VAR:
         case CLASSPARAM_VAL_ASSN:
         case CLASSPARAM_VAR_ASSN:
+            // make a new table if we are in a new scope and see a symbol declaration
+            if (newTable) {
+                table = make_child_table(table, scope);
+            }
+            newTable = false;
             add_to_table(tree->data.children[0]->data.token->text, table); // each rule should have an identifier as its first child
             break;
         // rules that indicate a new scope
-        case CLASSBODY:
-        case CLASSBODY_PARAMS:
-        case FUNBODY:
-        case FUNBODY_EMPTY:
-        case FUNBODY_RETTYPE:
-        case FUNBODY_EMPTY_RETTYPE:
         case FOR_CSB:
         case FOR_EMPTY:
+            newScope = concat(scope, " > for"); // create new scope string
+            newTable = true; // flag that we should make a new table if a new symbol is found
+            break;
         case WHILE_CSB:
         case WHILE_SEMI:
+            newScope = concat(scope, " > while");
+            newTable = true;
+            break;
         case DOWHILE_CSB:
         case DOWHILE:
+            newScope= concat(scope, " > do while");
+            newTable = true;
+            break;
         case WHENEXPR_WSUB:
         case WHENEXPR:
-        case IFEXPR:
-        case BLOCK:
-            SymbolTable newTable = make_sym_tab(128);
-            newTable->parent = table;
-            newTable->depth = table->depth + 1;
-            newTable->nextTable = table->children;
-            table->children = newTable;
-            table = newTable;
+            newScope = concat(scope, " > when");
+            newTable = true;
             break;
+        case IFEXPR:
+            newScope = concat(scope, " > if");
+            newTable = true;
+            break;
+        case BLOCK:
+            newScope = concat(scope, " > block");
+            newTable = true;
+            break;
+
         case ASSN_ID:
             struct TreeNode* idNode = tree->data.children[0];
             if (strcmp(idNode->nodeType, "token") == 0 && idNode->data.token->category == IDENTIFIER) {
                 if (lookup_all(table, idNode->data.token->text) == NULL) {
                     fprintf(stderr, "Error: undeclared variable %s\n", idNode->data.token->text);
-                    errorNum = 1;
+                    print_sym_table_parents(table);
+                    symtabErrorNum += 1;
                 }
             break;
             }
     }
+
+    bool sameScope = newScope == NULL; // if newScope is null, then the scope hasn't changed
+    if (sameScope) newScope = cpy(scope); // then pass along current scope name
+
+    // Recursive call on children
+    SymbolTable childTable = table;
     for (unsigned i = 0; i < tree->childCount; i++) {
-        populate_sym_tab(tree->data.children[i], table);
+        childTable = populate_sym_tab(tree->data.children[i], childTable, newScope, newTable); // childTable bc table only returns something different from current if it should be the parent's
+        // if we're waiting on a new table, child has one, and I'm not the one asking for it (parent should get it), set my table to the child one
+        if (newTable && childTable != NULL && sameScope) table = childTable;
     }
+
+    if (newScope != NULL) free(newScope);
+
+    return table;
+}
+
+void populate_k0_tab(SymbolTable table) {
+    add_to_table("Int", table);
+    add_to_table("Float", table);
+    add_to_table("Double", table);
+    add_to_table("Long", table);
+    add_to_table("Boolean", table);
+    add_to_table("Char", table);
+    add_to_table("String", table);
+    add_to_table("Array", table);
+    add_to_table("Function", table);
 }
 
 /** Outward-facing function to make the symbol tables from the AST
  */
 SymbolTable make_symbol_tables(struct TreeNode* tree) {
-    SymbolTable rootTable = make_sym_tab(128);
-    populate_sym_tab(tree, rootTable);
-    return rootTable;
+    SymbolTable k0Table = make_sym_tab(128);
+    k0Table->scope_name = cpy("language");
+    populate_k0_tab(k0Table);
+    SymbolTable rootTable = make_child_table(k0Table, "language");
+    rootTable->scope_name = cpy("global");
+    populate_sym_tab(tree, rootTable, "global", false);
+    return k0Table;
 }
 
 /** Create the hash using the string and the symbol table
@@ -207,6 +295,9 @@ void free_symbol_tables(SymbolTable table) {
     }
     if (table->nextTable != NULL) {
         free_symbol_tables(table->nextTable);
+    }
+    if (table->scope_name != NULL) {
+        free(table->scope_name);
     }
     free(table);
 }

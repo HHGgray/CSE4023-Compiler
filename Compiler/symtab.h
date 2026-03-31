@@ -1,10 +1,13 @@
 #ifndef SYMTAB_H
 #define SYMTAB_H
 
+#include <stdbool.h>
+
 typedef struct sym_table {
     int entryCount;                 // how many entries?
     int depth;                      // what is the depth of the scope?
     int bucketCount;                // how many buckets for the hash?
+    char* scope_name;               // what is the scope of this table?
     struct sym_table *parent;       // enclosing scope
     struct sym_table* nextTable;    // next sibling table
     struct sym_table* children;     // linked list of child tables
@@ -14,6 +17,7 @@ typedef struct sym_table {
 typedef struct sym_entry {
     SymbolTable table;      // which symbol table?
     char* s;                // symbol name
+    bool isConst;           // is this symbol const?
     struct sym_entry* next; // next entry in list
 } *SymbolTableEntry; // note: SymbolTableEntry is a pointer type
 

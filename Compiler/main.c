@@ -11,32 +11,61 @@ extern void print_tree(struct TreeNode*);
 extern void free_tree(struct TreeNode*);
 extern void printsyms(struct TreeNode*);
 
-extern int errorNum;
+extern int symtabErrorNum;
 
 int main(int argc, char** argv) {
+    // check command line args
+    bool didSetup = false;
+    bool tree = false;
+    bool symtab = false;
+    for (unsigned i = 1; i < argc; i++) {
+        if (argv[i][0] == '-') {
+            // is an option
+            if (strcmp(argv[i], "-tree") == 0) {
+                tree = true;
+            }
+            else if (strcmp(argv[i], "-symtab") == 0) {
+                symtab = true;
+            }
+            else {
+                fprintf(stderr, "Error: Invalid command option %s\n", argv[i]);
+            }
+        }
+        else {
+            // should be a filename
+            didSetup = setup(argv[i]);  // set up lexer
+            if (!didSetup) {
+                // lexer setup failed
+                fprintf(stderr, "Error: invalid filename\n");
+                return 1;
+            }
+        }
+    }
 
-    if (argc != 3) {
-        printf("Error: Compiler takes two arguments, -tree or -symtab and the filename to compile.\n");
+    if (!didSetup) {
+        // no filename arg was given
+        fprintf(stderr, "Error: no filename given\n");
         return 1;
     }
 
-    if (!setup(argv[2])) return 1;              // set up lexer; if fail, exit
-
     int code = yyparse();                       // lex & parse!
-    if (!check_ending_mode()) return 1;         // check for incomplete string/similar
-    printf("yyparse returned = %d\n", code);
+    if (!check_ending_mode()) {                 // check for incomplete string/similar
+        fprintf(stderr, "Error: Invalid scanner mode at end of parsing, did you forget to close a string?");
+        return 1;      
+    }    
     if (code == 1) return 2;
 
-    printf("Lexing & parsing completed!\n");
-    if (strcmp(argv[1], "-tree") == 0) {
+    if (tree) {
         print_tree(root);
     }
+
     SymbolTable table = make_symbol_tables(root);
-    if (strcmp(argv[1], "-symtab") == 0) {
-        if (errorNum == 0) {
-            printf("---Symbol tables With Hashing---\n");
-            print_sym_table(table);
-        }
+
+    if (symtab) {
+    print_sym_table(table);
+    }
+    if (symtabErrorNum == 0) {
+            printf("No errors in symbol table generation\n");
     }
 
     teardown();                                 // tear down lexer

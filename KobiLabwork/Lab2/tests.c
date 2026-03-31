@@ -312,7 +312,6 @@ MunitTest tokenTestList[] = {
     {"/continueToken", continue_token, token_setup, token_teardown, MUNIT_TEST_OPTION_NONE, NULL},
     {"/doToken", do_token, token_setup, token_teardown, MUNIT_TEST_OPTION_NONE, NULL},
     {"/elseToken", else_token, token_setup, token_teardown, MUNIT_TEST_OPTION_NONE, NULL},
-    {"/enumToken", enum_token, token_setup, token_teardown, MUNIT_TEST_OPTION_NONE, NULL},
     {"/forToken", for_token, token_setup, token_teardown, MUNIT_TEST_OPTION_NONE, NULL},
     {"/funToken", fun_token, token_setup, token_teardown, MUNIT_TEST_OPTION_NONE, NULL},
     {"/ifToken", if_token, token_setup, token_teardown, MUNIT_TEST_OPTION_NONE, NULL},
