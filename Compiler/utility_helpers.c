@@ -29,3 +29,12 @@ char* concat(char* str1, char* str2) {
     strcat(newstr, str2);
     return newstr;
 }
+
+void* safe_alloc(size_t size) {
+    void* ptr = malloc(size);
+    if (ptr == NULL) {
+        fprintf(stderr, "Out of memory for request of %ld bytes\n", size);
+        exit(4);
+    }
+    return ptr;
+}

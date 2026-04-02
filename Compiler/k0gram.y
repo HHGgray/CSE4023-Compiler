@@ -209,6 +209,7 @@
             }
         node->data.children = children;
         node->rule = rule;
+        node->symtab = NULL;
         node->nodeType = malloc(strlen(nodeType) + 1);
         strcpy(node->nodeType, nodeType); 
         return node;

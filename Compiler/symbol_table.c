@@ -115,9 +115,9 @@ SymbolTable make_child_table(SymbolTable parent, char* scope) {
  * @return the current symbol table (may have made a new one at this scope)
  */
 SymbolTable populate_sym_tab(struct TreeNode* tree, SymbolTable table, char* scope, bool newTable) {
+    tree->symtab = table;
     if (tree->childCount <= 0) return table; // if leaf is reached, done
     char* newScope = NULL; // scope for children
-    // bool nextNewTable = false;
     switch(tree->rule) {
         // rules that indicate a symbol declaration
         case FUNDECL:
@@ -205,7 +205,10 @@ SymbolTable populate_sym_tab(struct TreeNode* tree, SymbolTable table, char* sco
     for (unsigned i = 0; i < tree->childCount; i++) {
         childTable = populate_sym_tab(tree->data.children[i], childTable, newScope, newTable); // childTable bc table only returns something different from current if it should be the parent's
         // if we're waiting on a new table, child has one, and I'm not the one asking for it (parent should get it), set my table to the child one
-        if (newTable && childTable != NULL && sameScope) table = childTable;
+        if (newTable && childTable != NULL && sameScope) {
+            table = childTable;
+            tree->symtab = table;
+        }
     }
 
     if (newScope != NULL) free(newScope);
