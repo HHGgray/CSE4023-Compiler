@@ -4,6 +4,7 @@
 #include "tree_node.h"
 #include "k0gram.tab.h"
 #include "symtab.h"
+#include "type.h"
 
 extern char* cpy(char* str);
 extern char* concat(char* str1, char* str2);
@@ -15,6 +16,7 @@ int symtabErrorNum = 0;
 void printsymbol(char* s) {
     printf("    %s\n", s);
     fflush(stdout);
+    // TODO: print symbol type
 }
 
 /** Prints a list of identifiers found in the AST
@@ -48,20 +50,23 @@ SymbolTable make_sym_tab(int bucketCount) {
 
 /** Adds a symbol to a table
  */
-void add_to_table(char* s, SymbolTable table) {
+SymbolTableEntry add_to_table(char* s, SymbolTable table) {
     if (lookup_current(table, s) != NULL) {
         fprintf(stderr, "Error: redeclaration of variable '%s' at depth %d\n", s, table->depth);
         symtabErrorNum += 1;
-        return;
+        return NULL;
     }
     int index = hash(table, s);
     char* scpy = cpy(s);
     SymbolTableEntry entry = (SymbolTableEntry)malloc(sizeof(struct sym_table));
     entry->table = table;
     entry->s = scpy;
+    entry->type = NULL;
+    entry->isMutable = true;
     entry->next = table->tbl[index];
     table->tbl[index] = entry;
     table->entryCount++;
+    return entry;
 }
 
 /** Prints a single symbol table
@@ -91,6 +96,8 @@ void print_sym_table(SymbolTable table) {
     }
 }
 
+/** Prints a symbol table & all of its ancestors (full scope)
+ */
 void print_sym_table_parents(SymbolTable table) {
     printf("Symbol table parent chain: ");
     while (table != NULL) {
@@ -99,6 +106,8 @@ void print_sym_table_parents(SymbolTable table) {
     }
 }
 
+/** Makes a new table with a given parent & scope
+ */
 SymbolTable make_child_table(SymbolTable parent, char* scope) {
     SymbolTable child = make_sym_tab(128);
     child->parent = parent;
@@ -128,6 +137,8 @@ SymbolTable populate_sym_tab(struct TreeNode* tree, SymbolTable table, char* sco
             add_to_table(tree->data.children[0]->data.token->text, table); // fundecl should have an identifier as its first child
             newScope = concat("fun ", tree->data.children[0]->data.token->text); // new scope = declared function
             newTable = true;
+            // TODO: add function type info so that it's there when other type generation 
+            // this is currently implemented in type.c at type generation time
             break;
         case CLASSDECL:
             // make a new table if we are in a new scope and see a symbol declaration
@@ -137,6 +148,7 @@ SymbolTable populate_sym_tab(struct TreeNode* tree, SymbolTable table, char* sco
             add_to_table(tree->data.children[0]->data.token->text, table); // classdecl should have an identifier as its first child
             newScope = concat("class ", tree->data.children[0]->data.token->text); // new scope = declared class
             newTable = true;
+            // TODO: add class type info (similar to function)
             break;
         case CLASSDECL_EMPTY:
         case VARDECL:
@@ -154,6 +166,7 @@ SymbolTable populate_sym_tab(struct TreeNode* tree, SymbolTable table, char* sco
             }
             newTable = false;
             add_to_table(tree->data.children[0]->data.token->text, table); // each rule should have an identifier as its first child
+            tree->symtab = table;
             break;
         // rules that indicate a new scope
         case FOR_CSB:
@@ -217,7 +230,8 @@ SymbolTable populate_sym_tab(struct TreeNode* tree, SymbolTable table, char* sco
 }
 
 void populate_k0_tab(SymbolTable table) {
-    add_to_table("Int", table);
+    SymbolTableEntry intSym = add_to_table("Int", table);
+    intSym->type = int_classptr;
     add_to_table("Float", table);
     add_to_table("Double", table);
     add_to_table("Long", table);

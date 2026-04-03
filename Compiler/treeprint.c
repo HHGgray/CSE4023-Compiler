@@ -3,6 +3,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include "tree_node.h"
+#include "symtab.h"
 
 extern char* cpy(char* str);
 extern char* concat(char* str1, char* str2);

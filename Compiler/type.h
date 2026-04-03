@@ -14,6 +14,7 @@ typedef struct param {
 // members (fields)
 struct member {
     char* name;
+    bool isMutable;
     struct typeinfo* elemtype;
 };
 
@@ -59,5 +60,6 @@ char* get_typename(typeptr t);
 extern struct sym_table* global_table;
 
 extern char* typeName[];
+extern typeptr int_classptr;
 
 #endif

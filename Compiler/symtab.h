@@ -2,6 +2,7 @@
 #define SYMTAB_H
 
 #include <stdbool.h>
+#include "type.h"
 
 typedef struct sym_table {
     int entryCount;                 // how many entries?
@@ -10,7 +11,7 @@ typedef struct sym_table {
     char* scope_name;               // what is the scope of this table?
     struct sym_table *parent;       // enclosing scope
     struct sym_table* nextTable;    // next sibling table
-    struct sym_table* children;     // linked list of child tables
+    struct sym_table* children;     // linkedlist of child tables
     struct sym_entry **tbl;         // hash table buckets
 } *SymbolTable; // note: SymbolTable is a pointer type
 
@@ -18,7 +19,8 @@ typedef struct sym_entry {
     SymbolTable table;      // which symbol table?
     char* s;                // symbol name
     bool isMutable;           // is this symbol mutable?
-    struct sym_entry* next; // next entry in list
+    typeptr type;               // type of the symbol
+    struct sym_entry* next; // next entry in bucket
 } *SymbolTableEntry; // note: SymbolTableEntry is a pointer type
 
 SymbolTable make_symbol_tables(struct TreeNode* tree);

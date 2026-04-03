@@ -8,37 +8,48 @@
 
 extern void* safe_alloc(size_t size);
 extern char* cpy(char* str);
+extern char* concat(char* str1, char* str2);
 
-// built-in types
-struct typeinfo nothing_class;
+// --- built-in types ---
+// anything that is a class in kotlin, I am representing as such (i.e. Int is a class)
+// so an int is an object type of class Int
+// we are making global typeinfos for all the built-in types to save memory
+// if the user declares a class, the typeinfo will be created & stored in the symbol table
+
+// Nothing can be expanded to any type and means code failed... I think
+// Nothing? is the type of null; every T? object can be a T or a Nothing?
+struct typeinfo nothing_class; // declare to create memory location in .data section
 const typeptr nothing_typeptr = &(struct typeinfo){ OBJ_TYPE, {.obj = {&nothing_class, true}} };
-const typeptr null_typeptr = &(struct typeinfo){OBJ_TYPE, {.obj={&nothing_class, false}}};
+const typeptr null_typeptr = &(struct typeinfo){OBJ_TYPE, {.obj={&nothing_class, false}}}; // type of Nothing? objects aka null
 struct typeinfo nothing_class = { CLASS_TYPE, {.class = {"Nothing", NULL, nothing_typeptr, null_typeptr}} };
 
 struct typeinfo int_class;
-const typeptr int_typeptr = { OBJ_TYPE, {.obj = {&int_class, false}} };
-const typeptr int_n_typeptr = {OBJ_TYPE, {.obj = {&int_class, true}}};
+const typeptr int_typeptr = &(struct typeinfo){ OBJ_TYPE, {.obj = {&int_class, false}} }; // type of Int objects
+const typeptr int_n_typeptr = &(struct typeinfo){OBJ_TYPE, {.obj = {&int_class, true}}}; // type of Int? objects
 struct typeinfo int_class = {CLASS_TYPE, {.class = {"Int", NULL, int_typeptr, int_n_typeptr}}};
+typeptr int_classptr = &int_class;
 
+// unit is kotlin's void equivalent (returned by functions w no return type)
+// should only have one object of type unit (in code gen, make during setup?)
 struct typeinfo unit_class;
-const typeptr unit_typeptr = { OBJ_TYPE, {.obj = {&unit_class, false}} };
+const typeptr unit_typeptr = &(struct typeinfo){ OBJ_TYPE, {.obj = {&unit_class, false}} };
+const typeptr unit_n_typeptr = &(struct typeinfo){ OBJ_TYPE, {.obj = {&unit_class, true}}};
+struct typeinfo unit_class = { CLASS_TYPE, {.class = {"Unit", NULL, unit_typeptr, unit_n_typeptr}}};
 
 // TODO: add builtins:
-// struct typeinfo double_type = { DOUBLE_TYPE };
-// struct typeinfo bool_type = { BOOL_TYPE };
-// struct typeinfo char_type = { CHAR_TYPE }; 
-
-struct typeinfo unit_type = { OBJ_TYPE };
-
-// typeptr double_typeptr = &double_type;
-// typeptr bool_typeptr = &bool_type;
-// typeptr char_typeptr = &char_type;
-typeptr unit_typeptr = &unit_type;
+// long
+// float & double
+// bool
+// char
+// string
+// array (size and element type should be nonmutable members?)
+// any (look at kotlin reference for more details)
+// more I'm forgetting?
 
 char* typeName[] = {
-    "Object"
+    "Object",
     "Function",
-    "Class"
+    "Class",
 };
 
 typeptr make_type(int base) {
@@ -65,7 +76,8 @@ typeptr make_functype(struct TreeNode* funcDetails, struct sym_table* st) {
     // Get return type
     if (funcDetails->rule == FUNBODY_RETTYPE || funcDetails->rule == FUNBODY_EMPTY_RETTYPE) {
         struct TreeNode* retType = funcDetails->data.children[1];
-        rv->info.func.retType = retType->type;
+        rv->info.func.retType = retType->type->info.class.objectType;
+        // TODO: check for nullable & get nullable object type if so
     }
     else {
         rv->info.func.retType = unit_typeptr;
@@ -103,6 +115,7 @@ typeptr make_classtype(struct TreeNode* params, struct TreeNode* body) {
     typeptr rv = make_type(CLASS_TYPE);
     if (rv == NULL) return NULL;
     // TODO: fill in members (including constructor if exists) by traversing subtrees
+    // also, make object types for this class
     return rv;
 }
 
@@ -112,7 +125,7 @@ typeptr make_classtype(struct TreeNode* params, struct TreeNode* body) {
 char* get_typename(typeptr t) {
     char* typename;
     if (!t) {
-        typename = cpy("(NULL)");
+        typename = cpy("no type");
     }
     else if (t->basetype <= TYPE_THRESHOLD || t->basetype >= TYPE_END_THRESHOLD) {
         typename = cpy("BOGUS");
@@ -132,6 +145,15 @@ char* get_typename(typeptr t) {
         strncat(typename, retTypeName, 30);
         free(retTypeName);
     }
+    else if (t->basetype == OBJ_TYPE) {
+        char* classname = t->info.obj.class->info.class.name;
+        if (t->info.obj.isNullable) {
+            typename = concat(classname, "?");
+        }
+        else {
+            typename = cpy(classname);
+        }
+    }
     else typename = cpy(typeName[t->basetype - TYPE_THRESHOLD - 1]);
     return typename;
 }
@@ -146,31 +168,92 @@ void populate_types(struct TreeNode* tree) {
         populate_types(tree->data.children[i]);
     }
 
+    SymbolTableEntry sym;
+
     switch(tree->rule) {
-        // case IntegerLiteral:
-        //     tree->type = 
-        //     break;
+        case IntegerLiteral:
+            tree->type = int_typeptr;
+            break;
+        // literal types (need builtins added):
         // case CharacterLiteral:
-        //     tree->type = get_type(CHAR_TYPE);
-        //     break;
+        //     // char type
         // case RealLiteral:
         //     if (tree->data.token->text[strlen(tree->data.token->text)-1] == 'f') {
-        //         tree->type = get_type(FLOAT_TYPE);
+        //         // float type
         //     }
         //     else {
-        //         tree->type = get_type(DOUBLE_TYPE);
+        //         // double type
         //     }
         //     break;
         // case BooleanLiteral:
-        //     tree->type = get_type(BOOL_TYPE);
-        //     break;
+        //     // boolean type
         // case STR_EMPTY:
         // case STR_LIST:
-        //     tree->type = get_type(STRING_TYPE);
-        //     break;
-        case FUNDECL:
-            tree->data.children[0]->type = make_functype(tree->data.children[1], tree->data.children[1]->symtab); // setting ID type
-            // TODO: add type to ID symbol table entry
+        //     // string type
+        case FUNVALPARAM:
+        case FUNVALPARAM_ASSN:
+            if (tree->data.children[1]->rule == NTYPE_USER || tree->data.children[1]->rule == NTYPE_PAREN) {
+                tree->type = tree->data.children[1]->type->info.class.nullableObjectType;
+            }
+            else {
+                tree->type = tree->data.children[1]->type->info.class.objectType;
+            }
+            tree->data.children[0]->type = tree->type;
+            sym = lookup_all(tree->symtab, tree->data.children[0]->data.token->text);
+            sym->type = tree->type;
             break;
+        case FUNCALL:
+            if (tree->data.children[0]->rule == IDENTIFIER) {
+                sym = lookup_all(tree->data.children[0]->symtab, tree->data.children[0]->data.token->text);
+                if (!sym) {
+                    // error
+                    break;
+                }
+                tree->data.children[0]->type = sym->type;
+                // need type check: function
+                tree->type = sym->type->info.func.retType;
+                // need check: function is defined
+            }
+            else {
+                // deal with method calls on objects
+            }
+            break;
+        case ASSN_ID:
+            sym = lookup_all(tree->symtab, tree->data.children[0]->data.token->text);
+            if (!sym || !sym->isMutable) {
+                // error
+                break;
+            }
+            tree->data.children[0]->type = sym->type;
+            break;
+        case NTYPE_USER:
+        case TYPE_USER:
+            sym = lookup_all(tree->symtab, tree->data.children[0]->data.token->text);
+            // need type check: class
+            tree->type = sym->type;
+            break;
+        // case TYPE_USER_ARGS: // need to handle generic type info
+        case VARDECL:
+            if (tree->data.children[1]->rule == NTYPE_USER || tree->data.children[1]->rule == NTYPE_PAREN) {
+                tree->data.children[0]->type = tree->data.children[1]->type->info.class.nullableObjectType;
+            }
+            else {
+                tree->data.children[0]->type = tree->data.children[1]->type->info.class.objectType;
+            }
+            sym = lookup_all(tree->symtab, tree->data.children[0]->data.token->text);
+            sym->type = tree->data.children[0]->type;
+            break;
+        case FUNDECL:
+            // we should actually do this during symbol table generation so that functions don't need to be declared before they can be used
+            // because I think that's how kotlin works
+            // and same for classes
+            // but we will have to then handle that children won't have type yet
+            // probably not important for lab 7
+            tree->data.children[0]->type = make_functype(tree->data.children[1], tree->data.children[1]->symtab); // setting ID type
+            sym = lookup_all(tree->symtab, tree->data.children[0]->data.token->text);
+            sym->type = tree->data.children[0]->type;
+            break;
+        // TODO: add whatever other rules need types!
+        // don't forget to set val-declared symbols unmutable
     }
 }
