@@ -17,7 +17,7 @@ typedef struct sym_table {
 typedef struct sym_entry {
     SymbolTable table;      // which symbol table?
     char* s;                // symbol name
-    bool isConst;           // is this symbol const?
+    bool isMutable;           // is this symbol mutable?
     struct sym_entry* next; // next entry in list
 } *SymbolTableEntry; // note: SymbolTableEntry is a pointer type
 

@@ -10,6 +10,7 @@ extern struct TreeNode* root;
 extern void print_tree(struct TreeNode*);
 extern void free_tree(struct TreeNode*);
 extern void printsyms(struct TreeNode*);
+extern void populate_types(struct TreeNode*);
 
 extern int symtabErrorNum;
 
@@ -55,11 +56,13 @@ int main(int argc, char** argv) {
     }    
     if (code == 1) return 2;
 
+    SymbolTable table = make_symbol_tables(root);
+
+    populate_types(root);
+
     if (tree) {
         print_tree(root);
     }
-
-    SymbolTable table = make_symbol_tables(root);
 
     if (symtab) {
     print_sym_table(table);

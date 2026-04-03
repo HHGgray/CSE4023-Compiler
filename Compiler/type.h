@@ -20,26 +20,19 @@ struct member {
 // --- base types ---
 enum Type {
     TYPE_THRESHOLD = 999999,
-    NOTHING_TYPE,
-    INT_TYPE,
-    LONG_TYPE,
-    FLOAT_TYPE,
-    DOUBLE_TYPE,
-    BOOL_TYPE,
-    CHAR_TYPE,
-    STRING_TYPE,
-    ARRAY_TYPE,
+    OBJ_TYPE,
     FUNC_TYPE,
     CLASS_TYPE,
-    ANY_TYPE,
-    UNIT_TYPE,
     TYPE_END_THRESHOLD
 };
 
 typedef struct typeinfo {
     int basetype;
-    bool isNullable;
     union {
+        struct objinfo {
+            struct typeinfo* class;
+            bool isNullable;
+        }obj;
         struct funcinfo {
             char* name;
             int defined;
@@ -50,34 +43,20 @@ typedef struct typeinfo {
         }func;
         struct classinfo {
             char* name;
-            struct sym_table* st;
             struct member** members; // members including fields & methods
+            struct typeinfo* objectType;
+            struct typeinfo* nullableObjectType;
         }class;
-        struct arrayinfo {
-            int size; // -1 for unspecified
-            struct typeinfo* elemtype;
-        }arr;
     }info;
 }*typeptr;
 
 // --- type constructors ---
 typeptr make_type(int);
 typeptr make_functype(struct TreeNode* funcDetails, struct sym_table* st);
-typeptr make_arrtype(struct TreeNode* size, struct TreeNode* elemType);
-typeptr make_classtype(struct TreeNode* params, struct TreeNode* body, struct sym_table* st);
+typeptr make_classtype(struct TreeNode* params, struct TreeNode* body);
 char* get_typename(typeptr t);
 
 extern struct sym_table* global_table;
-extern typeptr int_typeptr;
-extern typeptr long_typeptr;
-extern typeptr float_typeptr;
-extern typeptr double_typeptr;
-extern typeptr char_typeptr;
-extern typeptr bool_typeptr;
-extern typeptr string_typeptr;
-extern typeptr nothing_typeptr;
-extern typeptr any_typeptr;
-extern typeptr unit_typeptr;
 
 extern char* typeName[];
 
