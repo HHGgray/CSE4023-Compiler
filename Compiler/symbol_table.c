@@ -13,10 +13,15 @@ int symtabErrorNum = 0;
 
 /** Prints a symbol's name
  */
-void printsymbol(char* s) {
-    printf("    %s\n", s);
+void printsymbol(SymbolTableEntry entry) {
+    printf("    %s", entry->s);
+    if (entry->type != NULL) {
+        char* tname = get_typename(entry->type);
+        printf(" : %s", tname);
+        free(tname);
+    }
+    printf("\n");
     fflush(stdout);
-    // TODO: print symbol type
 }
 
 /** Prints a list of identifiers found in the AST
@@ -24,7 +29,8 @@ void printsymbol(char* s) {
 void printsyms(struct TreeNode* tree) {
     if (strcmp(tree->nodeType,"token") == 0) {
         if (tree->data.token->category == IDENTIFIER) {
-            printsymbol(tree->data.token->text);
+            SymbolTableEntry entry = lookup_all(tree->symtab, tree->data.token->text);
+            printsymbol(entry);
         }
         return;
     }
@@ -77,7 +83,7 @@ void print_sym_table_single(SymbolTable table) {
     for (int i = 0; i < table->bucketCount; i++) {
         SymbolTableEntry entry = table->tbl[i];
         while (entry != NULL) {
-            printsymbol(entry->s);
+            printsymbol(entry);
             entry = entry->next;
         }
     }
@@ -134,9 +140,13 @@ SymbolTable populate_sym_tab(struct TreeNode* tree, SymbolTable table, char* sco
             if (newTable) {
                 table = make_child_table(table, scope);
             }
-            add_to_table(tree->data.children[0]->data.token->text, table); // fundecl should have an identifier as its first child
+            SymbolTableEntry e = add_to_table(tree->data.children[0]->data.token->text, table); // fundecl should have an identifier as its first child
             newScope = concat("fun ", tree->data.children[0]->data.token->text); // new scope = declared function
             newTable = true;
+
+            if (e != NULL) {
+                e->type = make_functype(tree->data.children[1], table);
+            }
             // TODO: add function type info so that it's there when other type generation 
             // this is currently implemented in type.c at type generation time
             break;
@@ -145,9 +155,15 @@ SymbolTable populate_sym_tab(struct TreeNode* tree, SymbolTable table, char* sco
             if (newTable) {
                 table = make_child_table(table, scope);
             }
-            add_to_table(tree->data.children[0]->data.token->text, table); // classdecl should have an identifier as its first child
+            SymbolTableEntry e2 = add_to_table(tree->data.children[0]->data.token->text, table); // classdecl should have an identifier as its first child
             newScope = concat("class ", tree->data.children[0]->data.token->text); // new scope = declared class
             newTable = true;
+
+            if (e2 != NULL) {
+                typeptr classType = make_classtype(tree->data.children[1], tree->data.children[2]);
+                classType->info.class.name = cpy(tree->data.children[0]->data.token->text);
+                e2->type = classType;
+            }
             // TODO: add class type info (similar to function)
             break;
         case CLASSDECL_EMPTY:
@@ -232,13 +248,20 @@ SymbolTable populate_sym_tab(struct TreeNode* tree, SymbolTable table, char* sco
 void populate_k0_tab(SymbolTable table) {
     SymbolTableEntry intSym = add_to_table("Int", table);
     intSym->type = int_classptr;
-    add_to_table("Float", table);
-    add_to_table("Double", table);
-    add_to_table("Long", table);
-    add_to_table("Boolean", table);
-    add_to_table("Char", table);
-    add_to_table("String", table);
-    add_to_table("Array", table);
+    SymbolTableEntry floatSym = add_to_table("Float", table);
+    floatSym->type = float_classptr;
+    SymbolTableEntry doubleSym = add_to_table("Double", table);
+    doubleSym->type = double_classptr;
+    SymbolTableEntry longSym = add_to_table("Long", table);
+    longSym->type = long_classptr;
+    SymbolTableEntry boolSym = add_to_table("Boolean", table);
+    boolSym->type = bool_classptr;
+    SymbolTableEntry charSym = add_to_table("Char", table);
+    charSym->type = char_classptr;
+    SymbolTableEntry stringSym = add_to_table("String", table);
+    stringSym->type = string_classptr;
+    SymbolTableEntry arraySym = add_to_table("Array", table);
+    arraySym->type = array_classptr;
     add_to_table("Function", table);
 }
 

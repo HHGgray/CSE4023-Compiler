@@ -61,5 +61,12 @@ extern struct sym_table* global_table;
 
 extern char* typeName[];
 extern typeptr int_classptr;
+extern typeptr long_classptr;
+extern typeptr float_classptr;
+extern typeptr double_classptr;
+extern typeptr char_classptr;
+extern typeptr string_classptr;
+extern typeptr bool_classptr;
+extern typeptr array_classptr;
 
 #endif

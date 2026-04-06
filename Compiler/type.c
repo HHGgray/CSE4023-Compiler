@@ -36,6 +36,54 @@ const typeptr unit_typeptr = &(struct typeinfo){ OBJ_TYPE, {.obj = {&unit_class,
 const typeptr unit_n_typeptr = &(struct typeinfo){ OBJ_TYPE, {.obj = {&unit_class, true}}};
 struct typeinfo unit_class = { CLASS_TYPE, {.class = {"Unit", NULL, unit_typeptr, unit_n_typeptr}}};
 
+struct typeinfo long_class;
+const typeptr long_typeptr = &(struct typeinfo){ OBJ_TYPE, {.obj = {&long_class, false}} }; // type of Long objects
+const typeptr long_n_typeptr = &(struct typeinfo){OBJ_TYPE, {.obj = {&long_class, true}}}; // type of Long? objects
+struct typeinfo long_class = {CLASS_TYPE, {.class = {"Long", NULL, long_typeptr, long_n_typeptr}}};
+typeptr long_classptr = &long_class;
+
+struct typeinfo float_class;
+const typeptr float_typeptr = &(struct typeinfo){ OBJ_TYPE, {.obj = {&float_class, false}} }; // type of Float objects
+const typeptr float_n_typeptr = &(struct typeinfo){OBJ_TYPE, {.obj = {&float_class, true}}}; // type of Float? objects
+struct typeinfo float_class = {CLASS_TYPE, {.class = {"Float", NULL, float_typeptr, float_n_typeptr}}};
+typeptr float_classptr = &float_class;
+
+struct typeinfo double_class;
+const typeptr double_typeptr = &(struct typeinfo){ OBJ_TYPE, {.obj = {&double_class, false}} }; // type of Double objects
+const typeptr double_n_typeptr = &(struct typeinfo){OBJ_TYPE, {.obj = {&double_class, true}}}; // type of Double? objects
+struct typeinfo double_class = {CLASS_TYPE, {.class = {"Double", NULL, double_typeptr, double_n_typeptr}}};
+typeptr double_classptr = &double_class;
+
+struct typeinfo bool_class;
+const typeptr bool_typeptr = &(struct typeinfo){ OBJ_TYPE, {.obj = {&bool_class, false}} }; // type of bool objects
+const typeptr bool_n_typeptr = &(struct typeinfo){OBJ_TYPE, {.obj = {&bool_class, true}}}; // type of bool? objects
+struct typeinfo bool_class = {CLASS_TYPE, {.class = {"Boolean", NULL, bool_typeptr, bool_n_typeptr}}};
+typeptr bool_classptr = &bool_class;
+
+struct typeinfo char_class;
+const typeptr char_typeptr = &(struct typeinfo){ OBJ_TYPE, {.obj = {&char_class, false}} }; // type of char objects
+const typeptr char_n_typeptr = &(struct typeinfo){OBJ_TYPE, {.obj = {&char_class, true}}}; // type of char? objects
+struct typeinfo char_class = {CLASS_TYPE, {.class = {"Char", NULL, char_typeptr, char_n_typeptr}}};
+typeptr char_classptr = &char_class;
+
+struct typeinfo string_class;
+const typeptr string_typeptr = &(struct typeinfo){ OBJ_TYPE, {.obj = {&string_class, false}} }; // type of string objects
+const typeptr string_n_typeptr = &(struct typeinfo){OBJ_TYPE, {.obj = {&string_class, true}}}; // type of string? objects
+struct typeinfo string_class = {CLASS_TYPE, {.class = {"String", NULL, string_typeptr, string_n_typeptr}}};
+typeptr string_classptr = &string_class;
+
+struct typeinfo array_class;
+const typeptr array_typeptr = &(struct typeinfo){ OBJ_TYPE, {.obj = {&array_class, false}} }; // type of array objects
+const typeptr array_n_typeptr = &(struct typeinfo){OBJ_TYPE, {.obj = {&array_class, true}}}; // type of array? objects
+struct typeinfo array_class = {CLASS_TYPE, {.class = {"Array", NULL, array_typeptr, array_n_typeptr}}};
+typeptr array_classptr = &array_class;
+
+struct typeinfo any_class;
+const typeptr any_typeptr = &(struct typeinfo){ OBJ_TYPE, {.obj = {&any_class, false}} }; // type of any objects
+const typeptr any_n_typeptr = &(struct typeinfo){OBJ_TYPE, {.obj = {&any_class, true}}}; // type of any? objects
+struct typeinfo any_class = {CLASS_TYPE, {.class = {"Any", NULL, any_typeptr, any_n_typeptr}}};
+typeptr any_classptr = &any_class;
+
 // TODO: add builtins:
 // long
 // float & double
@@ -76,7 +124,15 @@ typeptr make_functype(struct TreeNode* funcDetails, struct sym_table* st) {
     // Get return type
     if (funcDetails->rule == FUNBODY_RETTYPE || funcDetails->rule == FUNBODY_EMPTY_RETTYPE) {
         struct TreeNode* retType = funcDetails->data.children[1];
-        rv->info.func.retType = retType->type->info.class.objectType;
+        if (retType->type == NULL) {
+            rv->info.func.retType = NULL;
+        } else {
+            if (retType->rule == NTYPE_USER || retType->rule == NTYPE_PAREN) {
+                rv->info.func.retType = retType->type->info.class.nullableObjectType;
+            } else  {
+                rv->info.func.retType = retType->type->info.class.objectType;
+            }
+        }
         // TODO: check for nullable & get nullable object type if so
     }
     else {
@@ -114,6 +170,37 @@ typeptr make_functype(struct TreeNode* funcDetails, struct sym_table* st) {
 typeptr make_classtype(struct TreeNode* params, struct TreeNode* body) {
     typeptr rv = make_type(CLASS_TYPE);
     if (rv == NULL) return NULL;
+
+    typeptr obj = make_type(OBJ_TYPE);
+    obj->info.obj.class = rv;
+    obj->info.obj.isNullable = false;
+
+    typeptr nullobj = make_type(OBJ_TYPE);
+    nullobj->info.obj.class = rv;
+    nullobj->info.obj.isNullable = true;
+
+    rv->info.class.objectType = obj;
+    rv->info.class.nullableObjectType = nullobj;
+
+    rv->info.class.members = malloc(sizeof(struct member*) * body->childCount);
+    for (int i = 0; i < body->childCount; i++) {
+        struct TreeNode* child = body->data.children[i];
+        if (child->rule == VARDECL) {
+            struct member* m = malloc(sizeof(struct member));
+            m->name = cpy(child->data.children[0]->data.token->text);
+            m->isMutable = (strcmp(child->data.children[0]->data.token->text, "var") == 0);
+            m->elemtype = child->data.children[1]->type;
+            rv->info.class.members[i] = m;
+        } else if (child->rule == FUNDECL) {
+            struct member* m = malloc(sizeof(struct member));
+            m->name = cpy(child->data.children[0]->data.token->text);
+            m->isMutable = false;
+            m->elemtype = make_functype(child->data.children[1], NULL);
+            rv->info.class.members[i] = m;
+        } else {
+            rv->info.class.members[i] = NULL;
+        }
+    }
     // TODO: fill in members (including constructor if exists) by traversing subtrees
     // also, make object types for this class
     return rv;
@@ -175,21 +262,23 @@ void populate_types(struct TreeNode* tree) {
             tree->type = int_typeptr;
             break;
         // literal types (need builtins added):
-        // case CharacterLiteral:
-        //     // char type
-        // case RealLiteral:
-        //     if (tree->data.token->text[strlen(tree->data.token->text)-1] == 'f') {
-        //         // float type
-        //     }
-        //     else {
-        //         // double type
-        //     }
-        //     break;
-        // case BooleanLiteral:
-        //     // boolean type
-        // case STR_EMPTY:
-        // case STR_LIST:
-        //     // string type
+        case CharacterLiteral:
+            tree->type = char_typeptr;
+            break;
+        case RealLiteral:
+            if (tree->data.token->text[strlen(tree->data.token->text)-1] == 'f') {
+                tree->type = float_typeptr;
+            } else {
+                tree->type = double_typeptr;
+            }
+            break;
+        case BooleanLiteral:
+            tree->type = bool_typeptr;
+            break;
+        case STR_EMPTY:
+        case STR_LIST:
+            tree->type = string_typeptr;
+            break;
         case FUNVALPARAM:
         case FUNVALPARAM_ASSN:
             if (tree->data.children[1]->rule == NTYPE_USER || tree->data.children[1]->rule == NTYPE_PAREN) {
@@ -252,6 +341,16 @@ void populate_types(struct TreeNode* tree) {
             tree->data.children[0]->type = make_functype(tree->data.children[1], tree->data.children[1]->symtab); // setting ID type
             sym = lookup_all(tree->symtab, tree->data.children[0]->data.token->text);
             sym->type = tree->data.children[0]->type;
+            break;
+        case EQEQ:
+        case EXCL_EQ:
+        case LANGLE:
+        case RANGLE:
+        case LE:
+        case GE:
+        case DISJ:
+        case CONJ:
+            tree->type = bool_typeptr;
             break;
         // TODO: add whatever other rules need types!
         // don't forget to set val-declared symbols unmutable
