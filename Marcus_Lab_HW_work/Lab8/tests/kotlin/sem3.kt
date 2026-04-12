@@ -1,0 +1,1 @@
+value class a(val x: Int, val y: Int)

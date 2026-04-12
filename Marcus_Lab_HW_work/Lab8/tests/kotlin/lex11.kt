@@ -1,0 +1,1 @@
+infix fun Int.a(): Int {}
