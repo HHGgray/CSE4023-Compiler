@@ -32,6 +32,7 @@ typedef struct typeinfo {
     union {
         struct objinfo {
             struct typeinfo* class;
+            struct typeinfo** typeArgs;
             bool isNullable;
         }obj;
         struct funcinfo {
@@ -44,7 +45,9 @@ typedef struct typeinfo {
         }func;
         struct classinfo {
             char* name;
-            struct member** members; // members including fields & methods
+            int nMembers; // number of members
+            struct member* members; // member array including fields & methods
+            int nTypeArgs; // number of type arguments (e.g. 1 for Array)
             struct typeinfo* objectType;
             struct typeinfo* nullableObjectType;
         }class;
@@ -55,6 +58,7 @@ typedef struct typeinfo {
 typeptr make_type(int);
 typeptr make_functype(struct TreeNode* funcDetails, struct sym_table* st);
 typeptr make_classtype(struct TreeNode* params, struct TreeNode* body);
+typeptr make_generictype(struct TreeNode* objectDef);
 char* get_typename(typeptr t);
 
 extern struct sym_table* global_table;

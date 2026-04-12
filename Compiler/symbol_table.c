@@ -14,10 +14,19 @@ int symtabErrorNum = 0;
 /** Prints a symbol's name
  */
 void printsymbol(SymbolTableEntry entry) {
-    printf("    %s", entry->s);
-    if (entry->type != NULL) {
+    if (entry->type == NULL) {
+        printf("%s : no type", entry->s);
+    }
+    else {
+        if (entry->type->basetype == OBJ_TYPE) {
+            char* mut = (entry->isMutable)? "var" : "val";
+            printf("%s ", mut);
+        }
+        else if (entry->type->basetype == FUNC_TYPE) {
+            printf("fun ");
+        }
         char* tname = get_typename(entry->type);
-        printf(" : %s", tname);
+        printf("%s : %s", entry->s, tname);
         free(tname);
     }
     printf("\n");
@@ -139,14 +148,16 @@ SymbolTable populate_sym_tab(struct TreeNode* tree, SymbolTable table, char* sco
             // make a new table if we are in a new scope and see a symbol declaration
             if (newTable) {
                 table = make_child_table(table, scope);
+                newTable = false;
+                tree->symtab = table;
             }
             SymbolTableEntry e = add_to_table(tree->data.children[0]->data.token->text, table); // fundecl should have an identifier as its first child
             newScope = concat("fun ", tree->data.children[0]->data.token->text); // new scope = declared function
             newTable = true;
 
-            if (e != NULL) {
-                e->type = make_functype(tree->data.children[1], table);
-            }
+            // if (e != NULL) {
+            //     e->type = make_functype(tree->data.children[1], table);
+            // }
             // TODO: add function type info so that it's there when other type generation 
             // this is currently implemented in type.c at type generation time
             break;
@@ -154,33 +165,37 @@ SymbolTable populate_sym_tab(struct TreeNode* tree, SymbolTable table, char* sco
             // make a new table if we are in a new scope and see a symbol declaration
             if (newTable) {
                 table = make_child_table(table, scope);
+                newTable = false;
+                tree->symtab = table;
             }
             SymbolTableEntry e2 = add_to_table(tree->data.children[0]->data.token->text, table); // classdecl should have an identifier as its first child
             newScope = concat("class ", tree->data.children[0]->data.token->text); // new scope = declared class
             newTable = true;
 
-            if (e2 != NULL) {
-                typeptr classType = make_classtype(tree->data.children[1], tree->data.children[2]);
-                classType->info.class.name = cpy(tree->data.children[0]->data.token->text);
-                e2->type = classType;
-            }
+            // if (e2 != NULL) {
+            //     typeptr classType = make_classtype(tree->data.children[1], tree->data.children[2]);
+            //     classType->info.class.name = cpy(tree->data.children[0]->data.token->text);
+            //     e2->type = classType;
+            // }
             // TODO: add class type info (similar to function)
             break;
-        case CLASSDECL_EMPTY:
-        case VARDECL:
+        case CLASSPARAM_VAL:
+        case CLASSPARAM_VAL_ASSN:
         case FUNVALPARAM:
         case FUNVALPARAM_ASSN:
         case CLASSPARAM:
         case CLASSPARAM_ASSN:
-        case CLASSPARAM_VAL:
+        case WHENSUB_VAL:
+        case CLASSDECL_EMPTY:
+        case VARDECL:
         case CLASSPARAM_VAR:
-        case CLASSPARAM_VAL_ASSN:
         case CLASSPARAM_VAR_ASSN:
             // make a new table if we are in a new scope and see a symbol declaration
             if (newTable) {
                 table = make_child_table(table, scope);
+                newTable = false;
+                tree->symtab = table;
             }
-            newTable = false;
             add_to_table(tree->data.children[0]->data.token->text, table); // each rule should have an identifier as its first child
             tree->symtab = table;
             break;

@@ -9,4 +9,5 @@ fun main() {
    var z : Int
    z = foo(5, ("funf").toString())
    var c : String =  "Hello"
+   val arr: Array<Int>
 }
