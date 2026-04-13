@@ -11,8 +11,24 @@ extern void print_tree(struct TreeNode*);
 extern void free_tree(struct TreeNode*);
 extern void printsyms(struct TreeNode*);
 extern void populate_types(struct TreeNode*);
+extern void yyerror(const char* s);
 
 extern int symtabErrorNum;
+
+SymbolTable table;
+
+void failSemanticAnalysis() {
+    teardown();
+    free_tree(root);
+    free_symbol_tables(table);
+    exit(3);
+}
+
+void failParsing() {
+    teardown();
+    free_tree(root);
+    exit(2);
+}
 
 int main(int argc, char** argv) {
     // check command line args
@@ -51,12 +67,17 @@ int main(int argc, char** argv) {
 
     int code = yyparse();                       // lex & parse!
     if (!check_ending_mode()) {                 // check for incomplete string/similar
-        fprintf(stderr, "Error: Invalid scanner mode at end of parsing, did you forget to close a string?");
+        fprintf(stderr, "Error: Invalid scanner mode at end of parsing, did you forget to close a string?\n");
+        teardown();
+        free_tree(root);
         return 1;      
     }    
-    if (code == 1) return 2;
+    if (code == 1) {
+        yyerror("Error: parsing failed\n");
+        failParsing(); // this exits the program
+    }
 
-    SymbolTable table = make_symbol_tables(root);
+    table = make_symbol_tables(root);
 
     populate_types(root);
 
@@ -65,15 +86,16 @@ int main(int argc, char** argv) {
     }
 
     if (symtab) {
-    print_sym_table(table);
+        print_sym_table(table);
     }
+    
     if (symtabErrorNum == 0) {
-            printf("No errors in symbol table generation\n");
+        printf("No errors in symbol table generation\n");
     }
 
     teardown();                                 // tear down lexer
     free_tree(root);
     free_symbol_tables(table);
 
-    return EXIT_SUCCESS;
+    return 0;
 }

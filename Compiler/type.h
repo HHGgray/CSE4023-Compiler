@@ -4,19 +4,18 @@
 #include "tree_node.h"
 #include <stdbool.h>
 
-// function parameter(s) (linkedlist)
+// function parameter(s) (array)
 typedef struct param {
     char* name;
     struct typeinfo* type;
-    struct param* next;
 } *paramlist;
 
 // members (fields)
-struct member {
+typedef struct member {
     char* name;
     bool isMutable;
-    struct typeinfo* elemtype;
-};
+    struct typeinfo* type;
+} *memberlist;
 
 // --- base types ---
 enum Type {
@@ -37,7 +36,7 @@ typedef struct typeinfo {
         }obj;
         struct funcinfo {
             char* name;
-            int defined;
+            bool defined;
             struct sym_table* st;
             int nparams;
             struct param* parameters;
@@ -46,7 +45,7 @@ typedef struct typeinfo {
         struct classinfo {
             char* name;
             int nMembers; // number of members
-            struct member* members; // member array including fields & methods
+            memberlist members; // member array including fields & methods
             int nTypeArgs; // number of type arguments (e.g. 1 for Array)
             struct typeinfo* objectType;
             struct typeinfo* nullableObjectType;

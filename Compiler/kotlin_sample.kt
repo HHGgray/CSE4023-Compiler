@@ -7,7 +7,7 @@ fun foo(x: Int): Int {
 }
 fun main() {
    var z : Int
-   z = foo(5, ("funf").toString())
+   z = foo(5)
    var c : String =  "Hello"
    val arr: Array<Int>
 }
