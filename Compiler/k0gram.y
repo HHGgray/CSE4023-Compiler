@@ -209,6 +209,8 @@
         node->data.children = children;
         node->rule = rule;
         node->symtab = NULL;
+        node->address = (struct addr){0, 0};
+        node->instruction = NULL;
         node->nodeType = malloc(strlen(nodeType) + 1);
         strcpy(node->nodeType, nodeType); 
         return node;

@@ -4,6 +4,7 @@
 #include "lex.yy.h"
 #include "k0gram.tab.h"
 #include "type.h"
+#include "tac.h"
 
 union NodeData {
     struct Token* token;
@@ -17,6 +18,8 @@ struct TreeNode {
     int childCount;
     struct typeinfo* type;
     struct sym_table* symtab;
+    struct instr* instruction;
+    struct addr address;
     union NodeData data;
 };
 

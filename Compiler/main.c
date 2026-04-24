@@ -10,6 +10,8 @@ extern struct TreeNode* root;
 extern void print_tree(struct TreeNode*);
 extern void free_tree(struct TreeNode*);
 extern void populate_types(struct TreeNode*);
+extern void generate_tac(struct TreeNode*);
+extern void tacprint(struct instr*);
 extern void yyerror(const char* s);
 
 extern int symtabErrorNum;
@@ -17,6 +19,16 @@ extern int symtabErrorNum;
 SymbolTable table;
 bool tree = false;
 bool symtab = false;
+bool tac = false;
+
+void failCodeGen() {
+    if (tree) print_tree(root);
+    if (symtab) print_sym_table(table);
+    teardown();
+    free_tree(root);
+    free_symbol_tables(table);
+    exit(4);
+}
 
 void failSemanticAnalysis() {
     if (tree) print_tree(root);
@@ -45,6 +57,9 @@ int main(int argc, char** argv) {
             }
             else if (strcmp(argv[i], "-symtab") == 0) {
                 symtab = true;
+            }
+            else if (strcmp(argv[i], "-tac") == 0) {
+                tac = true;
             }
             else {
                 fprintf(stderr, "Error: Invalid command option %s\n", argv[i]);
@@ -83,12 +98,19 @@ int main(int argc, char** argv) {
 
     populate_types(root);
 
+    generate_tac(root);
+
     if (tree) {
         print_tree(root);
     }
 
     if (symtab) {
         print_sym_table(table);
+    }
+
+    if (tac) {
+        printf("Printing 3-address code...\n");
+        tacprint(root->instruction);
     }
     
     if (symtabErrorNum == 0) {
