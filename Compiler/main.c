@@ -9,15 +9,18 @@
 extern struct TreeNode* root;
 extern void print_tree(struct TreeNode*);
 extern void free_tree(struct TreeNode*);
-extern void printsyms(struct TreeNode*);
 extern void populate_types(struct TreeNode*);
 extern void yyerror(const char* s);
 
 extern int symtabErrorNum;
 
 SymbolTable table;
+bool tree = false;
+bool symtab = false;
 
 void failSemanticAnalysis() {
+    if (tree) print_tree(root);
+    if (symtab) print_sym_table(table);
     teardown();
     free_tree(root);
     free_symbol_tables(table);
@@ -25,6 +28,7 @@ void failSemanticAnalysis() {
 }
 
 void failParsing() {
+    if (tree) print_tree(root);
     teardown();
     free_tree(root);
     exit(2);
@@ -33,8 +37,6 @@ void failParsing() {
 int main(int argc, char** argv) {
     // check command line args
     bool didSetup = false;
-    bool tree = false;
-    bool symtab = false;
     for (unsigned i = 1; i < argc; i++) {
         if (argv[i][0] == '-') {
             // is an option

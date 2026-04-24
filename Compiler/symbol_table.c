@@ -151,7 +151,7 @@ SymbolTable populate_sym_tab(struct TreeNode* tree, SymbolTable table, char* sco
                 newTable = false;
                 tree->symtab = table;
             }
-            SymbolTableEntry e = add_to_table(tree->data.children[0]->data.token->text, table); // fundecl should have an identifier as its first child
+            /*SymbolTableEntry e = */add_to_table(tree->data.children[0]->data.token->text, table); // fundecl should have an identifier as its first child
             newScope = concat("fun ", tree->data.children[0]->data.token->text); // new scope = declared function
             newTable = true;
 
@@ -168,7 +168,7 @@ SymbolTable populate_sym_tab(struct TreeNode* tree, SymbolTable table, char* sco
                 newTable = false;
                 tree->symtab = table;
             }
-            SymbolTableEntry e2 = add_to_table(tree->data.children[0]->data.token->text, table); // classdecl should have an identifier as its first child
+            /*SymbolTableEntry e2 = */add_to_table(tree->data.children[0]->data.token->text, table); // classdecl should have an identifier as its first child
             newScope = concat("class ", tree->data.children[0]->data.token->text); // new scope = declared class
             newTable = true;
 

@@ -504,7 +504,7 @@ prefixUnaryExpression
 postfixUnaryExpression
   : primaryExpression                                                   { $$ = $1;  currentNode = $$; }
   | postfixUnaryExpression postfixUnaryOperator                         { $$ = make_tree_node(POSTFIXEXP, "postfix_expression", 2, $1, $2);  currentNode = $$; }
-  | postfixUnaryExpression assignableSuffix                             { $$ = make_tree_node(POSTFIXEXP, "postfix_expression", 2, $1, $2);  currentNode = $$; }
+  | postfixUnaryExpression assignableSuffix                             { $$ = make_tree_node(POSTFIXEXP_ASSNBL, "assignable_postfix_expression", 2, $1, $2);  currentNode = $$; }
   | postfixUnaryExpression valueArguments                               { $$ = make_tree_node(FUNCALL, "function_call", 2, $1, $2); currentNode = $$; }
   ;
 

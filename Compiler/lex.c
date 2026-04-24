@@ -164,6 +164,7 @@ bool setup(char* filename) {
     if (!initialize_file(filename)) {
         return false;
     }
+    printf("Opened: %s\n", filename);
     return true;
 }
 

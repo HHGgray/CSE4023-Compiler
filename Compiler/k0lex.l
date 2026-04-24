@@ -38,9 +38,8 @@
     *   @param s Error message
     */
     void yyerror(const char *s) {
-        fprintf(stderr, "%s:%d: %s on token %d with text %s\n", yyfilename, yylineno, s, yytoken.category, yytoken.text);
-        fprintf(stderr, "Rule: %d of type %s, with %d children: \n", currentNode->rule, currentNode->nodeType, currentNode->childCount);
-        print_tree(currentNode);
+        fprintf(stderr, "%s:%d: %s\nToken: %d with text %s\n", yyfilename, yylineno, s, yytoken.category, yytoken.text);
+        fprintf(stderr, "Rule: %d of type %s, with %d children\n", currentNode->rule, currentNode->nodeType, currentNode->childCount);
     }
 
     /** Returns current lexing mode

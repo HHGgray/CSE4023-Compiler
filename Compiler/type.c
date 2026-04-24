@@ -10,6 +10,8 @@ extern void* safe_alloc(size_t size);
 extern char* cpy(char* str);
 extern char* concat(char* str1, char* str2);
 extern void failSemanticAnalysis();
+extern struct TreeNode* currentNode;
+extern int yylineno;
 
 // --- built-in types ---
 // anything that is a class in kotlin, I am representing as such (i.e. Int is a class)
@@ -107,6 +109,69 @@ typeptr make_type(int base) {
     return rv;
 }
 
+// TODO: check type structs instead of comparing strings
+bool types_equal(typeptr a, typeptr b) {
+    bool res = false;
+
+    if (a == NULL || b == NULL) {}
+    else if (a == b) {
+        res = true;
+    }
+    else if (a->basetype != b->basetype) {}
+    else if (a->basetype == OBJ_TYPE) {
+        char* astr = get_typename(a);
+        char* bstr = get_typename(b);
+        if (strcmp(astr, bstr) == 0) {
+            res = true;
+        }
+        free(astr);
+        free(bstr);
+    }
+    else if (a->basetype == CLASS_TYPE) {
+        if (strcmp(a->info.class.name, b->info.class.name) == 0) res = true;
+    }
+    else {
+        if (strcmp(a->info.func.name, b->info.func.name) == 0) res = true;
+    }
+
+    return res;
+}
+
+void check_returntype(typeptr rettype, struct TreeNode* body) {
+    switch(body->rule) {
+        case RETURN:
+            if (!types_equal(rettype, unit_typeptr)) {
+                yyerror("Semantic Error: empty return statement in function with return type");
+                failSemanticAnalysis();
+            }
+            break;
+        case RETURN_EXPR:
+            if (!types_equal(rettype, body->data.children[0]->type)) {
+                yyerror("Semantic Error: return type of function does not match return statement");
+                failSemanticAnalysis();
+            }
+            break;
+        case FUNBODY_EMPTY_RETTYPE:
+            if (!types_equal(rettype, unit_typeptr)) {
+                yyerror("Semantic Error: function does not have valid return statement");
+                failSemanticAnalysis();
+            }
+            break;
+        case FUNBODY_RETTYPE:
+            check_returntype(rettype, body->data.children[2]);
+            break;
+        case FUNBODY:
+            check_returntype(rettype, body->data.children[1]);
+            break;
+        case FUNBODY_EMPTY:
+            break;
+        default:
+            for (unsigned i = 0; i < body->childCount; i++) {
+                check_returntype(rettype, body->data.children[i]);
+            }
+    }
+}
+
 typeptr make_functype(struct TreeNode* funcDetails, struct sym_table* st) {
     typeptr rv = make_type(FUNC_TYPE);
     if (rv == NULL) return NULL;
@@ -138,6 +203,10 @@ typeptr make_functype(struct TreeNode* funcDetails, struct sym_table* st) {
         rv->info.func.retType = unit_typeptr;
     }
 
+    // check for valid return statement
+    // TODO: function assignment w/ =
+    check_returntype(rv->info.func.retType, funcDetails);
+
     // Make parameter list
     struct TreeNode* paramList = funcDetails->data.children[0];
     if (paramList->rule == FUNVALPARAMS_EMPTY) {
@@ -162,26 +231,6 @@ typeptr make_functype(struct TreeNode* funcDetails, struct sym_table* st) {
     }
 
     return rv;
-}
-
-// TODO: check type structs instead of comparing strings
-bool types_equal(typeptr a, typeptr b) {
-    bool res = false;
-
-    if (a == NULL || b == NULL) {}
-    else if (a == b) {
-        res = true;
-    }
-    else if (a->basetype != b->basetype) {}
-    else {
-        char* astr = get_typename(a);
-        char* bstr = get_typename(b);
-        if (strcmp(astr, bstr) == 0) res = true;
-        free(astr);
-        free(bstr);
-    }
-
-    return res;
 }
 
 typeptr make_classtype(struct TreeNode* params, struct TreeNode* body) {
@@ -241,6 +290,7 @@ typeptr make_generictype(struct TreeNode* objectDef) {
     typeptr rv = make_type(OBJ_TYPE);
     if (rv == NULL) return NULL;
     
+    // get class type
     rv->info.obj.class = objectDef->data.children[0]->type;
 
     // Make typearg list
@@ -248,19 +298,29 @@ typeptr make_generictype(struct TreeNode* objectDef) {
     rv->info.obj.typeArgs = (typeptr*)safe_alloc(nTypeArgs * sizeof(typeptr));
     struct TreeNode* typeList = objectDef->data.children[1];
     for (unsigned i = nTypeArgs-1; i > 0; i--) {
-        struct TreeNode* typeNode = typeList->data.children[1];
+        // check typeList still has types left
+        if (typeList->rule != TYPE_ARGUMENTS) {
+            yyerror("Semantic Error: not enough type arguments to object definition");
+            failSemanticAnalysis();
+        }
+        struct TreeNode* typeNode = typeList->data.children[1]; // get arg from end of list
+        // get correct object type based on nullability
         if (typeNode->rule == NTYPE_USER || typeNode->rule == NTYPE_PAREN) {
             rv->info.obj.typeArgs[i] = typeNode->type->info.class.nullableObjectType;
         } else  {
             rv->info.obj.typeArgs[i] = typeNode->type->info.class.objectType;
         }
-        // TODO: check typeList still has more types
-        typeList = typeList->data.children[0];
+        typeList = typeList->data.children[0]; // descend to inner list
     }
-    // TODO: check typeList just has one type left
+    // check typeList just has one type left
+    if (typeList->rule == TYPE_ARGUMENTS) {
+        yyerror("Semantic Error: too many type arguments to object definition");
+        failSemanticAnalysis();
+    }
+    // get remaining type
     if (typeList->rule == NTYPE_USER || typeList->rule == NTYPE_PAREN) {
         rv->info.obj.typeArgs[0] = typeList->type->info.class.nullableObjectType;
-    } else  {
+    } else {
         rv->info.obj.typeArgs[0] = typeList->type->info.class.objectType;
     }
 
@@ -435,17 +495,30 @@ void comp_decl_assn_lists(struct TreeNode* decl, struct TreeNode* assn) {
         memberlist assnMembers = assn->type->info.obj.class->info.class.members;
         for (unsigned i = assn->type->info.obj.class->info.class.nMembers; i > 0; i--) {
             if (declList->rule != VARDECL_MULTIPLE_LIST) {
-                // TODO: mismatch error
+                // mismatch error
+                yyerror("Semantic Error: not enough variables to deconstruct object into");
+                failSemanticAnalysis();
             }
             struct TreeNode* node = declList->data.children[1];
             check_assign_types(node->type, assnMembers[i].type);
             declList = declList->data.children[0];
         }
         if (declList->rule == VARDECL_MULTIPLE_LIST) {
-            // TODO: mismatch error
+            // mismatch error
+            yyerror("Semantic Error: not enough members in deconstructed object to assign variables");
+            failSemanticAnalysis();
         }
         check_assign_types(declList->type, assnMembers[0].type);
     }
+}
+
+struct member* search_members(typeptr class, char* key) {
+    for (unsigned i = 0; i < class->info.class.nMembers; i++) {
+        if (strcmp(class->info.class.members[i].name, key) == 0) {
+            return &(class->info.class.members[i]);
+        }
+    }
+    return NULL;
 }
 
 /** Takes a syntax tree and recursively (bottom-up) adds type information to nodes
@@ -454,6 +527,10 @@ void comp_decl_assn_lists(struct TreeNode* decl, struct TreeNode* assn) {
 void populate_types(struct TreeNode* tree) {
     char error[128];
     if (tree == NULL) return;
+    currentNode = tree;
+    if (currentNode->rule < KFILE) {
+        yylineno = currentNode->data.token->lineno;
+    }
 
     for (unsigned i = 0; i < tree->childCount; i++) {
         populate_types(tree->data.children[i]);
@@ -540,8 +617,18 @@ void populate_types(struct TreeNode* tree) {
                 yyerror(error);
                 failSemanticAnalysis();
             }
+            if (!types_equal(tree->data.children[0]->type, tree->data.children[1]->type)) {
+                yyerror("Type Error: assignment not valid");
+                failSemanticAnalysis();
+            }
             break;
-        // TODO: other assignment rules
+        case ASSN_EXPR:
+        case ASSN_EXPR_PAREN:
+            if (!types_equal(tree->data.children[0]->type, tree->data.children[1]->type)) {
+                yyerror("Type Error: assignment not valid");
+                failSemanticAnalysis();
+            }
+            break;
         case NTYPE_USER:
         case TYPE_USER:
         case TYPE_USER_ARGS:
@@ -559,25 +646,29 @@ void populate_types(struct TreeNode* tree) {
             }
             break;
         case PROPDECL_VAL:
-            if (tree->data.children[0]->rule == VARDECL_MULTIPLE_LIST) {
-                set_val_multi_immutable(tree->data.children[0]);
+            struct TreeNode* var = tree->data.children[0];
+            struct TreeNode* assn = tree->data.children[1];
+            if (var->rule == VARDECL_MULTIPLE_LIST) {
+                set_val_multi_immutable(var);
             }
             else {
-                sym = lookup_current(tree->symtab, tree->data.children[0]->data.children[0]->data.token->text);
+                sym = lookup_current(tree->symtab, var->data.children[0]->data.token->text);
                 sym->isMutable = false;
             }
 
             // check assignment type
-            if (tree->data.children[1]->rule == INIT_ASSIGNMENT) {
-                if (tree->data.children[0]->rule == VARDECL_MULTIPLE_LIST) {
-                    comp_decl_assn_lists(tree->data.children[0], tree->data.children[1]->data.children[0]);
+            if (assn->rule == INIT_ASSIGNMENT) {
+                if (var->rule == VARDECL_MULTIPLE_LIST) {
+                    comp_decl_assn_lists(var, assn->data.children[0]);
                 }
-                else if (tree->data.children[0]->rule == VARDECL_MULTIPLE_EMPTY) {
-                    // TODO: semantic error
+                else if (var->rule == VARDECL_MULTIPLE_EMPTY) {
+                    // error: empty declaration
+                    yyerror("Semantic Error: not enough variables to assign values to");
+                    failSemanticAnalysis();
                 }
                 else {
-                    typeptr assntype = tree->data.children[1]->data.children[0]->type;
-                    typeptr vartype = tree->data.children[0]->type;
+                    typeptr assntype = assn->data.children[0]->type;
+                    typeptr vartype = var->type;
                     check_assign_types(vartype, assntype);
                 }
             }
@@ -596,7 +687,9 @@ void populate_types(struct TreeNode* tree) {
                 comp_decl_assn_lists(tree->data.children[0], tree->data.children[1]);
             }
             else if (tree->data.children[0]->rule == VARDECL_MULTIPLE_EMPTY) {
-                // TODO: semantic error
+                // error: empty declaration
+                yyerror("Semantic Error: not enough variables to assign values to");
+                failSemanticAnalysis();
             }
             else {
                 typeptr assntype = tree->data.children[1]->type;
@@ -654,37 +747,129 @@ void populate_types(struct TreeNode* tree) {
             sym = lookup_all(tree->symtab, tree->data.children[0]->data.token->text);
             sym->type = tree->data.children[0]->type;
             break;
+        case IFEXPR:
+            tree->type = tree->data.children[1]->type;
+            if (!types_equal(tree->data.children[0]->type, bool_typeptr)) {
+                yyerror("If condition must resolve to a boolean value");
+                failSemanticAnalysis();
+            }
+            break;
+        case POSTFIXEXP:
+            tree->type = tree->data.children[0]->type;
+            if (tree->data.children[1]->rule == POSTFIX_EXCLEXCL) {
+                if (tree->type->basetype != OBJ_TYPE) {
+                    yyerror("Semantic Error: !! operator does not apply to non-object types");
+                    failSemanticAnalysis();
+                }
+                if (tree->type->info.obj.isNullable) {
+                    if (tree->type->info.obj.class->info.class.objectType != NULL) {
+                        tree->type = tree->type->info.obj.class->info.class.objectType;
+                    }
+                    else {
+                        typeptr newType = (typeptr)safe_alloc(sizeof(struct typeinfo));
+                        *newType = *(tree->type);
+                        newType->info.obj.isNullable = false;
+                        tree->type = newType;
+                    }
+                }
+            }
+            else {
+                if (!types_equal(tree->type, int_typeptr)) {
+                    yyerror("Semantic Error: --/++ operators only apply to integers");
+                    failSemanticAnalysis();
+                }
+            }
+            break;
+        case POSTFIXEXP_ASSNBL:
+            struct TreeNode* obj = tree->data.children[0];
+            struct TreeNode* suff = tree->data.children[1];
+            if (suff->rule == INDEXSUFF_EMPTY) {
+                yyerror("Semantic Error: empty indexing suffix");
+                failSemanticAnalysis();
+            }
+            else if (suff->rule == INDEXSUFF) {
+                if ((obj->type->basetype != OBJ_TYPE) || !types_equal(obj->type->info.obj.class, array_classptr)) {
+                    yyerror("Semantic Error: cannot index non-array object");
+                    failSemanticAnalysis();
+                }
+                if (!types_equal(suff->data.children[0]->type, int_typeptr)) {
+                    yyerror("Semantic Error: index must be an integer");
+                    failSemanticAnalysis();
+                }
+                tree->type = obj->type->info.obj.typeArgs[0];
+            }
+            else if (suff->rule == NAVSUFF_ID) {
+                if (obj->type->basetype != OBJ_TYPE) {
+                    yyerror("Semantic Error: cannot access members of non-object");
+                    failSemanticAnalysis();
+                }
+                struct member* member = search_members(obj->type->info.obj.class, suff->data.children[0]->data.token->text);
+                if (member == NULL) {
+                    yyerror("Semantic Error: class does not have member of name");
+                    failSemanticAnalysis();
+                }
+                tree->type = member->type;
+            }
+            break;
         case PREFIXEXP:
             tree->type = tree->data.children[1]->type;
             if (tree->data.children[0]->rule == PREFIX_NEG || tree->data.children[0]->rule == PREFIX_POS) {
                 // -/+ applies to number types
                 if (!is_number(tree->type)) {
-                    // TODO: error: operator does not apply to type
+                    // error: operator does not apply to type
+                    char* typestr = get_typename(tree->type);
+                    sprintf(error, "Type Error: prefix operator %s not valid on %s", 
+                        tree->data.children[0]->data.children[0]->data.token->text, typestr);
+                    yyerror(error);
+                    free(typestr);
+                    failSemanticAnalysis();
                 }
             }
             else {
                 // ! applies to boolean
                 if (!types_equal(tree->type, bool_typeptr)) {
-                    // TODO: error: operator does not apply to type
+                    // error: operator does not apply to type
+                    char* typestr = get_typename(tree->type);
+                    sprintf(error, "Type Error: prefix operator ! not valid on %s", typestr);
+                    yyerror(error);
+                    free(typestr);
+                    failSemanticAnalysis();
                 }
             }
+            break;
         case EXPR_DISJ:
         case EXPR_CONJ:
             tree->type = bool_typeptr;
             if (!(types_equal(tree->data.children[0]->type, bool_typeptr) && types_equal(tree->data.children[1]->type, bool_typeptr))) {
-                // TODO: error: && and || only apply to boolean
+                // error: && and || only apply to boolean
+                char* lstr = get_typename(tree->data.children[0]->type);
+                char* rstr = get_typename(tree->data.children[1]->type);
+                sprintf(error, "Type Error: logical operator not valid on %s and %s", lstr, rstr);
+                yyerror(error);
+                free(lstr);
+                free(rstr);
+                failSemanticAnalysis();
             }
             break;
         case EXPR_COMP:
             tree->type = bool_typeptr;
             if (!(is_number(tree->data.children[0]->type) && is_number(tree->data.children[2]->type))) {
-                // TODO: error: should be numbers
+                // error: should be numbers
+                char* lstr = get_typename(tree->data.children[0]->type);
+                char* rstr = get_typename(tree->data.children[1]->type);
+                sprintf(error, "Type Error: comparison operator not valid on %s and %s", lstr, rstr);
+                yyerror(error);
+                free(lstr);
+                free(rstr);
+                failSemanticAnalysis();
             }
             break;
         case EXPR_EQ:
             tree->type = bool_typeptr;
             if (tree->data.children[0]->type->basetype != OBJ_TYPE || tree->data.children[2]->type->basetype != OBJ_TYPE) {
-                // TODO: error: should be objects
+                // error: should be objects
+                yyerror("Type Error: equality operands should be objects");
+                failSemanticAnalysis();
             }
             break;
         case EXPR_IN:
@@ -693,16 +878,33 @@ void populate_types(struct TreeNode* tree) {
             typeptr memtype = tree->data.children[0]->type;
             if (types_equal(colltype, range_typeptr)) {
                 if (!types_equal(memtype, int_typeptr)) {
-                    // TODO: error: item in range check should be int
+                    // error: item in range check should be int
+                    char* typestr = get_typename(memtype);
+                    sprintf(error, "Type Error: %s cannot be in IntRange", typestr);
+                    yyerror(error);
+                    free(typestr);
+                    failSemanticAnalysis();
                 }
             }
             else if (colltype->basetype == OBJ_TYPE && types_equal(colltype->info.obj.class, array_classptr)) {
                 if (!types_equal(memtype, colltype->info.obj.typeArgs[0])) {
-                    // TODO: error: item in array check should be same type as array
+                    // error: item in array check should be same type as array
+                    char* typestr = get_typename(memtype);
+                    char* arrstr = get_typename(colltype);
+                    sprintf(error, "Type Error: %s cannot be in %s", typestr, arrstr);
+                    yyerror(error);
+                    free(typestr);
+                    free(arrstr);
+                    failSemanticAnalysis();
                 }
             }
             else {
-                // TODO: error: can only check item in range or array
+                // error: can only check item in range or array
+                char* collstr = get_typename(colltype);
+                sprintf(error, "Type Error: in keyword cannot apply to non-collection type %s", collstr);
+                yyerror(error);
+                free(collstr);
+                failSemanticAnalysis();
             }
             break;
         case EXPR_ELVIS:

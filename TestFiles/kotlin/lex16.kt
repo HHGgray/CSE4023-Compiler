@@ -1,0 +1,1 @@
+noinline fun a() {}
