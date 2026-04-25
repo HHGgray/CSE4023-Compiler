@@ -209,7 +209,7 @@
         node->data.children = children;
         node->rule = rule;
         node->symtab = NULL;
-        node->address = (struct addr){0, 0};
+        node->address = (struct addr){R_NONE};
         node->instruction = NULL;
         node->nodeType = malloc(strlen(nodeType) + 1);
         strcpy(node->nodeType, nodeType); 
@@ -738,12 +738,12 @@ excl
   ;
 
 memberAccessOperator
-  : DOT                                                                 { $$ = make_tree_node(ACCESS_DOT, "access_dot", 1, $1);  currentNode = $$; }
+  : DOT                                                                 { $$ = make_tree_node(ACCESS_DOT, "access_dot", 0);  currentNode = $$; }
   | safeNav                                                             { $$ = $1;  currentNode = $$; }
   ;
 
 safeNav
-   : QUEST_NO_WS DOT %prec POSTFIX                                      { $$ = make_tree_node(SAFENAV, "safenav", 2, $1, $2);  currentNode = $$; }
+   : QUEST_NO_WS DOT %prec POSTFIX                                      { $$ = make_tree_node(SAFENAV, "safenav", 0);  currentNode = $$; }
    ;
 
 identifier

@@ -3,6 +3,7 @@
 
 #include <stdbool.h>
 #include "type.h"
+#include "tac.h"
 
 typedef struct sym_table {
     int entryCount;                 // how many entries?
@@ -20,6 +21,7 @@ typedef struct sym_entry {
     char* s;                // symbol name
     bool isMutable;           // is this symbol mutable?
     typeptr type;               // type of the symbol
+    struct addr address;    // address of the symbol
     struct sym_entry* next; // next entry in bucket
 } *SymbolTableEntry; // note: SymbolTableEntry is a pointer type
 

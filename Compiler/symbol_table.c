@@ -78,6 +78,7 @@ SymbolTableEntry add_to_table(char* s, SymbolTable table) {
     entry->s = scpy;
     entry->type = NULL;
     entry->isMutable = true;
+    entry->address = (struct addr){R_NONE};
     entry->next = table->tbl[index];
     table->tbl[index] = entry;
     table->entryCount++;

@@ -1,3 +1,6 @@
+var t: Int = 2 + 3;
+val frog: Int = t * 4
+
 // foo.kt
 fun foo(x: Int): Int {
    var y : Char
