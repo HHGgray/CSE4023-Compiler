@@ -11,13 +11,18 @@ struct addr {
 };
 
 /* Regions: */
-#define R_GLOBAL 2001 /* can assemble as relative to the pc */
-#define R_LOCAL  2002 /* can assemble as relative to the ebp */
-#define R_CLASS  2003 /* can assemble as relative to the 'this' register */
-#define R_LABEL  2004 /* pseudo-region for labels in the code region */
-#define R_CONST  2005 /* pseudo-region for immediate mode constants */
-#define R_NAME   2006 /* pseudo-region for source names */
-#define R_NONE   2007 /* pseudo-region for unused addresses */
+enum region {
+    R_GLOBAL = 2001, /* can assemble as relative to the pc */
+    R_STRING, /* constant string section */
+    R_LOCAL, /* can assemble as relative to the ebp */
+    R_CLASS,  /* can assemble as relative to the 'this' register */
+    R_LABEL,  /* pseudo-region for labels in the code region */
+    R_CONST,  /* pseudo-region for immediate mode constants */
+    R_NAME,  /* pseudo-region for source names */
+    R_TEMP, /* pseudo-region for temporary values (part of local) */
+    R_PARAM, /* pseudo-region for parameters (part of local) */
+    R_NONE  /* pseudo-region for unused addresses */
+};
 
 struct instr {
    int opcode;
@@ -43,12 +48,13 @@ enum opcode {
     O_DISJ, // logical operators
     O_CONJ,
     O_NOT,
-    O_ASN,
+    O_ASN, // memory operations
     O_ADDR,
     O_LCONT,
     O_SCONT,
-    O_GOTO,
-    O_JLT, // jump (if condition true)
+    O_ALC,
+    O_GOTO, // jumps
+    O_JLT, 
     O_JLE,
     O_JGT,
     O_JGE,
@@ -56,7 +62,7 @@ enum opcode {
     O_JNE,
     O_JIF,
     O_JNIF,
-    O_PARM,
+    O_PARM, // functions
     O_CALL,
     O_RET,
     /* declarations/pseudo instructions */
@@ -73,6 +79,6 @@ struct instr *concat_instrs(struct instr *, struct instr *);
 char *regionname(int i);
 char *opcodename(int i);
 char *pseudoname(int i);
-struct addr *genlabel();
+struct addr genlabel();
 
 #endif

@@ -8,6 +8,7 @@
 extern char* cpy(char* str);
 extern char* concat(char* str1, char* str2);
 extern char* get_typename(struct typeinfo* t);
+extern void print_addr(struct addr);
 
 /** Recursive helper for printing tree
  */
@@ -36,10 +37,15 @@ void print_tree_recursive(struct TreeNode* node, char* prefix, int depth, bool i
     // print treenode
     char* typename = get_typename(node->type);
     if (node->childCount == 0 && node->data.token) {
-        printf("%s [%d] (%s): %s\n", node->nodeType, node->rule, node->data.token->text, typename);
+        printf("%s [%d] (%s): %s", node->nodeType, node->rule, node->data.token->text, typename);
     } else {
-        printf("%s: %s\n", node->nodeType, typename);
+        printf("%s: %s", node->nodeType, typename);
     }
+    if (node->address.region != R_NONE) {
+        printf(" at ");
+        print_addr(node->address);
+    }
+    printf("\n");
     free(typename);
 
     // print children recursively

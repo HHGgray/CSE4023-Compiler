@@ -20,7 +20,7 @@
     extern char* concat(char* str1, char* str2);
     extern enum Status check_token(int code);
     extern void print_token(struct Token token);
-    extern struct TreeNode* allocate_tree_node();
+    extern struct TreeNode* make_tree_node();
     extern struct TreeNode* currentNode;
     extern void print_tree(struct TreeNode*);
     extern int start_token;                         // KFILE or SCRIPT based on file ext
@@ -169,10 +169,7 @@
     }
 
     void set_tree_token() {
-        yylval.node = allocate_tree_node();
-        yylval.node->rule = lasttoken;
-        yylval.node->nodeType = cpy("token");
-        yylval.node->childCount = 0;
+        yylval.node = make_tree_node(lasttoken, "token", 0);
         yylval.node->data.token = allocate_token();
         *(yylval.node->data.token) = yytoken;
     }

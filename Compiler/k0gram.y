@@ -172,6 +172,7 @@
     int yylex2(void);
 
     #include "tree_node.h"
+    #include "tac.h"
     #include <stdarg.h>
     #include <stdlib.h>
     #include <string.h>

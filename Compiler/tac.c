@@ -1,19 +1,25 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "tac.h"
 #include "tree_node.h"
 #include "symtab.h"
 
 extern void failCodeGen();
+extern void* safe_alloc(size_t);
 
-char *regionnames[] = {"global","loc", "class", "lab", "const", "", "none"};
+
+#define WORDSIZE 8
+
+char *regionnames[] = {"global", "string", "loc", "class", "lab", "const", "", "temp", "param", "none"};
 char *regionname(int i) { return regionnames[i-R_GLOBAL]; }
 char *opcodenames[] = {
     "ADD","SUB", "MUL", "DIV", "MOD", "NEG", "INC", "DEC", 
     "CLT", "CLE", "CGT", "CGE", "CEQ", "CNE", "DISJ", "CONJ","NOT",
-    "ASN", "ADDR", "LCONT", "SCONT",
+    "ASN", "ADDR", "LCONT", "SCONT", "ALC",
     "GOTO", "JLT", "JLE", "JGT", "JGE", "JEQ", "JNE", "JIF", "JNIF",
-    "PARM", "CALL", "RETURN"
+    "PARM", "CALL", "RETURN",
+    "GLOB", "PROC", "LOC", "LAB", "END", "PROT"
     };
 char *opcodename(int i) { return opcodenames[i-O_ADD]; }
 
@@ -23,19 +29,24 @@ char *pseudonames[] = {
 
 char *pseudoname(int i) { return pseudonames[i-D_GLOB]; }
 
+char* constStrings[64]; // limit of 64 immediate strings (can maybe fix later)
+int strcounter = 0;
+int strbytecounter = 0;
+
 int labelcounter;
 int globalcounter = 0;
 int localcounter = 0;
 int constcounter = 0;
+int tempcounter = 0;
 
 struct addr none = {R_NONE};
 
-struct addr *genlabel()
+struct addr genlabel()
 {
-    struct addr *a = malloc(sizeof(struct addr));
-    a->region = R_LABEL;
-    a->u.offset = labelcounter++;
-    printf("generated a label %d\n", a->u.offset);
+    struct addr a;
+    a.region = R_LABEL;
+    a.u.offset = labelcounter++;
+    // printf("generated a label %d\n", a->u.offset);
     return a;
 }
 
@@ -92,25 +103,64 @@ void print_addr(struct addr a) {
     }
 }
 
+void print_string_region() {
+    printf(".string %d\n    ", strbytecounter);
+
+    int bytes = 0;
+    for (unsigned i = 0; i < strcounter; i++) {
+        int j = 0;
+        while (constStrings[i][j] != 0) {
+            if (bytes == 16) {
+                printf("\n    ");
+                bytes = 0;
+            }
+            if (constStrings[i][j] < ' ' || constStrings[i][j] > '~') {
+                printf("\\%3.3o", constStrings[i][j]);
+            }
+            else {
+                printf("%c", constStrings[i][j]);
+            }
+            
+            j++;
+            bytes++;
+        }
+        if (bytes == 16) {
+            printf("\n    ");
+            bytes = 0;
+        }
+        printf("\\000");
+    }
+    printf("\n");
+}
+
 /**
  * Goes through the struct instruction *t and prints the operation code (ADD, MUL, PARAM, etc.), and the address destination and sources
  */
 void tacprint(struct instr *t) {
+    if (strcounter != 0) {
+        print_string_region();
+    }
+    printf(".code\n"); // start code region
     while (t!= NULL) {
-        printf("%s", opcodename(t->opcode));
-        if (t->dest.region != R_NONE) {
-            printf(" ");
-            print_addr(t->dest);
+        if (t->opcode == D_PROC) {
+            printf("%s:\n", t->dest.u.name);
         }
-        if (t->src1.region != R_NONE) {
-            printf(",");
-            print_addr(t->src1);
+        else if (t->opcode < D_GLOB) {
+            printf("    %-4s", opcodename(t->opcode));
+            if (t->dest.region != R_NONE) {
+                printf(" ");
+                print_addr(t->dest);
+            }
+            if (t->src1.region != R_NONE) {
+                printf(",");
+                print_addr(t->src1);
+            }
+            if (t->src2.region != R_NONE) {
+                printf(",");
+                print_addr(t->src2);
+            }
+            printf("\n");
         }
-        if (t->src2.region != R_NONE) {
-            printf(",");
-            print_addr(t->src2);
-        }
-        printf("\n");
         t = t->next;
     }
 }
@@ -158,13 +208,30 @@ void generate_tac(struct TreeNode* tree) {
     // char error[128];
 
     if (tree == NULL) return;
+
+    // int startingLocalCounter = localcounter; // keep track of local offset before children are added
+
+    // inside function, reset local (relative to stack frame) counters
+    int oldlocal = localcounter;
+    int oldtemp = tempcounter;
+    if (tree->rule == FUNDECL){
+        localcounter = 0;
+        tempcounter = 0;
+    } 
+
     // first generate for children
     for (unsigned i = 0; i < tree->childCount; i++) {
         generate_tac(tree->data.children[i]);
     }
 
+    if (tree->rule == FUNDECL){
+        localcounter = oldlocal;
+        tempcounter = oldtemp;
+    }
+
     int opcode;
-    SymbolTableEntry sym;
+    SymbolTableEntry sym = NULL;
+    struct addr name;
     // create instructions & result address based on grammar rule
     switch(tree->rule) {
         case KFILE:
@@ -180,40 +247,99 @@ void generate_tac(struct TreeNode* tree) {
             tree->address = none;
             break;
         case TLO_LIST:
+        case STMTS_LIST:
             // just append left with right
             tree->instruction = append(tree->data.children[0]->instruction, tree->data.children[1]->instruction);
             tree->address = none;
             break;
-        case PROPDECL_VAL:
-        case PROPDECL_VAR:
-            if (tree->symtab->depth == 1) { // global scope (0 depth is language)
-                tree->address.region = R_GLOBAL;
-                tree->address.u.offset = globalcounter * 8;
-                globalcounter++;
+        case FUNDECL:
+            struct addr label = genlabel();
+            sym = lookup_current(tree->symtab, tree->data.children[0]->data.token->text);
+            sym->address = label;
+            tree->data.children[1]->address = label;
+            name = (struct addr){R_NAME, .u.name = sym->s};
+            // TODO: add instruction to jump to follow label (do not execute function on declaration)
+            struct addr params = {R_CONST, .u.value=sym->type->info.func.nparams};
+            struct addr locals = {R_CONST, .u.value=localcounter};
+            tree->instruction = gen(D_PROC, name, params, locals);
+            tree->instruction = append(tree->instruction, tree->data.children[1]->instruction);
+            tree->instruction = append(tree->instruction, gen(O_RET, none, none, none));
+            tree->instruction = append(tree->instruction, gen(D_END, name, none, none));
+            break;
+        case FUNBODY:
+            tree->instruction = tree->data.children[1]->instruction;
+            tree->address = none;
+            break;
+        case FUNBODY_RETTYPE:
+            tree->instruction = tree->data.children[2]->instruction;
+            tree->address = none;
+            break;
+        case BLOCK:
+            tree->instruction = tree->data.children[0]->instruction;
+            tree->address = none;
+            break;
+        case FUNCALL:
+            typeptr func = tree->data.children[0]->type;
+            struct TreeNode* node = tree->data.children[1];
+            for (unsigned i = func->info.func.nparams-1; i > 0; i++) {
+                struct TreeNode* param = node->data.children[1];
+                tree->instruction = append(gen(O_PARM, param->address, none, none), tree->instruction);
+                node = node->data.children[0];
+            }
+            tree->instruction = append(gen(O_PARM, node->address, none, none), tree->instruction);
+            if (tree->data.children[0]->rule == IDENTIFIER) {
+                sym = lookup_all(tree->symtab, tree->data.children[0]->data.token->text);
             }
             else {
-                tree->address.region = R_LOCAL;
-                tree->address.u.offset = localcounter * 8;
-                localcounter++;
+                // TODO: handle composite function names
             }
+            tree->address = (struct addr){R_TEMP, .u.offset = tempcounter * WORDSIZE};
+            name = (struct addr){R_NAME, .u.name = sym->s};
+            // call func w name, label, & address for result
+            tree->instruction = append(tree->instruction, gen(O_CALL, name, sym->address, tree->address));
+            break;
+
+        case PROPDECL_VAL:
+        case PROPDECL_VAR:
             if (tree->data.children[0]->rule == VARDECL) {
                 sym = lookup_current(tree->symtab, tree->data.children[0]->data.children[0]->data.token->text);
-                sym->address = tree->address;
+                
             }
             else {
                 // TODO: handle multivariable assignment
             }
             
+            name = (struct addr){R_NAME, .u.name = sym->s};
+            if (tree->symtab->depth == 1) { // global scope (0 depth is language)
+                tree->address.region = R_GLOBAL;
+                tree->address.u.offset = globalcounter * WORDSIZE;
+                tree->instruction = gen(D_GLOB, name, tree->address, none);
+                globalcounter++;
+            }
+            else {
+                tree->address.region = R_LOCAL;
+                tree->address.u.offset = localcounter * WORDSIZE;
+                tree->instruction = gen(D_LOCAL, name, tree->address, none); 
+                localcounter++;
+            }
+
+            sym->address = tree->address;
+            
             if (tree->data.children[1]->rule == INIT_ASSIGNMENT) {
                 struct TreeNode* expr = tree->data.children[1]->data.children[0];
-                tree->instruction = append(expr->instruction, gen(O_ASN, tree->address, expr->address, none));
+                tree->instruction = append(tree->instruction, expr->instruction);
+                tree->instruction = append(tree->instruction, gen(O_ASN, tree->address, expr->address, none));
             }
+            break;
+        case ASSN_ID:
+            tree->instruction = tree->data.children[1]->instruction;
+            tree->instruction = append(tree->instruction, gen(O_ASN, tree->data.children[0]->address, tree->data.children[1]->address, none));
             break;
         case EXPR_ADD:
         case EXPR_MULT:
         case EXPR_COMP:
-            tree->address = (struct addr){R_LOCAL, .u.offset = localcounter * 8}; // create new temp address
-            localcounter++; // next local address will be after
+            tree->address = (struct addr){R_TEMP, .u.offset = tempcounter * WORDSIZE}; // create new temp address
+            tempcounter++; // next temp address will be after
             opcode = get_opcode_from_op(tree->data.children[1]->rule);
             // new instruction: temp <- left # right for op #
             struct instr* opInstr = gen(opcode, tree->address, tree->data.children[0]->address, tree->data.children[2]->address);
@@ -224,16 +350,16 @@ void generate_tac(struct TreeNode* tree) {
             break;
         case EXPR_DISJ:
         case EXPR_CONJ:
-            tree->address = (struct addr){R_LOCAL, .u.offset = localcounter * 8};
-            localcounter++;
+            tree->address = (struct addr){R_TEMP, .u.offset = tempcounter * WORDSIZE};
+            tempcounter++;
             opcode = tree->rule == EXPR_DISJ ? O_DISJ : O_CONJ;
             // non-lazy evaluation, can maybe fix later
             tree->instruction = append(tree->data.children[0]->instruction, tree->data.children[1]->instruction);
             tree->instruction = append(tree->instruction, gen(opcode, tree->address, tree->data.children[0]->address, tree->data.children[1]->address));
             break;
         case EXPR_EQ:
-            tree->address = (struct addr){R_LOCAL, .u.offset = localcounter * 8};
-            localcounter++;
+            tree->address = (struct addr){R_TEMP, .u.offset = tempcounter * WORDSIZE};
+            tempcounter++;
             opcode = get_opcode_from_op(tree->data.children[1]->rule);
             switch(tree->data.children[1]->rule) {
                 case EQEQ:
@@ -243,10 +369,10 @@ void generate_tac(struct TreeNode* tree) {
                 case EQEQEQ:
                 case EXCL_EQEQ:
                     tree->instruction = append(tree->data.children[0]->instruction, tree->data.children[2]->instruction);
-                    struct addr t1 = {R_LOCAL, .u.offset = localcounter * 8};
-                    localcounter++;
-                    struct addr t2 = {R_LOCAL, .u.offset = localcounter * 8};
-                    localcounter++;
+                    struct addr t1 = {R_TEMP, .u.offset = tempcounter * WORDSIZE};
+                    tempcounter++;
+                    struct addr t2 = {R_TEMP, .u.offset = tempcounter * WORDSIZE};
+                    tempcounter++;
                     tree->instruction = append(tree->instruction, gen(O_ADDR, t1, tree->data.children[0]->address, none));
                     tree->instruction = append(tree->instruction, gen(O_ADDR, t2, tree->data.children[2]->address, none));
                     tree->instruction = append(tree->instruction, gen(opcode, tree->address, t1, t2));
@@ -260,8 +386,8 @@ void generate_tac(struct TreeNode* tree) {
             }
             else {
                 opcode = get_opcode_from_op(tree->data.children[1]->rule);
-                tree->address = (struct addr){R_LOCAL, .u.offset = localcounter * 8};
-                localcounter++;
+                tree->address = (struct addr){R_TEMP, .u.offset = tempcounter * WORDSIZE};
+                tempcounter++;
                 tree->instruction = append(tree->instruction, gen(opcode, tree->address, tree->data.children[0]->address, none));
             }
             break;
@@ -273,18 +399,29 @@ void generate_tac(struct TreeNode* tree) {
                 case PREFIX_NEG:
                 case PREFIX_NOT:
                     opcode = get_opcode_from_op(tree->data.children[0]->rule);
-                    tree->address = (struct addr){R_LOCAL, .u.offset = localcounter * 8};
-                    localcounter++;
+                    tree->address = (struct addr){R_TEMP, .u.offset = tempcounter * WORDSIZE};
+                    tempcounter++;
                     tree->instruction = append(tree->instruction, gen(opcode, tree->address, tree->data.children[1]->address, none));
                     break;
             }
             break;
         case IntegerLiteral:
+        case LineStrEscapedChar:
             // immediate value taken from token
             tree->address = (struct addr){R_CONST, .u.value = tree->data.token->ival};
             break;
         case RealLiteral:
             tree->address = (struct addr){R_CONST, .u.value = tree->data.token->dval};
+            break;
+        case LineStrText:
+            // add to string data region
+            struct addr straddr = {R_STRING, .u.offset = strcounter};
+            constStrings[strcounter] = tree->data.token->sval;
+            strcounter++;
+            strbytecounter += strlen(tree->data.token->sval) + 1;
+            tree->address = (struct addr){R_TEMP, .u.offset = tempcounter};
+            tempcounter++;
+            tree->instruction = gen(O_ADDR, tree->address, straddr, none);
             break;
         case IDENTIFIER:
             // address taken from token if it exists

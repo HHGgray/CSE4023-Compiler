@@ -73,7 +73,7 @@ SymbolTableEntry add_to_table(char* s, SymbolTable table) {
     }
     int index = hash(table, s);
     char* scpy = cpy(s);
-    SymbolTableEntry entry = (SymbolTableEntry)malloc(sizeof(struct sym_table));
+    SymbolTableEntry entry = (SymbolTableEntry)malloc(sizeof(struct sym_entry));
     entry->table = table;
     entry->s = scpy;
     entry->type = NULL;
