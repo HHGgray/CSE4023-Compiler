@@ -207,6 +207,127 @@ int get_opcode_from_op(int opRule) {
 }
 
 /**
+ * Assigns nodes as first that can be jump targets 
+ */
+void assign_first(struct TreeNode *t) {
+   if (!t) {
+      return;
+   }
+   for (int i = 0; i < t->childCount; i++) {
+      assign_first(t->data.children[i]);
+   }
+   switch (t->rule) {
+      case WHILE_CSB:
+      case WHILE_SEMI:
+      case DOWHILE_CSB:
+      case IFEXPR:
+      case ASSN_ID:
+      case ASSN_EXPR:
+      case ASSN_EXPR_PAREN:
+      case EXPR_CONJ:
+      case EXPR_DISJ:
+      case EXPR_COMP:
+      case EXPR_EQ:
+         t->first = (struct addr*)safe_alloc(sizeof(struct addr));
+         *t->first = genlabel();
+         break;
+      case STMTS_LIST:
+      case SSTMTS_LIST:
+         t->first = t->data.children[0]->first;
+         break;
+   }
+}
+
+/**
+ * Assigns nodes that follow afterwards
+ */
+void assign_follow(struct TreeNode *t) {
+   if (!t) {
+      return;
+   }
+   for (int i = 0; i < t->childCount; i++) {
+      assign_follow(t->data.children[i]);
+   }
+   switch(t->rule) {
+      case STMTS_LIST:
+      case SSTMTS_LIST: {
+         struct TreeNode *s1 = t->data.children[0];
+         struct TreeNode *s2 = t->data.children[1];
+         s1->follow = s2->first;
+         s2->follow = t->follow;
+         break;
+      }
+      case WHILE_CSB: {
+         struct TreeNode *cond = t->data.children[0];
+         struct TreeNode *body = t->data.children[1];
+         cond->onTrue = body->first;
+         cond->onFalse = t->follow;
+         cond->data.children[0]->onTrue = cond->onTrue;
+         cond->data.children[0]->onFalse = cond->onFalse;
+         cond->data.children[1]->onTrue = cond->onTrue;
+         cond->data.children[1]->onFalse = cond->onFalse;
+         body->follow = cond->first;
+         break;
+      }
+      case IFEXPR: {
+         struct TreeNode *condi = t->data.children[0];
+         struct TreeNode *bodyi = t->data.children[1];
+         condi->onTrue = bodyi->first;
+         condi->onFalse = t->follow;
+         bodyi->follow = t->follow;
+         break;
+      }
+      case IFBODY_CSB_ELSE: {
+         struct TreeNode *then = t->data.children[0];
+         struct TreeNode *elsepart = t->data.children[1];
+         then->follow = t->follow;
+         elsepart->follow = t->follow;
+         break;
+      }
+   }
+}
+
+/**
+ * Assigns nodes for boolean logic 
+ */
+void assign_bool(struct TreeNode *t) {
+   if (!t) {
+      return;
+   }
+   for (int i = 0; i < t->childCount; i++) {
+      assign_bool(t->data.children[i]);
+   }
+   switch(t->rule) {
+      case EXPR_CONJ: {
+         struct TreeNode *A = t->data.children[0];
+         struct TreeNode *B = t->data.children[1];
+         A->onTrue = B->first;
+         A->onFalse = t->onFalse;
+         B->onTrue = t->onTrue;
+         B->onFalse = t->onFalse;
+         break;
+      }
+      case EXPR_DISJ: {
+         struct TreeNode *C = t->data.children[0];
+         struct TreeNode *D = t->data.children[1];
+         C->onTrue = t->onTrue;
+         C->onFalse = D->first;
+         D->onTrue = t->onTrue;
+         D->onFalse = t->onFalse;
+         break;
+      }
+      case EXPR_COMP:
+      case EXPR_EQ: {
+         t->data.children[0]->onTrue = t->onTrue;
+         t->data.children[0]->onFalse = t->onFalse;
+         t->data.children[1]->onTrue = t->onTrue;
+         t->data.children[1]->onFalse = t->onFalse;
+         break;
+      }
+   }
+}
+
+/**
  * Recursively generates intermediate code given tree node
  */
 void generate_tac(struct TreeNode* tree) {
@@ -286,8 +407,8 @@ void generate_tac(struct TreeNode* tree) {
         case STMTS_LIST:
         case IFBODY_CSB_ELSE:
         case CLASSMEMDECLS_LIST:
-        case IFEXPR:
         case FOR_CSB:
+        case IFEXPR:
         case WHILE_CSB:
         case DOWHILE_CSB:
             tree->instruction = append(tree->data.children[0]->instruction, tree->data.children[1]->instruction);
@@ -319,6 +440,38 @@ void generate_tac(struct TreeNode* tree) {
         case RETURN_EXPR:
             tree->instruction = gen(O_RET, tree->data.children[0]->address, none, none);
             break;
+        // case WHILE_CSB:
+        //     struct TreeNode *condw = tree->data.children[0];
+        //     condw->instruction = NULL;
+        //     struct addr aw = condw->data.children[0]->address;
+        //     struct addr bw = condw->data.children[1]->address;
+        //     condw->instruction = append(condw->instruction, gen(O_JLT, *condw->onTrue, aw, bw));
+        //     condw->instruction = append(condw->instruction, gen(O_GOTO, *condw->onFalse, none, none));
+        //     struct TreeNode *bodyw = tree->data.children[1];
+        //     tree->instruction = NULL;
+        //     tree->instruction = append(tree->instruction, gen(D_LABEL, *tree->first, none, none));
+        //     tree->instruction = append(tree->instruction, condw->instruction);
+        //     tree->instruction = append(tree->instruction, gen(D_LABEL, *condw->onTrue, none, none));
+        //     tree->instruction = append(tree->instruction, bodyw->instruction);
+        //     tree->instruction = append(tree->instruction, gen(O_GOTO, *condw->first, none, none));
+        //     tree->instruction = append(tree->instruction, gen(D_LABEL, *tree->follow, none, none));
+        //     break;
+        // case IFEXPR:
+        //     struct TreeNode *condif = tree->data.children[0];
+        //     condif->instruction = NULL;
+        //     struct addr aif = condif->data.children[0]->address;
+        //     struct addr bif = condif->data.children[1]->address;
+        //     condif->instruction = append(condif->instruction, gen(O_JLT, *condif->onTrue, aif, bif));
+        //     condif->instruction = append(condif->instruction, gen(O_GOTO, *condif->onFalse, none, none));
+        //     struct TreeNode *bodyif = tree->data.children[1];
+        //     tree->instruction = NULL;
+        //     tree->instruction = append(tree->instruction, condif->instruction);
+        //     tree->instruction = append(tree->instruction, gen(D_LABEL, *condif->onTrue, none, none));
+        //     tree->instruction = append(tree->instruction, bodyif->instruction);
+        //     tree->instruction = append(tree->instruction, gen(O_GOTO, *tree->follow, none, none));
+        //     tree->instruction = append(tree->instruction, gen(D_LABEL, *condif->onFalse, none, none));
+        //     tree->instruction = tree->instruction;
+        //     break;
         case PROPDECL_VAL:
         case PROPDECL_VAR:
             if (tree->data.children[0]->rule == VARDECL) {
@@ -459,6 +612,18 @@ void generate_tac(struct TreeNode* tree) {
             }
             break;
     }
+}
+
+/**
+ * Assigns the nodes and starts the generation 
+ */
+void generate_code(struct TreeNode *root) {
+   assign_first(root);
+   root->follow = (struct addr*)malloc(sizeof(struct addr));
+   *root->follow = genlabel();
+   assign_follow(root);
+   assign_bool(root);
+   generate_tac(root);
 }
 
 // /**

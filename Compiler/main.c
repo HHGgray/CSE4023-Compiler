@@ -100,7 +100,7 @@ int main(int argc, char** argv) {
 
     populate_types(root);
 
-    generate_tac(root);
+    generate_code(root);
 
     if (tree) {
         print_tree(root);

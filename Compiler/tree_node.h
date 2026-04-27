@@ -21,6 +21,10 @@ struct TreeNode {
     struct instr* instruction;
     struct addr address;
     union NodeData data;
+    struct addr *first;
+    struct addr *follow;
+    struct addr *onTrue;
+    struct addr *onFalse;
 };
 
 enum RuleNumber {

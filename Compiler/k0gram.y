@@ -213,6 +213,10 @@
         node->address = (struct addr){R_NONE};
         node->instruction = NULL;
         node->nodeType = malloc(strlen(nodeType) + 1);
+        node->first = NULL;
+        node->follow = NULL;
+        node->onTrue = NULL;
+        node->onFalse = NULL;
         strcpy(node->nodeType, nodeType); 
         return node;
     }
@@ -230,6 +234,10 @@
 
         free(tree->data.children);
         free(tree->nodeType);
+        free(tree->first);
+        free(tree->follow);
+        free(tree->onTrue);
+        free(tree->onFalse);
         free(tree);
     }
 %}
