@@ -46,4 +46,4 @@ tac.o: tac.c tac.h
 	gcc ${CFLAGS} tac.c -o tac.o
 
 clean:
-	rm -f k0gram.tab.* lex.yy.c k0 k0_test *.o
+	rm -f k0gram.tab.* lex.yy.c k0 k0_test *.o *.ic

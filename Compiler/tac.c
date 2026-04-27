@@ -90,76 +90,81 @@ struct instr *concat_instr(struct instr *l1, struct instr *l2)
 /**
  * Prints the address destination, source, constant, etc.
  */
-void print_addr(struct addr a) {
+void fprint_addr(FILE* file, struct addr a) {
     if (a.region == R_NONE) {
         return;
     }
     if (a.region == R_NAME) {
-        printf("%s", a.u.name);
+        fprintf(file, "%s", a.u.name);
     } else if (a.region == R_CONST) {
-        printf("const:%d", a.u.value);
+        fprintf(file, "const:%d", a.u.value);
     } else {
-        printf("%s:%d", regionname(a.region), a.u.offset);
+        fprintf(file, "%s:%d", regionname(a.region), a.u.offset);
     }
 }
 
-void print_string_region() {
-    printf(".string %d\n    ", strbytecounter);
+void print_addr(struct addr a) {
+    fprint_addr(stdout, a);
+}
+
+void print_string_region(FILE* file) {
+    fprintf(file, ".string %d\n    ", strbytecounter);
 
     int bytes = 0;
     for (unsigned i = 0; i < strcounter; i++) {
         int j = 0;
         while (constStrings[i][j] != 0) {
             if (bytes == 16) {
-                printf("\n    ");
+                fprintf(file, "\n    ");
                 bytes = 0;
             }
             if (constStrings[i][j] < ' ' || constStrings[i][j] > '~') {
-                printf("\\%3.3o", constStrings[i][j]);
+                fprintf(file, "\\%3.3o", constStrings[i][j]);
             }
             else {
-                printf("%c", constStrings[i][j]);
+                fprintf(file, "%c", constStrings[i][j]);
             }
             
             j++;
             bytes++;
         }
         if (bytes == 16) {
-            printf("\n    ");
+            fprintf(file, "\n    ");
             bytes = 0;
         }
-        printf("\\000");
+        fprintf(file, "\\000");
+        bytes++;
     }
-    printf("\n");
+    fprintf(file, "\n");
 }
 
 /**
  * Goes through the struct instruction *t and prints the operation code (ADD, MUL, PARAM, etc.), and the address destination and sources
  */
-void tacprint(struct instr *t) {
+void tacprint(FILE* file, struct instr *t) {
     if (strcounter != 0) {
-        print_string_region();
+        print_string_region(file);
     }
-    printf(".code\n"); // start code region
+    fprintf(file, ".code\n"); // start code region
     while (t!= NULL) {
         if (t->opcode == D_PROC) {
-            printf("%s:\n", t->dest.u.name);
+            fprintf(file, "%s:\n", t->dest.u.name);
         }
         else if (t->opcode < D_GLOB) {
-            printf("    %-4s", opcodename(t->opcode));
+            fprintf(file, "    %-4s", opcodename(t->opcode));
             if (t->dest.region != R_NONE) {
-                printf(" ");
-                print_addr(t->dest);
+                fprintf(file, " ");
+                fprint_addr(file, t->dest);
             }
             if (t->src1.region != R_NONE) {
-                printf(",");
-                print_addr(t->src1);
+                fprintf(file, ",");
+                fprint_addr(file, t->src1);
             }
             if (t->src2.region != R_NONE) {
-                printf(",");
-                print_addr(t->src2);
+                fprintf(file, ",");
+                fprint_addr(file, t->src2);
             }
-            printf("\n");
+            fprintf(file, "\n");
         }
         t = t->next;
     }
@@ -246,12 +251,6 @@ void generate_tac(struct TreeNode* tree) {
             tree->instruction = append(tree->instruction, topLevel->instruction);
             tree->address = none;
             break;
-        case TLO_LIST:
-        case STMTS_LIST:
-            // just append left with right
-            tree->instruction = append(tree->data.children[0]->instruction, tree->data.children[1]->instruction);
-            tree->address = none;
-            break;
         case FUNDECL:
             struct addr label = genlabel();
             sym = lookup_current(tree->symtab, tree->data.children[0]->data.token->text);
@@ -266,16 +265,32 @@ void generate_tac(struct TreeNode* tree) {
             tree->instruction = append(tree->instruction, gen(O_RET, none, none, none));
             tree->instruction = append(tree->instruction, gen(D_END, name, none, none));
             break;
-        case FUNBODY:
-            tree->instruction = tree->data.children[1]->instruction;
-            tree->address = none;
+        // passthrough 1st child
+        case BLOCK:
+        case CLASSBODY:
+        case ELSE_CSB:
+            tree->instruction = tree->data.children[0]->instruction;
             break;
+        // passthrough 2nd child
+        case FUNBODY:
+        case CLASSBODY_PARAMS:
+        case CLASSDECL:
+            tree->instruction = tree->data.children[1]->instruction;
+            break;
+        // passthrough 3rd child
         case FUNBODY_RETTYPE:
             tree->instruction = tree->data.children[2]->instruction;
-            tree->address = none;
             break;
-        case BLOCK:
-            tree->instruction = tree->data.children[0]->instruction;
+        // append left with right
+        case TLO_LIST:
+        case STMTS_LIST:
+        case IFBODY_CSB_ELSE:
+        case CLASSMEMDECLS_LIST:
+        case IFEXPR:
+        case FOR_CSB:
+        case WHILE_CSB:
+        case DOWHILE_CSB:
+            tree->instruction = append(tree->data.children[0]->instruction, tree->data.children[1]->instruction);
             tree->address = none;
             break;
         case FUNCALL:
@@ -298,7 +313,12 @@ void generate_tac(struct TreeNode* tree) {
             // call func w name, label, & address for result
             tree->instruction = append(tree->instruction, gen(O_CALL, name, sym->address, tree->address));
             break;
-
+        case RETURN:
+            tree->instruction = gen(O_RET, none, none, none);
+            break;
+        case RETURN_EXPR:
+            tree->instruction = gen(O_RET, tree->data.children[0]->address, none, none);
+            break;
         case PROPDECL_VAL:
         case PROPDECL_VAR:
             if (tree->data.children[0]->rule == VARDECL) {
@@ -334,6 +354,14 @@ void generate_tac(struct TreeNode* tree) {
         case ASSN_ID:
             tree->instruction = tree->data.children[1]->instruction;
             tree->instruction = append(tree->instruction, gen(O_ASN, tree->data.children[0]->address, tree->data.children[1]->address, none));
+            break;
+        case ASSN_WOP:
+            tree->instruction = tree->data.children[2]->instruction;
+            struct addr opRes = {R_TEMP, .u.offset = tempcounter * WORDSIZE};
+            tempcounter++;
+            opcode = get_opcode_from_op(tree->data.children[1]->rule);
+            tree->instruction = append(tree->instruction, gen(opcode, opRes, tree->data.children[0]->address, tree->data.children[2]->address));
+            tree->instruction = append(tree->instruction, gen(O_ASN, tree->data.children[0]->address, opRes, none));
             break;
         case EXPR_ADD:
         case EXPR_MULT:

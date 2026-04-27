@@ -56,6 +56,7 @@ typedef struct typeinfo {
 // --- type constructors ---
 typeptr make_type(int);
 typeptr make_functype(struct TreeNode* funcDetails, struct sym_table* st);
+typeptr make_functype_builtin(char* name, struct sym_table* st, typeptr returntype, int nparams, paramlist params);
 typeptr make_classtype(struct TreeNode* params, struct TreeNode* body);
 typeptr make_generictype(struct TreeNode* objectDef);
 char* get_typename(typeptr t);
@@ -71,5 +72,8 @@ extern typeptr char_classptr;
 extern typeptr string_classptr;
 extern typeptr bool_classptr;
 extern typeptr array_classptr;
+
+extern const typeptr string_typeptr;
+extern const typeptr unit_typeptr;
 
 #endif

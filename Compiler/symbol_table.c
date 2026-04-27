@@ -8,6 +8,7 @@
 
 extern char* cpy(char* str);
 extern char* concat(char* str1, char* str2);
+extern void* safe_alloc(size_t);
 
 int symtabErrorNum = 0;
 
@@ -279,6 +280,12 @@ void populate_k0_tab(SymbolTable table) {
     SymbolTableEntry arraySym = add_to_table("Array", table);
     arraySym->type = array_classptr;
     add_to_table("Function", table);
+
+    SymbolTableEntry println = add_to_table("println", table);
+    paramlist pl_params = (paramlist)safe_alloc(sizeof(struct param));
+    pl_params->name = cpy("str");
+    pl_params->type = string_typeptr;
+    println->type = make_functype_builtin("println", table, unit_typeptr, 1, pl_params);
 }
 
 /** Outward-facing function to make the symbol tables from the AST

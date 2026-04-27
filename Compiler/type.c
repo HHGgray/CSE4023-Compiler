@@ -104,7 +104,10 @@ char* typeName[] = {
 typeptr make_type(int base) {
     typeptr rv;
     rv = (typeptr)safe_alloc(sizeof(struct typeinfo));
-    if (rv == NULL) return rv;
+    if (rv == NULL) {
+        yyerror("Memory Error");
+        failSemanticAnalysis();
+    }
     rv->basetype = base;
     return rv;
 }
@@ -170,6 +173,18 @@ void check_returntype(typeptr rettype, struct TreeNode* body) {
                 check_returntype(rettype, body->data.children[i]);
             }
     }
+}
+
+typeptr make_functype_builtin(char* name, struct sym_table* st, typeptr returntype, int nparams, paramlist params) {
+    typeptr rv = make_type(FUNC_TYPE);
+
+    rv->info.func.name = cpy(name);
+    rv->info.func.st = st;
+    rv->info.func.retType = returntype;
+    rv->info.func.nparams = nparams;
+    rv->info.func.defined = 1;
+    rv->info.func.parameters = params;
+    return rv;
 }
 
 typeptr make_functype(struct TreeNode* funcDetails, struct sym_table* st) {
