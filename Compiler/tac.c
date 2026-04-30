@@ -150,6 +150,9 @@ void tacprint(FILE* file, struct instr *t) {
         if (t->opcode == D_PROC) {
             fprintf(file, "%s:\n", t->dest.u.name);
         }
+        else if (t->opcode == D_LABEL) {
+            fprintf(file, "lab:%d:\n", t->dest.u.offset);
+        }
         else if (t->opcode < D_GLOB) {
             fprintf(file, "    %-4s", opcodename(t->opcode));
             if (t->dest.region != R_NONE) {
@@ -167,6 +170,144 @@ void tacprint(FILE* file, struct instr *t) {
             fprintf(file, "\n");
         }
         t = t->next;
+    }
+}
+
+/**
+ * Assigns nodes as first that can be jump targets 
+ */
+void assign_first(struct TreeNode *t) {
+    if (!t) {
+        return;
+    }
+    for (int i = 0; i < t->childCount; i++) {
+        assign_first(t->data.children[i]);
+    }
+    switch (t->rule) {
+        case WHILE_CSB:
+        case WHILE_SEMI:
+        case DOWHILE_CSB:
+        case IFEXPR:
+            t->first = genlabel();
+            break;
+        case BLOCK:
+            if (t->childCount > 0 && t->data.children[0]->first.region != R_NONE) {
+                t->first = t->data.children[0]->first;
+            } else {
+                t->first = genlabel();
+            }
+            break;
+        case STMTS_LIST:
+        case SSTMTS_LIST:
+            t->first = t->data.children[0]->first;
+            break;
+    }
+}
+
+/**
+ * Assigns nodes that follow afterwards
+ */
+void assign_follow(struct TreeNode *t, struct addr follow) {
+    if (!t) {
+        return;
+    }
+    t->follow = follow;
+    switch(t->rule) {
+        case STMTS_LIST:
+        case SSTMTS_LIST: {
+            if (t->childCount < 2) break;
+            struct TreeNode *s1 = t->data.children[0];
+            struct TreeNode *s2 = t->data.children[1];
+            assign_follow(s1, s2->first);
+            assign_follow(s2, follow);
+            //s1->follow = s2->first;
+            //s2->follow = t->follow;
+            break;
+        }
+        case WHILE_CSB: {
+            if (t->childCount < 2) break;
+            struct TreeNode *cond = t->data.children[0];
+            struct TreeNode *body = t->data.children[1];
+            cond->onTrue = body->first;
+            cond->onFalse = t->follow;
+            assign_follow(cond, body->first);
+            assign_follow(body, t->first);
+            //cond->data.children[0]->onTrue = cond->onTrue;
+            //cond->data.children[0]->onFalse = cond->onFalse;
+            //cond->data.children[1]->onTrue = cond->onTrue;
+            //cond->data.children[1]->onFalse = cond->onFalse;
+            //body->follow = cond->first;
+            break;
+        }
+        case IFEXPR: {
+            if (t->childCount < 2) break;
+            struct TreeNode *condi = t->data.children[0];
+            struct TreeNode *bodyi = t->data.children[1];
+            condi->onTrue = bodyi->first;
+            condi->onFalse = t->follow;
+            assign_follow(condi, bodyi->first);
+            assign_follow(bodyi, follow);
+            //bodyi->follow = t->follow;
+            break;
+        }
+        case IFBODY_CSB_ELSE: {
+            if (t->childCount < 2) break;
+            struct TreeNode *then = t->data.children[0];
+            struct TreeNode *elsepart = t->data.children[1];
+            assign_follow(then, follow);
+            assign_follow(elsepart, follow);
+            //then->follow = t->follow;
+            //elsepart->follow = t->follow;
+            break;
+        }
+    }
+    for (int i = 0; i < t->childCount; i++) {
+        assign_follow(t->data.children[i], follow);
+    }
+}
+
+/**
+ * Assigns nodes for boolean logic 
+ */
+void assign_bool(struct TreeNode *t) {
+    if (!t) {
+        return;
+    }
+    t->onTrue = t->onTrue;
+    t->onFalse = t->onFalse;
+    for (int i = 0; i < t->childCount; i++) {
+        assign_bool(t->data.children[i]);
+    }
+    switch(t->rule) {
+        case EXPR_CONJ: {
+            if (t->childCount < 2) break;
+            struct TreeNode *A = t->data.children[0];
+            struct TreeNode *B = t->data.children[1];
+            A->onTrue = B->first;
+            A->onFalse = t->onFalse;
+            B->onTrue = t->onTrue;
+            B->onFalse = t->onFalse;
+            break;
+        }
+        case EXPR_DISJ: {
+            if (t->childCount < 2) break;
+            struct TreeNode *C = t->data.children[0];
+            struct TreeNode *D = t->data.children[1];
+            C->onTrue = t->onTrue;
+            C->onFalse = D->first;
+            D->onTrue = t->onTrue;
+            D->onFalse = t->onFalse;
+            break;
+        }
+        case EXPR_COMP:
+        case EXPR_EQ: {
+            if (t->childCount < 2) break;
+            t->data.children[0]->onTrue = t->onTrue;
+            t->data.children[0]->onFalse = t->onFalse;
+            t->data.children[1]->onTrue = t->onTrue;
+            t->data.children[1]->onFalse = t->onFalse;
+            break;
+        }
     }
 }
 
@@ -204,127 +345,6 @@ int get_opcode_from_op(int opRule) {
         default:
             return -1;
     }
-}
-
-/**
- * Assigns nodes as first that can be jump targets 
- */
-void assign_first(struct TreeNode *t) {
-   if (!t) {
-      return;
-   }
-   for (int i = 0; i < t->childCount; i++) {
-      assign_first(t->data.children[i]);
-   }
-   switch (t->rule) {
-      case WHILE_CSB:
-      case WHILE_SEMI:
-      case DOWHILE_CSB:
-      case IFEXPR:
-      case ASSN_ID:
-      case ASSN_EXPR:
-      case ASSN_EXPR_PAREN:
-      case EXPR_CONJ:
-      case EXPR_DISJ:
-      case EXPR_COMP:
-      case EXPR_EQ:
-         t->first = (struct addr*)safe_alloc(sizeof(struct addr));
-         *t->first = genlabel();
-         break;
-      case STMTS_LIST:
-      case SSTMTS_LIST:
-         t->first = t->data.children[0]->first;
-         break;
-   }
-}
-
-/**
- * Assigns nodes that follow afterwards
- */
-void assign_follow(struct TreeNode *t) {
-   if (!t) {
-      return;
-   }
-   for (int i = 0; i < t->childCount; i++) {
-      assign_follow(t->data.children[i]);
-   }
-   switch(t->rule) {
-      case STMTS_LIST:
-      case SSTMTS_LIST: {
-         struct TreeNode *s1 = t->data.children[0];
-         struct TreeNode *s2 = t->data.children[1];
-         s1->follow = s2->first;
-         s2->follow = t->follow;
-         break;
-      }
-      case WHILE_CSB: {
-         struct TreeNode *cond = t->data.children[0];
-         struct TreeNode *body = t->data.children[1];
-         cond->onTrue = body->first;
-         cond->onFalse = t->follow;
-         cond->data.children[0]->onTrue = cond->onTrue;
-         cond->data.children[0]->onFalse = cond->onFalse;
-         cond->data.children[1]->onTrue = cond->onTrue;
-         cond->data.children[1]->onFalse = cond->onFalse;
-         body->follow = cond->first;
-         break;
-      }
-      case IFEXPR: {
-         struct TreeNode *condi = t->data.children[0];
-         struct TreeNode *bodyi = t->data.children[1];
-         condi->onTrue = bodyi->first;
-         condi->onFalse = t->follow;
-         bodyi->follow = t->follow;
-         break;
-      }
-      case IFBODY_CSB_ELSE: {
-         struct TreeNode *then = t->data.children[0];
-         struct TreeNode *elsepart = t->data.children[1];
-         then->follow = t->follow;
-         elsepart->follow = t->follow;
-         break;
-      }
-   }
-}
-
-/**
- * Assigns nodes for boolean logic 
- */
-void assign_bool(struct TreeNode *t) {
-   if (!t) {
-      return;
-   }
-   for (int i = 0; i < t->childCount; i++) {
-      assign_bool(t->data.children[i]);
-   }
-   switch(t->rule) {
-      case EXPR_CONJ: {
-         struct TreeNode *A = t->data.children[0];
-         struct TreeNode *B = t->data.children[1];
-         A->onTrue = B->first;
-         A->onFalse = t->onFalse;
-         B->onTrue = t->onTrue;
-         B->onFalse = t->onFalse;
-         break;
-      }
-      case EXPR_DISJ: {
-         struct TreeNode *C = t->data.children[0];
-         struct TreeNode *D = t->data.children[1];
-         C->onTrue = t->onTrue;
-         C->onFalse = D->first;
-         D->onTrue = t->onTrue;
-         D->onFalse = t->onFalse;
-         break;
-      }
-      case EXPR_COMP:
-      case EXPR_EQ: {
-         t->data.children[0]->onTrue = t->onTrue;
-         t->data.children[0]->onFalse = t->onFalse;
-         t->data.children[1]->onTrue = t->onTrue;
-         t->data.children[1]->onFalse = t->onFalse;
-         break;
-      }
-   }
 }
 
 /**
@@ -403,13 +423,33 @@ void generate_tac(struct TreeNode* tree) {
             tree->instruction = tree->data.children[2]->instruction;
             break;
         // append left with right
+        case IFEXPR:
+            struct TreeNode *cond  = tree->data.children[0];
+            struct TreeNode *then = tree->data.children[1];
+            struct instr *code = NULL;
+            code = append(code, cond->instruction);
+            code = append(code, gen(O_JIF, cond->address, cond->onFalse, none));
+            code = append(code, then->instruction);
+            code = append(code, gen(D_LABEL, tree->follow, none, none));         
+            tree->instruction = code;
+            break;
+        case FOR_CSB:
+        case WHILE_CSB:
+            struct TreeNode *condi  = tree->data.children[0];
+            struct TreeNode *body = tree->data.children[1];
+            struct instr *code2 = NULL;
+            code2 = append(code2, gen(D_LABEL, tree->first, none, none));
+            code2 = append(code2, condi->instruction);
+            code2 = append(code2, gen(O_JIF, condi->address, condi->onFalse, none));
+            code2 = append(code2, body->instruction);
+            code2 = append(code2, gen(O_GOTO, tree->first, none, none));
+            code2 = append(code2, gen(D_LABEL, tree->follow, none, none));
+            tree->instruction = code2;
+            break;
         case TLO_LIST:
         case STMTS_LIST:
         case IFBODY_CSB_ELSE:
         case CLASSMEMDECLS_LIST:
-        case FOR_CSB:
-        case IFEXPR:
-        case WHILE_CSB:
         case DOWHILE_CSB:
             tree->instruction = append(tree->data.children[0]->instruction, tree->data.children[1]->instruction);
             tree->address = none;
@@ -614,16 +654,12 @@ void generate_tac(struct TreeNode* tree) {
     }
 }
 
-/**
- * Assigns the nodes and starts the generation 
- */
-void generate_code(struct TreeNode *root) {
-   assign_first(root);
-   root->follow = (struct addr*)malloc(sizeof(struct addr));
-   *root->follow = genlabel();
-   assign_follow(root);
-   assign_bool(root);
-   generate_tac(root);
+void generate(struct TreeNode* tree) {
+    assign_first(tree);
+    tree->follow = genlabel();
+    assign_follow(tree, tree->follow);
+    assign_bool(tree);
+    generate_tac(tree);
 }
 
 // /**

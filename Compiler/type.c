@@ -69,14 +69,14 @@ const typeptr char_n_typeptr = &(struct typeinfo){OBJ_TYPE, {.obj = {&char_class
 struct typeinfo char_class = {CLASS_TYPE, {.class = {"Char", 0, NULL, 0, char_typeptr, char_n_typeptr}}};
 typeptr char_classptr = &char_class;
 
-struct member string_members[1] = {(struct member){"length", false, int_typeptr}};
+struct member string_members[1];
 struct typeinfo string_class;
 const typeptr string_typeptr = &(struct typeinfo){ OBJ_TYPE, {.obj = {&string_class, NULL, false}} }; // type of string objects
 const typeptr string_n_typeptr = &(struct typeinfo){OBJ_TYPE, {.obj = {&string_class, NULL, true}}}; // type of string? objects
 struct typeinfo string_class = {CLASS_TYPE, {.class = {"String", 1, string_members, 0, string_typeptr, string_n_typeptr}}};
 typeptr string_classptr = &string_class;
 
-struct member array_members[1] = {(struct member){"size",false, int_typeptr}};
+struct member array_members[1];
 struct typeinfo array_class = {CLASS_TYPE, {.class = {"Array", 1, array_members, 1, NULL, NULL}}};
 typeptr array_classptr = &array_class;
 
@@ -89,9 +89,7 @@ typeptr any_classptr = &any_class;
 struct typeinfo range_class;
 const typeptr range_typeptr = &(struct typeinfo){ OBJ_TYPE, {.obj = {&range_class, NULL, false}}}; // type of IntRange objects
 const typeptr range_n_typeptr = &(struct typeinfo){ OBJ_TYPE, {.obj = {&range_class, NULL, true}}}; // type of IntRange? objects}
-struct member range_members[3] = {(struct member){"start", false, int_typeptr},
-                                        (struct member){"endInclusive", false, int_typeptr},
-                                        (struct member){"step", false, int_typeptr}};
+struct member range_members[3];
 struct typeinfo range_class = {CLASS_TYPE, {.class = {"IntRange", 3, range_members, 0, range_typeptr, range_n_typeptr}}};
 typeptr range_classptr = &range_class;
 
@@ -100,6 +98,14 @@ char* typeName[] = {
     "Function",
     "Class",
 };
+
+void init_types() {
+    string_members[0] = (struct member){"length", false, int_typeptr};
+    array_members[0] = (struct member){"size",false, int_typeptr};
+    range_members[0] = (struct member){"start", false, int_typeptr};
+    range_members[1] = (struct member){"endInclusive", false, int_typeptr};
+    range_members[2] = (struct member){"step", false, int_typeptr};
+}
 
 typeptr make_type(int base) {
     typeptr rv;
@@ -542,6 +548,7 @@ struct member* search_members(typeptr class, char* key) {
 void populate_types(struct TreeNode* tree) {
     char error[128];
     if (tree == NULL) return;
+    init_types();
     currentNode = tree;
     if (currentNode->rule < KFILE) {
         yylineno = currentNode->data.token->lineno;

@@ -10,7 +10,7 @@ extern struct TreeNode* root;
 extern void print_tree(struct TreeNode*);
 extern void free_tree(struct TreeNode*);
 extern void populate_types(struct TreeNode*);
-extern void generate_tac(struct TreeNode*);
+extern void generate(struct TreeNode*);
 extern void tacprint(FILE* file, struct instr*);
 extern void yyerror(const char* s);
 extern void* safe_alloc(size_t);
@@ -100,8 +100,8 @@ int main(int argc, char** argv) {
 
     populate_types(root);
 
-    generate_code(root);
-
+    generate(root);
+    
     if (tree) {
         print_tree(root);
     }
@@ -123,10 +123,8 @@ int main(int argc, char** argv) {
     char* tacoutname = (char*)safe_alloc(strlen(fname) + 3);
     strcpy(tacoutname, fname);
     strcat(tacoutname, "ic");
-
     FILE* tacout = fopen(tacoutname, "w");
     tacprint(tacout, root->instruction);
-    
     if (symtabErrorNum == 0) {
         printf("No errors in symbol table generation\n");
     }
