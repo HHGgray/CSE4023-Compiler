@@ -5,12 +5,14 @@
 #include "k0gram.tab.h"
 #include "lex.h"
 #include "symtab.h"
+#include "machine.h"
 
 extern struct TreeNode* root;
 extern void print_tree(struct TreeNode*);
 extern void free_tree(struct TreeNode*);
 extern void populate_types(struct TreeNode*);
 extern void generate(struct TreeNode*);
+extern struct mach_instr* generate_machine_code(struct instr*);
 extern void tacprint(FILE* file, struct instr*);
 extern void yyerror(const char* s);
 extern void* safe_alloc(size_t);
@@ -101,6 +103,8 @@ int main(int argc, char** argv) {
     populate_types(root);
 
     generate(root);
+
+    struct mach_instr* machinecode = generate_machine_code(root->instruction);
     
     if (tree) {
         print_tree(root);
