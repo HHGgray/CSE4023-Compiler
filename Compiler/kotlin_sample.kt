@@ -11,7 +11,12 @@ fun foo(x: Int): Int {
 fun main() {
    var z : Int
    z = foo(5)
-   var c : String =  "Hello"
-   val arr: Array<Int>
+   var c : String =  "Hello, World!\n"
+   if (z <= 5) {
+      println(c);
+   }
+   else {
+      println("wowee");
+   }
 }
 

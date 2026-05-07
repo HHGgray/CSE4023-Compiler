@@ -18,7 +18,8 @@ enum reg {
     R13,
     R14,
     R15,
-    RIP
+    RIP,
+    AL
 };
 
 enum mach_oprd_type {
@@ -56,12 +57,12 @@ enum mach_op {
     M_IDIV, // signed divide
     M_IMUL, // signed multiply
     M_INC, // increment
-    M_JE, // jump if equal
-    M_JNE, // jump if not equal
     M_JL, // jump if less than
     M_JLE, // jump if less than or equal
     M_JG, // jump if greater than
     M_JGE, // jump if greater than or equal
+    M_JE, // jump if equal
+    M_JNE, // jump if not equal
     M_JMP, // unconditional jump
     M_LEA, // load effective address
     M_MOV,
@@ -77,11 +78,18 @@ enum mach_op {
     M_SAR, // arithmetic right shift (extend sign)
     M_SHL, // left shift
     M_SHR, // logical right shift (zeros only)
+    M_SETL, // set ops: set byte register to 1 if comparison true
+    M_SETLE,
+    M_SETG,
+    M_SETGE,
+    M_SETE, 
+    M_SETNE,
     M_SUB,
     M_SYSCALL,
     M_TEST, // bitwise and but only set flags (do not store result)
     M_XCHG, // swap values
     M_XOR, // bitwise xor
+    M_LAB // insert label (not an actual operation)
 };
 
 struct mach_instr {

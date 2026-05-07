@@ -179,6 +179,7 @@
 
     extern char* cpy(char* str);
     extern void free_token(struct Token*);
+    extern char* concat(char*, char*);
 
     struct TreeNode* root;
     struct TreeNode* currentNode;
@@ -238,6 +239,24 @@
         if (tree->childCount > 0) free(tree->data.children);
         free(tree->nodeType);
         free(tree);
+    }
+
+    void convert_esc_string(struct TreeNode* esc) {
+        char str[2];
+        str[0]=esc->data.token->ival;
+        str[1]=0;
+        esc->data.token->sval = cpy(str);
+        esc->rule = LineStrText;
+    }
+
+
+    void attach_strings(struct TreeNode* s1, struct TreeNode* s2) {
+        char* str1 = s1->data.token->sval;
+        char* str2 = s2->data.token->sval;
+        char* newstr = concat(str1, str2);
+        free(str1);
+        free_tree(s2);
+        s1->data.token->sval = newstr;
     }
 %}
 %%
@@ -611,7 +630,7 @@ lineStringLiteral
 
 lineStringContents
    : lineStringContent                                                  { $$ = $1;  currentNode = $$; }
-   | lineStringContents lineStringContent                               { $$ = make_tree_node(STR_LIST, "string_list", 2, $1, $2);  currentNode = $$; }
+   | lineStringContents lineStringContent                               { attach_strings($1, $2); $$ = $1;  currentNode = $$; }
    ;
 
 multiLineStringLiteral
@@ -621,12 +640,12 @@ multiLineStringLiteral
 
 multilineStringContents
    : MultiLineStrText                                                   { $$ = $1;  currentNode = $$; }
-   | multilineStringContents MultiLineStrText                           { $$ = make_tree_node(STR_LIST, "string_list", 2, $1, $2);  currentNode = $$; }
+   | multilineStringContents MultiLineStrText                           { attach_strings($1, $2); $$ = $1;  currentNode = $$; }
    ;
 
 lineStringContent
    : LineStrText                                                        { $$ = $1;  currentNode = $$; }
-  | LineStrEscapedChar                                                  { $$ = $1;  currentNode = $$; }
+  | LineStrEscapedChar                                                  { convert_esc_string($1); $$ = $1;  currentNode = $$; }
   ;
 
 ifExpression

@@ -7,6 +7,8 @@
 
 extern void failCodeGen();
 extern void* safe_alloc(size_t);
+extern char* concat(char*,char*);
+extern char* cpy(char*);
 
 char *regionnames[] = {"global", "string", "loc", "class", "lab", "const", "", "temp", "param", "none"};
 char *regionname(int i) { return regionnames[i-R_GLOBAL]; }
@@ -34,16 +36,16 @@ int labelcounter;
 int globalcounter = 0;
 int localcounter = 0;
 int constcounter = 0;
-int tempcounter = 0;
 int globaltemps = 0;
 
 struct addr none = {R_NONE};
 
-struct addr genlabel()
+struct addr genlabel(char* name)
 {
     struct addr a;
     a.region = R_LABEL;
-    a.u.offset = labelcounter++;
+    a.u.name = cpy(name);
+    labelcounter++;
     // printf("generated a label %d\n", a->u.offset);
     return a;
 }
@@ -149,7 +151,7 @@ void tacprint(FILE* file, struct instr *t) {
             fprintf(file, "%s:\n", t->dest.u.name);
         }
         else if (t->opcode == D_LABEL) {
-            fprintf(file, "lab:%d:\n", t->dest.u.offset);
+            fprintf(file, "%s:\n", t->dest.u.name);
         }
         else if (t->opcode < D_GLOB) {
             fprintf(file, "    %-4s", opcodename(t->opcode));
@@ -175,6 +177,7 @@ void tacprint(FILE* file, struct instr *t) {
  * Assigns nodes as first that can be jump targets 
  */
 void assign_first(struct TreeNode *t) {
+    char labname[16];
     if (!t) {
         return;
     }
@@ -186,13 +189,15 @@ void assign_first(struct TreeNode *t) {
         case WHILE_SEMI:
         case DOWHILE_CSB:
         case IFEXPR:
-            t->first = genlabel();
+            sprintf(labname, "if%d", labelcounter);
+            t->first = genlabel(labname);
             break;
         case BLOCK:
             if (t->childCount > 0 && t->data.children[0]->first.region != R_NONE) {
                 t->first = t->data.children[0]->first;
             } else {
-                t->first = genlabel();
+                sprintf(labname, "block%d", labelcounter);
+                t->first = genlabel(labname);
             }
             break;
         case STMTS_LIST:
@@ -357,10 +362,8 @@ void generate_tac(struct TreeNode* tree) {
 
     // inside function, reset local (relative to stack frame) counters
     int oldlocal = localcounter;
-    int oldtemp = tempcounter;
     if (tree->rule == FUNDECL){
         localcounter = 0;
-        tempcounter = 0;
     } 
 
     // first generate for children
@@ -368,14 +371,10 @@ void generate_tac(struct TreeNode* tree) {
         generate_tac(tree->data.children[i]);
     }
 
-    if (tree->rule == FUNDECL){
-        localcounter = oldlocal;
-        tempcounter = oldtemp;
-    }
-
     int opcode;
     SymbolTableEntry sym = NULL;
     struct addr name;
+    char labname[32];
     // create instructions & result address based on grammar rule
     switch(tree->rule) {
         case KFILE:
@@ -391,18 +390,19 @@ void generate_tac(struct TreeNode* tree) {
             tree->address = none;
             break;
         case FUNDECL:
-            struct addr label = genlabel();
+            sprintf(labname, "p_%s", tree->data.children[0]->data.token->text);
+            struct addr label = genlabel(labname);
             sym = lookup_current(tree->symtab, tree->data.children[0]->data.token->text);
             sym->address = label;
             tree->data.children[1]->address = label;
-            name = (struct addr){R_NAME, .u.name = sym->s};
             // TODO: add instruction to jump to follow label (do not execute function on declaration)
             struct addr params = {R_CONST, .u.value=sym->type->info.func.nparams};
             struct addr locals = {R_CONST, .u.value=localcounter};
-            tree->instruction = gen(D_PROC, name, params, locals);
+            tree->instruction = gen(D_PROC, label, params, locals);
             tree->instruction = append(tree->instruction, tree->data.children[1]->instruction);
-            tree->instruction = append(tree->instruction, gen(O_RET, none, none, none));
             tree->instruction = append(tree->instruction, gen(D_END, name, none, none));
+            // reset counters
+            localcounter = oldlocal;
             break;
         // passthrough 1st child
         case BLOCK:
@@ -455,9 +455,10 @@ void generate_tac(struct TreeNode* tree) {
         case FUNCALL:
             typeptr func = tree->data.children[0]->type;
             struct TreeNode* node = tree->data.children[1];
+            // backwards order params to make first param last on stack
             for (unsigned i = func->info.func.nparams-1; i > 0; i++) {
                 struct TreeNode* param = node->data.children[1];
-                tree->instruction = append(gen(O_PARM, param->address, none, none), tree->instruction);
+                tree->instruction = append(tree->instruction, gen(O_PARM, param->address, none, none));
                 node = node->data.children[0];
             }
             tree->instruction = append(gen(O_PARM, node->address, none, none), tree->instruction);
@@ -467,8 +468,9 @@ void generate_tac(struct TreeNode* tree) {
             else {
                 // TODO: handle composite function names
             }
-            tree->address = (struct addr){R_TEMP, .u.offset = tempcounter * WORDSIZE};
-            name = (struct addr){R_NAME, .u.name = sym->s};
+            tree->address = (struct addr){R_TEMP, .u.offset = localcounter * WORDSIZE};
+            localcounter++;
+            name = (struct addr){R_NAME, .u.name = concat("p_", sym->s)};
             // call func w name, label, & address for result
             tree->instruction = append(tree->instruction, gen(O_CALL, name, sym->address, tree->address));
             break;
@@ -548,8 +550,8 @@ void generate_tac(struct TreeNode* tree) {
             break;
         case ASSN_WOP:
             tree->instruction = tree->data.children[2]->instruction;
-            struct addr opRes = {R_TEMP, .u.offset = tempcounter * WORDSIZE};
-            tempcounter++;
+            struct addr opRes = {R_TEMP, .u.offset = localcounter * WORDSIZE};
+            localcounter++;
             opcode = get_opcode_from_op(tree->data.children[1]->rule);
             tree->instruction = append(tree->instruction, gen(opcode, opRes, tree->data.children[0]->address, tree->data.children[2]->address));
             tree->instruction = append(tree->instruction, gen(O_ASN, tree->data.children[0]->address, opRes, none));
@@ -557,8 +559,8 @@ void generate_tac(struct TreeNode* tree) {
         case EXPR_ADD:
         case EXPR_MULT:
         case EXPR_COMP:
-            tree->address = (struct addr){R_TEMP, .u.offset = tempcounter * WORDSIZE}; // create new temp address
-            tempcounter++; // next temp address will be after
+            tree->address = (struct addr){R_TEMP, .u.offset = localcounter * WORDSIZE}; // create new temp address
+            localcounter++; // next temp address will be after
             opcode = get_opcode_from_op(tree->data.children[1]->rule);
             // new instruction: temp <- left # right for op #
             struct instr* opInstr = gen(opcode, tree->address, tree->data.children[0]->address, tree->data.children[2]->address);
@@ -569,16 +571,16 @@ void generate_tac(struct TreeNode* tree) {
             break;
         case EXPR_DISJ:
         case EXPR_CONJ:
-            tree->address = (struct addr){R_TEMP, .u.offset = tempcounter * WORDSIZE};
-            tempcounter++;
+            tree->address = (struct addr){R_TEMP, .u.offset = localcounter * WORDSIZE};
+            localcounter++;
             opcode = tree->rule == EXPR_DISJ ? O_DISJ : O_CONJ;
             // non-lazy evaluation, can maybe fix later
             tree->instruction = append(tree->data.children[0]->instruction, tree->data.children[1]->instruction);
             tree->instruction = append(tree->instruction, gen(opcode, tree->address, tree->data.children[0]->address, tree->data.children[1]->address));
             break;
         case EXPR_EQ:
-            tree->address = (struct addr){R_TEMP, .u.offset = tempcounter * WORDSIZE};
-            tempcounter++;
+            tree->address = (struct addr){R_TEMP, .u.offset = localcounter * WORDSIZE};
+            localcounter++;
             opcode = get_opcode_from_op(tree->data.children[1]->rule);
             switch(tree->data.children[1]->rule) {
                 case EQEQ:
@@ -588,10 +590,10 @@ void generate_tac(struct TreeNode* tree) {
                 case EQEQEQ:
                 case EXCL_EQEQ:
                     tree->instruction = append(tree->data.children[0]->instruction, tree->data.children[2]->instruction);
-                    struct addr t1 = {R_TEMP, .u.offset = tempcounter * WORDSIZE};
-                    tempcounter++;
-                    struct addr t2 = {R_TEMP, .u.offset = tempcounter * WORDSIZE};
-                    tempcounter++;
+                    struct addr t1 = {R_TEMP, .u.offset = localcounter * WORDSIZE};
+                    localcounter++;
+                    struct addr t2 = {R_TEMP, .u.offset = localcounter * WORDSIZE};
+                    localcounter++;
                     tree->instruction = append(tree->instruction, gen(O_ADDR, t1, tree->data.children[0]->address, none));
                     tree->instruction = append(tree->instruction, gen(O_ADDR, t2, tree->data.children[2]->address, none));
                     tree->instruction = append(tree->instruction, gen(opcode, tree->address, t1, t2));
@@ -605,8 +607,8 @@ void generate_tac(struct TreeNode* tree) {
             }
             else {
                 opcode = get_opcode_from_op(tree->data.children[1]->rule);
-                tree->address = (struct addr){R_TEMP, .u.offset = tempcounter * WORDSIZE};
-                tempcounter++;
+                tree->address = (struct addr){R_TEMP, .u.offset = localcounter * WORDSIZE};
+                localcounter++;
                 tree->instruction = append(tree->instruction, gen(opcode, tree->address, tree->data.children[0]->address, none));
             }
             break;
@@ -618,15 +620,13 @@ void generate_tac(struct TreeNode* tree) {
                 case PREFIX_NEG:
                 case PREFIX_NOT:
                     opcode = get_opcode_from_op(tree->data.children[0]->rule);
-                    tree->address = (struct addr){R_TEMP, .u.offset = tempcounter * WORDSIZE};
-                    tempcounter++;
+                    tree->address = (struct addr){R_TEMP, .u.offset = localcounter * WORDSIZE};
+                    localcounter++;
                     tree->instruction = append(tree->instruction, gen(opcode, tree->address, tree->data.children[1]->address, none));
                     break;
             }
             break;
         case IntegerLiteral:
-        case LineStrEscapedChar:
-            // immediate value taken from token
             tree->address = (struct addr){R_CONST, .u.value = tree->data.token->ival};
             break;
         case RealLiteral:
@@ -634,13 +634,22 @@ void generate_tac(struct TreeNode* tree) {
             break;
         case LineStrText:
             // add to string data region
-            struct addr straddr = {R_STRING, .u.offset = strcounter};
+            struct addr straddr = {R_STRING, .u.offset = strbytecounter};
             constStrings[strcounter] = tree->data.token->sval;
             strcounter++;
             strbytecounter += strlen(tree->data.token->sval) + 1;
-            tree->address = (struct addr){R_TEMP, .u.offset = tempcounter};
-            tempcounter++;
+            tree->address = (struct addr){R_TEMP, .u.offset = localcounter * WORDSIZE};
+            localcounter++;
             tree->instruction = gen(O_ADDR, tree->address, straddr, none);
+            break;
+        case STR_EMPTY:
+            struct addr strempadd = {R_STRING, .u.offset = strbytecounter};
+            constStrings[strcounter] = "";
+            strcounter++;
+            strbytecounter++;
+            tree->address = (struct addr){R_TEMP, .u.offset = localcounter * WORDSIZE};
+            localcounter++;
+            tree->instruction = gen(O_ADDR, tree->address, strempadd, none);
             break;
         case IDENTIFIER:
             // address taken from token if it exists
@@ -662,7 +671,7 @@ void free_tac(struct instr* tac) {
 
 void generate(struct TreeNode* tree) {
     assign_first(tree);
-    tree->follow = genlabel();
+    tree->follow = genlabel("endofprog");
     assign_follow(tree, tree->follow);
     assign_bool(tree);
     generate_tac(tree);
