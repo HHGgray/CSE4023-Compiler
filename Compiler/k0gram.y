@@ -178,6 +178,7 @@
     #include <string.h>
 
     extern char* cpy(char* str);
+    extern void free_token(struct Token*);
 
     struct TreeNode* root;
     struct TreeNode* currentNode;
@@ -233,7 +234,8 @@
             free_tree(tree->data.children[i]);
         }
 
-        free(tree->data.children);
+        if (tree->rule < KFILE) free_token(tree->data.token);
+        if (tree->childCount > 0) free(tree->data.children);
         free(tree->nodeType);
         free(tree);
     }

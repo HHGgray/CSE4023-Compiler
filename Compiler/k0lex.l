@@ -28,7 +28,7 @@
     char* yyfilename;
     const char* ext;                                // file extension
     int lasttoken = 0;
-    int savedtoken = 0;
+    struct Token savedtoken = {0, NULL, 0, NULL, 0, 0, NULL};
     int saw_newline = 0;
     int first_token = 1;
     int start_token = 0;
@@ -113,6 +113,9 @@
         yytoken.text = cpy(yytext);
         yytoken.lineno = yylineno;
         yytoken.filename = yyfilename;
+        yytoken.ival=0;
+        yytoken.dval=0;
+        yytoken.sval=NULL;
     }
 
     /** Gets the file extension from the current filename
@@ -192,11 +195,11 @@
         }
 
         // if there is a saved token, set and return that
-        if (savedtoken) {
-            lasttoken = savedtoken;
+        if (savedtoken.category) {
+            lasttoken = savedtoken.category;
             saw_newline = 0;
-            savedtoken = 0;
-            set_token(lasttoken);
+            savedtoken.category = 0;
+            yytoken = savedtoken;
             set_tree_token();
             return lasttoken;
         }
@@ -230,7 +233,7 @@
         // insert semicolon if appropriate
         if (lasttoken != SEMICOLON && is_ender(lasttoken) && ((saw_newline && is_beginner(nexttoken)) || nexttoken == 0)) {
             if (nexttoken != 0) {
-                savedtoken = nexttoken;
+                savedtoken = yytoken;
             }
             saw_newline = 0;
             set_token(SEMICOLON);
@@ -243,9 +246,6 @@
         // normal token addition process
         saw_newline = 0;
         lasttoken = nexttoken;
-        if (nexttoken != 0) {
-            set_token(lasttoken);
-        }
         set_tree_token();
         return lasttoken;
     }

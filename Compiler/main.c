@@ -12,10 +12,15 @@ extern void print_tree(struct TreeNode*);
 extern void free_tree(struct TreeNode*);
 extern void populate_types(struct TreeNode*);
 extern void generate(struct TreeNode*);
-extern struct mach_instr* generate_machine_code(struct instr*);
 extern void tacprint(FILE* file, struct instr*);
+extern void free_tac(struct instr*);
+extern struct mach_instr* generate_machine_code(struct instr*);
+extern void print_machine_code(FILE*, struct mach_instr*);
+extern void free_machine_code(struct mach_instr*);
+
 extern void yyerror(const char* s);
 extern void* safe_alloc(size_t);
+extern char* cpy(char*);
 
 extern int symtabErrorNum;
 extern char* yyfilename;
@@ -114,6 +119,7 @@ int main(int argc, char** argv) {
         print_sym_table(table);
     }
 
+    // calculate filename without extension
     char* fname = strrchr(yyfilename, '/');
     if (fname == NULL) {
         fname = yyfilename;
@@ -123,19 +129,33 @@ int main(int argc, char** argv) {
     }
     char* dot = strrchr(fname, '.');
     dot[1] = 0;
+    fname = cpy(fname);
+    dot[1] = '.';
     
+    // print tac to file
     char* tacoutname = (char*)safe_alloc(strlen(fname) + 3);
     strcpy(tacoutname, fname);
     strcat(tacoutname, "ic");
     FILE* tacout = fopen(tacoutname, "w");
     tacprint(tacout, root->instruction);
-    if (symtabErrorNum == 0) {
-        printf("No errors in symbol table generation\n");
-    }
+    fclose(tacout);
+    free(tacoutname);
 
-    teardown();                                 // tear down lexer
-    free_tree(root);
+    // print machine code to file
+    char* machoutname = (char*)safe_alloc(strlen(fname) + 2);
+    strcpy(machoutname, fname);
+    strcat(machoutname, "s");
+    FILE* machout = fopen(machoutname, "w");
+    print_machine_code(machout, machinecode);
+    fclose(machout);
+    free(machoutname);
+    free(fname);
+
+    free_machine_code(machinecode);
+    free_tac(root->instruction);
     free_symbol_tables(table);
+    free_tree(root);
+    teardown();                                 // tear down lexer
 
     return 0;
 }

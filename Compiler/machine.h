@@ -39,6 +39,7 @@ struct mach_oprd {
         struct { // if reg is neg, then none
             int base; // reg
             int disp; // int (if 0, not needed)
+            char* dispGlobal; // global variable used as displacement
             int index; // reg
             int scale; // int (if 1, not needed)
         } ind;
@@ -85,8 +86,8 @@ enum mach_op {
 
 struct mach_instr {
     int op; // mach_op
-    struct mach_oprd dest; // first operand
-    struct mach_oprd src; // 2nd operand
+    struct mach_oprd src; // first operand
+    struct mach_oprd dest; // 2nd operand
     struct mach_instr* next; // next instruction in LL
 };
 

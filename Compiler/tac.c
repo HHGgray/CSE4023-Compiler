@@ -8,9 +8,6 @@
 extern void failCodeGen();
 extern void* safe_alloc(size_t);
 
-
-#define WORDSIZE 8
-
 char *regionnames[] = {"global", "string", "loc", "class", "lab", "const", "", "temp", "param", "none"};
 char *regionname(int i) { return regionnames[i-R_GLOBAL]; }
 char *opcodenames[] = {
@@ -38,6 +35,7 @@ int globalcounter = 0;
 int localcounter = 0;
 int constcounter = 0;
 int tempcounter = 0;
+int globaltemps = 0;
 
 struct addr none = {R_NONE};
 
@@ -651,6 +649,14 @@ void generate_tac(struct TreeNode* tree) {
                 tree->address = sym->address;
             }
             break;
+    }
+}
+
+void free_tac(struct instr* tac) {
+    while(tac != NULL) {
+        struct instr* next = tac->next;
+        free(tac);
+        tac = next;
     }
 }
 

@@ -49,4 +49,4 @@ machine.o: machine.c machine.h
 	gcc ${CFLAGS} machine.c -o machine.o
 
 clean:
-	rm -f k0gram.tab.* lex.yy.c k0 k0_test *.o *.ic
+	rm -f k0gram.tab.* lex.yy.c k0 k0_test *.o *.ic *.s

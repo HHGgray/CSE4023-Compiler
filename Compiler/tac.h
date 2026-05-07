@@ -1,6 +1,8 @@
 #ifndef TAC_H
 #define TAC_H
 
+#define WORDSIZE 8
+
 struct addr {
   int region;
   union {

@@ -130,9 +130,10 @@ void print_header() {
 
 /** Frees memory used in creating the tokens
  */
-void free_tokens() {
-    free(yytoken.sval);
-    free(yytoken.text);
+void free_token(struct Token* token) {
+    free(token->sval);
+    free(token->text);
+    free(token);
 }
 
 /** Checks if ending lexer mode was ok, otherwise prints error & returns false
@@ -172,5 +173,6 @@ bool setup(char* filename) {
  */
 void teardown() {
     fclose(yyin);
-    free_tokens();
+    free(yytoken.sval);
+    free(yytoken.text);
 }
