@@ -514,7 +514,7 @@ void generate_tac(struct TreeNode* tree) {
             do_while_code = append(do_while_code, while_cond->instruction);
             do_while_code = append(do_while_code, gen(O_JNIF, while_cond->address, tree->first, none));
             do_while_code = append(do_while_code, gen(D_LABEL, tree->follow, none, none));
-            tree->instruction = do_while_code;
+            tree->instruction = do_while_code; 
             break;
         case TLO_LIST:
         case STMTS_LIST:
