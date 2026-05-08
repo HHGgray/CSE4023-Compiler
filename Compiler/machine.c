@@ -120,6 +120,25 @@ struct mach_oprd get_oprd_from_addr(struct addr a) {
     return operand;
 }
 
+struct mach_oprd make_index_oprd(int base_reg, int index_reg) {
+    struct mach_oprd operand = {0};
+    operand.type = IND;
+    operand.oprd.ind.base = base_reg;
+    operand.oprd.ind.index = index_reg;
+    operand.oprd.ind.scale = WORDSIZE;
+    return operand;
+}
+
+struct mach_oprd make_disp_oprd(int base_reg, int disp) {
+    struct mach_oprd operand = {0};
+    operand.type = IND;
+    operand.oprd.ind.base = base_reg;
+    operand.oprd.ind.disp = disp;
+    operand.oprd.ind.index = -1;
+    operand.oprd.ind.scale = 1;
+    return operand;
+}
+
 struct mach_instr* mach_gen_rr(int op, int sreg, int dreg) {
     return mach_gen(op, (struct mach_oprd){REG, .oprd.reg=sreg}, (struct mach_oprd){REG, .oprd.reg=dreg});
 }
@@ -153,7 +172,7 @@ struct mach_instr* mach_gen_l(int op, char* name) {
 }
 
 struct mach_instr* append_println(struct mach_instr* code) {
-    struct mach_instr* last = mach_append(code, mach_gen(M_LAB, (struct mach_oprd){LAB, .oprd.name=cpy("p_println")}, empty));
+    struct mach_instr* last = mach_append(code, mach_gen_l(M_LAB, "p_println"));
     last = mach_append(last, mach_gen_r(M_PUSH, RBP));
     last = mach_append(last, mach_gen_rr(M_MOV, RSP, RBP));
     last = mach_append(last, mach_gen_rr(M_SUB, RAX, RAX));
@@ -161,6 +180,40 @@ struct mach_instr* append_println(struct mach_instr* code) {
     last = mach_append(last, mach_gen_l(M_CALL, "printf"));
     last = mach_append(last, mach_gen_r(M_POP, RBP));
     last = mach_append(last, mach_gen_emp(M_RET));
+    return last;
+}
+
+// create the IntRange constructor
+struct mach_instr* append_IntRange(struct mach_instr* code) {
+    struct mach_instr* last = mach_append(code, mach_gen_l(M_LAB, "p_IntRange"));
+    last = mach_append(last, mach_gen_r(M_PUSH, RBP));
+    last = mach_append(last, mach_gen_rr(M_MOV, RSP, RBP));
+    last = mach_append(last, mach_gen_ir(M_MOV, 24, reg_args[0])); // 3-element object
+    last = mach_append(last, mach_gen_l(M_CALL, "malloc"));
+    last = mach_append(last, mach_gen_mr(M_MOV, (struct addr){R_PARAM, .u.offset=0}, RDI)); // get 1st arg
+    last = mach_append(last, mach_gen(M_MOV, (struct mach_oprd){REG, .oprd.reg=RDI}, make_disp_oprd(RAX, 0))); // move to 1st member
+    last = mach_append(last, mach_gen_mr(M_MOV, (struct addr){R_PARAM, .u.offset=8}, RDI)); // get 2nd arg
+    last = mach_append(last, mach_gen(M_MOV, (struct mach_oprd){REG, .oprd.reg=RDI}, make_disp_oprd(RAX, 8))); // move to 2nd member
+    last = mach_append(last, mach_gen_mr(M_MOV, (struct addr){R_PARAM, .u.offset=16}, RDI)); // get 3rd arg
+    last = mach_append(last, mach_gen(M_MOV, (struct mach_oprd){REG, .oprd.reg=RDI}, make_disp_oprd(RAX, 16))); // move to 3rd member
+    last = mach_append(last, mach_gen_r(M_POP, RBP)); // cleanup
+    last = mach_append(last, mach_gen_emp(M_RET)); // return (ptr is in rax)
+    return last;
+}
+
+// create the Array constructor
+struct mach_instr* append_Array(struct mach_instr* code) {
+    struct mach_instr* last = mach_append(code, mach_gen_l(M_LAB, "p_Array"));
+    last = mach_append(last, mach_gen_r(M_PUSH, RBP));
+    last = mach_append(last, mach_gen_rr(M_MOV, RSP, RBP));
+    last = mach_append(last, mach_gen_mr(M_MOV, (struct addr){R_PARAM, .u.offset=0}, reg_args[0])); // get size
+    last = mach_append(last, mach_gen_r(M_INC, reg_args[0])); // inc to account for size member
+    last = mach_append(last, mach_gen_ir(M_SHL, 3, reg_args[0])); // multiply by 8 to get full size to allocate
+    last = mach_append(last, mach_gen_l(M_CALL, "malloc")); // allocate space
+    last = mach_append(last, mach_gen_mr(M_MOV, (struct addr){R_PARAM, .u.offset=0}, RDI)); // get size again
+    last = mach_append(last, mach_gen(M_MOV, (struct mach_oprd){REG, .oprd.reg=RDI}, make_disp_oprd(RAX, 0))); // move to 1st member
+    last = mach_append(last, mach_gen_r(M_POP, RBP)); // cleanup
+    last = mach_append(last, mach_gen_emp(M_RET)); // return (ptr is in rax)
     return last;
 }
 
@@ -176,6 +229,8 @@ struct mach_instr* generate_machine_code_rec(struct instr* tac) {
         // add builtins
         code = mach_gen_l(M_JMP, "run_prog"); // jump to main call
         last = append_println(code);
+        last = append_IntRange(last);
+        last = append_Array(last);
 
         // call main (actually run the program)
         last = mach_append(last, mach_gen_l(M_LAB, "run_prog"));
@@ -281,6 +336,17 @@ struct mach_instr* generate_machine_code_rec(struct instr* tac) {
         case O_ADDR:
             code = mach_gen_mr(M_LEA, tac->src1, RAX);
             last = mach_append(code, mach_gen_rm(M_MOV, RAX, tac->dest));
+            break;
+        case O_IND:
+            code = mach_gen_mr(M_MOV, tac->src2, RAX); // index
+            last = mach_append(code, mach_gen_mr(M_MOV, tac->src1, RDX)); // address of object/array
+            last = mach_append(last, mach_gen(M_MOV, make_index_oprd(RDX, RAX), (struct mach_oprd){REG, .oprd.reg=RAX}));
+            last = mach_append(last, mach_gen_rm(M_MOV, RAX, tac->dest));
+            break;
+        case O_ALC:
+            code = mach_gen_mr(M_MOV, tac->src1, reg_args[0]); // size is argument
+            last = mach_append(code, mach_gen_l(M_CALL, "malloc"));
+            last = mach_append(last, mach_gen_rm(M_MOV, RAX, tac->src2)); // move resulting ptr into dest
             break;
         case O_GOTO:
             code = mach_gen_m(M_JMP, tac->dest);

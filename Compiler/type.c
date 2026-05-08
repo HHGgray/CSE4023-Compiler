@@ -696,6 +696,9 @@ void populate_types(struct TreeNode* tree) {
                 tree->data.children[0]->type = funType;
                 tree->type = funType->info.func.retType;
             }
+            else if (tree->data.children[0]->rule == TYPE_USER_ARGS) {
+
+            }
             else {
                 // deal with method calls on objects
             }

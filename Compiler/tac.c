@@ -217,6 +217,7 @@ void assign_first(struct TreeNode *t) {
  * Assigns nodes that follow afterwards
  */
 void assign_follow(struct TreeNode *t, struct addr follow) {
+    char labname[16];
     if (!t) {
         return;
     }
@@ -252,7 +253,8 @@ void assign_follow(struct TreeNode *t, struct addr follow) {
             struct TreeNode *condi = t->data.children[0];
             struct TreeNode *bodyi = t->data.children[1];
             if (bodyi->rule == IFBODY_CSB_ELSE) {
-                bodyi->onFalse = genlabel("else");
+                sprintf(labname, "else%d", labelcounter);
+                bodyi->onFalse = genlabel(labname);
                 t->onFalse = bodyi->onFalse;
                 condi->onFalse = t->onFalse;
             } else {
