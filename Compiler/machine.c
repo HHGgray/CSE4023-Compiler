@@ -357,6 +357,11 @@ struct mach_instr* generate_machine_code_rec(struct instr* tac) {
             last = mach_append(code, mach_gen_ir(M_CMP, 1, RAX));
             last = mach_append(last, mach_gen_m(M_JE, tac->src1));
             break;
+        case O_JNIF:
+            code = mach_gen_mr(M_MOV, tac->dest, RAX);
+            last = mach_append(code, mach_gen_ir(M_CMP, 1, RAX));
+            last = mach_append(last, mach_gen_m(M_JNE, tac->src1));
+            break;
         case O_CALL:
             code = mach_gen_m(M_CALL, tac->dest);  // call function
             // "pop" parameters

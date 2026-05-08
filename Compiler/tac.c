@@ -503,11 +503,14 @@ void generate_tac(struct TreeNode* tree) {
         case STMTS_LIST:
         case CLASSMEMDECLS_LIST:
         case DOWHILE_CSB:
+        case VALARGS_LIST:
             tree->instruction = append(tree->data.children[0]->instruction, tree->data.children[1]->instruction);
             tree->address = none;
             break;
         case FUNCALL:
+            tree->instruction = tree->data.children[1]->instruction;
             typeptr func = tree->data.children[0]->type;
+            if (func->basetype == CLASS) func = func->info.class.constructor;
             struct TreeNode* node = tree->data.children[1];
             // backwards order params to make first param last on stack
             for (unsigned i = func->info.func.nparams-1; i > 0; i++) {
@@ -515,7 +518,31 @@ void generate_tac(struct TreeNode* tree) {
                 tree->instruction = append(tree->instruction, gen(O_PARM, param->address, none, none));
                 node = node->data.children[0];
             }
-            tree->instruction = append(gen(O_PARM, node->address, none, none), tree->instruction);
+            tree->instruction = append(tree->instruction, gen(O_PARM, node->address, none, none));
+            if (tree->data.children[0]->rule == IDENTIFIER) {
+                sym = lookup_all(tree->symtab, tree->data.children[0]->data.token->text);
+            }
+            else {
+                // TODO: handle composite function names
+            }
+            tree->address = (struct addr){R_TEMP, .u.offset = localcounter * WORDSIZE};
+            localcounter++;
+            name = (struct addr){R_NAME, .u.name = concat("p_", sym->s)};
+            // call func w name, label, & address for result
+            tree->instruction = append(tree->instruction, gen(O_CALL, name, sym->address, tree->address));
+            break;
+        case GEN_CONSTR_CALL:
+            tree->instruction = tree->data.children[2]->instruction;
+            typeptr class = tree->data.children[0]->type;
+            typeptr cstr = class->info.class.constructor;
+            struct TreeNode* paramsNode = tree->data.children[2];
+            // backwards order params to make first param last on stack
+            for (unsigned i = cstr->info.func.nparams-1; i > 0; i++) {
+                struct TreeNode* param = paramsNode->data.children[1];
+                tree->instruction = append(tree->instruction, gen(O_PARM, param->address, none, none));
+                paramsNode = paramsNode->data.children[0];
+            }
+            tree->instruction = append(gen(O_PARM, paramsNode->address, none, none), tree->instruction);
             if (tree->data.children[0]->rule == IDENTIFIER) {
                 sym = lookup_all(tree->symtab, tree->data.children[0]->data.token->text);
             }

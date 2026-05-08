@@ -1,0 +1,30 @@
+.string 21
+    Hello, World!\012\000w
+    owee\000
+.code
+    ADD  temp:0,const:2,const:3
+    ASN  global:0,temp:0
+    MUL  temp:8,global:0,const:4
+    ASN  global:8,temp:8
+p_foo:
+    RETURN
+p_main:
+    PARM const:5
+    CALL p_foo,p_foo,temp:8
+    ASN  loc:0,temp:8
+    PARM const:3
+    CALL p_Array,temp:24
+    ASN  loc:16,temp:24
+    ADDR temp:32,string:0
+    ASN  loc:40,temp:32
+if3:
+    CLE  temp:48,loc:0,const:5
+    JIF  temp:48,else7
+    PARM loc:40
+    CALL p_println,temp:56
+    GOTO endofprog
+else7:
+    ADDR temp:64,string:15
+    PARM temp:64
+    CALL p_println,temp:72
+endofprog:
