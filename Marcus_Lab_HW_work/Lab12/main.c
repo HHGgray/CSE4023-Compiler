@@ -17,6 +17,7 @@ extern void free_tac(struct instr*);
 extern struct mach_instr* generate_machine_code(struct instr*);
 extern void print_machine_code(FILE*, struct mach_instr*);
 extern void free_machine_code(struct mach_instr*);
+extern void print_graph(struct TreeNode*, char*);
 
 extern void yyerror(const char* s);
 extern void* safe_alloc(size_t);
@@ -29,6 +30,7 @@ SymbolTable table;
 bool tree = false;
 bool symtab = false;
 bool tac = false;
+bool dot_g = false;
 
 void failCodeGen() {
     if (tree) print_tree(root);
@@ -69,6 +71,9 @@ int main(int argc, char** argv) {
             }
             else if (strcmp(argv[i], "-tac") == 0) {
                 tac = true;
+            }
+            else if (strcmp(argv[i], "-dot") == 0) {
+                dot_g = true;
             }
             else {
                 fprintf(stderr, "Error: Invalid command option %s\n", argv[i]);
@@ -117,6 +122,10 @@ int main(int argc, char** argv) {
 
     if (symtab) {
         print_sym_table(table);
+    }
+
+    if (dot_g) { 
+        print_graph(root, "tree.dot"); 
     }
 
     // calculate filename without extension

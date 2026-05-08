@@ -8,6 +8,9 @@
 extern void failCodeGen();
 extern void* safe_alloc(size_t);
 
+
+#define WORDSIZE 8
+
 char *regionnames[] = {"global", "string", "loc", "class", "lab", "const", "", "temp", "param", "none"};
 char *regionname(int i) { return regionnames[i-R_GLOBAL]; }
 char *opcodenames[] = {
@@ -36,6 +39,7 @@ int localcounter = 0;
 int constcounter = 0;
 int tempcounter = 0;
 int globaltemps = 0;
+int funclabelcounter = 0;
 
 struct addr none = {R_NONE};
 
@@ -238,13 +242,18 @@ void assign_follow(struct TreeNode *t, struct addr follow) {
             break;
         }
         case IFEXPR: {
-            if (t->childCount < 2) break;
             struct TreeNode *condi = t->data.children[0];
             struct TreeNode *bodyi = t->data.children[1];
+            if (bodyi->rule == IFBODY_CSB_ELSE) {
+                bodyi->onFalse = genlabel();
+                t->onFalse = bodyi->onFalse;
+                condi->onFalse = t->onFalse;
+            } else {
+                condi->onFalse = t->follow;
+            }
             condi->onTrue = bodyi->first;
-            condi->onFalse = t->follow;
             assign_follow(condi, bodyi->first);
-            assign_follow(bodyi, follow);
+            assign_follow(bodyi, t->follow);
             //bodyi->follow = t->follow;
             break;
         }
@@ -252,12 +261,23 @@ void assign_follow(struct TreeNode *t, struct addr follow) {
             if (t->childCount < 2) break;
             struct TreeNode *then = t->data.children[0];
             struct TreeNode *elsepart = t->data.children[1];
+            if (t->onFalse.region == R_NONE) {
+                t->onFalse = follow;
+            }
             assign_follow(then, follow);
             assign_follow(elsepart, follow);
             //then->follow = t->follow;
             //elsepart->follow = t->follow;
             break;
         }
+        case DOWHILE_CSB: {
+            struct TreeNode *do_w = t->data.children[0];
+            struct TreeNode *cond_w = t->data.children[1];
+            cond_w->onTrue = t->first;
+            cond_w->onFalse = t->follow;
+            assign_follow(do_w, cond_w->first);
+            assign_follow(cond_w, t->follow);
+    }
     }
     for (int i = 0; i < t->childCount; i++) {
         assign_follow(t->data.children[i], follow);
@@ -391,7 +411,10 @@ void generate_tac(struct TreeNode* tree) {
             tree->address = none;
             break;
         case FUNDECL:
-            struct addr label = genlabel();
+            struct addr label;
+            label.region = R_LABEL;
+            label.u.offset = funclabelcounter++;
+            struct instr *fun_code = NULL;
             sym = lookup_current(tree->symtab, tree->data.children[0]->data.token->text);
             sym->address = label;
             tree->data.children[1]->address = label;
@@ -399,15 +422,20 @@ void generate_tac(struct TreeNode* tree) {
             // TODO: add instruction to jump to follow label (do not execute function on declaration)
             struct addr params = {R_CONST, .u.value=sym->type->info.func.nparams};
             struct addr locals = {R_CONST, .u.value=localcounter};
-            tree->instruction = gen(D_PROC, name, params, locals);
-            tree->instruction = append(tree->instruction, tree->data.children[1]->instruction);
-            tree->instruction = append(tree->instruction, gen(O_RET, none, none, none));
-            tree->instruction = append(tree->instruction, gen(D_END, name, none, none));
+            fun_code = append(fun_code, gen(D_PROC, name, params, locals));
+            struct instr *fun_body = tree->data.children[1]->instruction;
+            if (fun_body == NULL) {
+                printf("WARNING: function body is NULL\n");
+            }
+            fun_code = append(fun_code, fun_body);
+            fun_code = append(fun_code, gen(D_END, none, none, none));
+            tree->instruction = fun_code;
             break;
         // passthrough 1st child
         case BLOCK:
         case CLASSBODY:
         case ELSE_CSB:
+        case IFBODY_CSB:
             tree->instruction = tree->data.children[0]->instruction;
             break;
         // passthrough 2nd child
@@ -422,13 +450,14 @@ void generate_tac(struct TreeNode* tree) {
             break;
         // append left with right
         case IFEXPR:
-            struct TreeNode *cond  = tree->data.children[0];
+            struct TreeNode *cond = tree->data.children[0];
             struct TreeNode *then = tree->data.children[1];
             struct instr *code = NULL;
+            code = append(code, gen(D_LABEL, tree->first, none, none));
             code = append(code, cond->instruction);
             code = append(code, gen(O_JIF, cond->address, cond->onFalse, none));
             code = append(code, then->instruction);
-            code = append(code, gen(D_LABEL, tree->follow, none, none));         
+            code = append(code, gen(D_LABEL, tree->follow, none, none)); 
             tree->instruction = code;
             break;
         case FOR_CSB:
@@ -444,9 +473,22 @@ void generate_tac(struct TreeNode* tree) {
             code2 = append(code2, gen(D_LABEL, tree->follow, none, none));
             tree->instruction = code2;
             break;
+        case IFBODY_CSB_ELSE:
+            struct TreeNode *thenNode = tree->data.children[0];
+            struct TreeNode *elseNode = tree->data.children[1];
+            struct instr *if_else_code = NULL;
+            if (thenNode && thenNode->instruction) {
+                if_else_code = append(if_else_code, thenNode->instruction);
+            }
+            if_else_code = append(if_else_code, gen(O_GOTO, tree->follow, none, none));
+            if_else_code = append(if_else_code, gen(D_LABEL, tree->onFalse, none, none));
+            if (elseNode && elseNode->instruction) {
+                if_else_code = append(if_else_code, elseNode->instruction);
+            }
+            tree->instruction = if_else_code;
+            break;
         case TLO_LIST:
         case STMTS_LIST:
-        case IFBODY_CSB_ELSE:
         case CLASSMEMDECLS_LIST:
         case DOWHILE_CSB:
             tree->instruction = append(tree->data.children[0]->instruction, tree->data.children[1]->instruction);
@@ -473,7 +515,13 @@ void generate_tac(struct TreeNode* tree) {
             tree->instruction = append(tree->instruction, gen(O_CALL, name, sym->address, tree->address));
             break;
         case RETURN:
-            tree->instruction = gen(O_RET, none, none, none);
+            tree->instruction = tree->data.children[0]->instruction;
+            if (tree->childCount > 0) {
+                tree->instruction = append(tree->instruction, gen(O_RET, tree->data.children[0]->address, none, none));
+            } else {
+                tree->instruction = append(tree->instruction, gen(O_RET, none, none, none));
+            }
+            
             break;
         case RETURN_EXPR:
             tree->instruction = gen(O_RET, tree->data.children[0]->address, none, none);

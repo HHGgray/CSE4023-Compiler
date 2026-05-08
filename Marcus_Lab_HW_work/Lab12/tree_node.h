@@ -5,6 +5,7 @@
 #include "k0gram.tab.h"
 #include "type.h"
 #include "tac.h"
+void print_graph(struct TreeNode*, char*);
 
 union NodeData {
     struct Token* token;

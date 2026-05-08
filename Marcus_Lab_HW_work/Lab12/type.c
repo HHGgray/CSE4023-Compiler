@@ -5,6 +5,7 @@
 #include "symtab.h"
 #include "lex.yy.h"
 #include "k0gram.tab.h"
+#include "tree_node.h"
 
 extern void* safe_alloc(size_t size);
 extern char* cpy(char* str);

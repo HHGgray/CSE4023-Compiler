@@ -183,6 +183,8 @@
     struct TreeNode* root;
     struct TreeNode* currentNode;
 
+    int serial = 0;
+
     /** Allocates memory for a tree node; must be freed later
      */
     struct TreeNode* allocate_tree_node() {
@@ -208,6 +210,7 @@
             }
             va_end(args);
             }
+        node->id = serial++;
         node->data.children = children;
         node->rule = rule;
         node->symtab = NULL;

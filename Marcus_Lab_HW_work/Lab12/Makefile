@@ -1,7 +1,7 @@
 CFLAGS = -Wall -g -c
 
-k0: utility_helpers.o lex.yy.o lex.o k0gram.tab.o main.o treeprint.o symbol_table.o type.o tac.o machine.o
-	gcc utility_helpers.o treeprint.o lex.yy.o lex.o k0gram.tab.o symbol_table.o type.o tac.o machine.o main.o -o k0
+k0: utility_helpers.o lex.yy.o lex.o k0gram.tab.o main.o treeprint.o symbol_table.o type.o tac.o machine.o dot_graph.o
+	gcc dot_graph.o utility_helpers.o treeprint.o lex.yy.o lex.o k0gram.tab.o symbol_table.o type.o tac.o machine.o main.o -o k0
 
 k0_test: ../munit/munit.o lex.yy.o lex.o tests.o
 	gcc -g ../munit/munit.c lex.yy.o lex.o tests.o -o k0_test
@@ -47,6 +47,9 @@ tac.o: tac.c tac.h
 
 machine.o: machine.c machine.h
 	gcc ${CFLAGS} machine.c -o machine.o
+
+dot_graph.o: dot_graph.c
+	gcc $(CFLAGS) dot_graph.c -o dot_graph.o
 
 clean:
 	rm -f k0gram.tab.* lex.yy.c k0 k0_test *.o *.ic *.s
