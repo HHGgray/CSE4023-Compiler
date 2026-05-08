@@ -11,6 +11,9 @@ extern char* concat(char*,char*);
 extern char* cpy(char*);
 extern int search_members(typeptr class, char* name);
 
+
+#define WORDSIZE 8
+
 char *regionnames[] = {"global", "string", "loc", "class", "lab", "const", "", "temp", "param", "none"};
 char *regionname(int i) { return regionnames[i-R_GLOBAL]; }
 char *opcodenames[] = {
@@ -99,6 +102,8 @@ void fprint_addr(FILE* file, struct addr a) {
         fprintf(file, "%s", a.u.name);
     } else if (a.region == R_CONST) {
         fprintf(file, "const:%d", a.u.value);
+    } else if (a.region == R_LABEL) {
+        fprintf(file, "%s", a.u.name);
     } else {
         fprintf(file, "%s:%d", regionname(a.region), a.u.offset);
     }
@@ -244,13 +249,18 @@ void assign_follow(struct TreeNode *t, struct addr follow) {
             break;
         }
         case IFEXPR: {
-            if (t->childCount < 2) break;
             struct TreeNode *condi = t->data.children[0];
             struct TreeNode *bodyi = t->data.children[1];
+            if (bodyi->rule == IFBODY_CSB_ELSE) {
+                bodyi->onFalse = genlabel("else");
+                t->onFalse = bodyi->onFalse;
+                condi->onFalse = t->onFalse;
+            } else {
+                condi->onFalse = t->follow;
+            }
             condi->onTrue = bodyi->first;
-            condi->onFalse = t->follow;
             assign_follow(condi, bodyi->first);
-            assign_follow(bodyi, follow);
+            assign_follow(bodyi, t->follow);
             //bodyi->follow = t->follow;
             break;
         }
@@ -258,11 +268,22 @@ void assign_follow(struct TreeNode *t, struct addr follow) {
             if (t->childCount < 2) break;
             struct TreeNode *then = t->data.children[0];
             struct TreeNode *elsepart = t->data.children[1];
+            if (t->onFalse.region == R_NONE) {
+                t->onFalse = follow;
+            }
             assign_follow(then, follow);
             assign_follow(elsepart, follow);
             //then->follow = t->follow;
             //elsepart->follow = t->follow;
             break;
+        }
+        case DOWHILE_CSB: {
+            struct TreeNode *do_w = t->data.children[0];
+            struct TreeNode *cond_w = t->data.children[1];
+            cond_w->onTrue = t->first;
+            cond_w->onFalse = t->follow;
+            assign_follow(do_w, cond_w->first);
+            assign_follow(cond_w, t->follow);
         }
     }
     for (int i = 0; i < t->childCount; i++) {
@@ -426,6 +447,7 @@ void generate_tac(struct TreeNode* tree) {
         case BLOCK:
         case CLASSBODY:
         case ELSE_CSB:
+        case IFBODY_CSB:
             tree->instruction = tree->data.children[0]->instruction;
             break;
         // passthrough 2nd child
@@ -438,13 +460,14 @@ void generate_tac(struct TreeNode* tree) {
             tree->instruction = tree->data.children[2]->instruction;
             break;
         case IFEXPR:
-            struct TreeNode *cond  = tree->data.children[0];
+            struct TreeNode *cond = tree->data.children[0];
             struct TreeNode *then = tree->data.children[1];
             struct instr *code = NULL;
+            code = append(code, gen(D_LABEL, tree->first, none, none));
             code = append(code, cond->instruction);
             code = append(code, gen(O_JIF, cond->address, cond->onFalse, none));
             code = append(code, then->instruction);
-            code = append(code, gen(D_LABEL, tree->follow, none, none));         
+            code = append(code, gen(D_LABEL, tree->follow, none, none)); 
             tree->instruction = code;
             break;
         case FOR_CSB:
@@ -460,10 +483,22 @@ void generate_tac(struct TreeNode* tree) {
             code2 = append(code2, gen(D_LABEL, tree->follow, none, none));
             tree->instruction = code2;
             break;
-        // append left with right
+        case IFBODY_CSB_ELSE:
+            struct TreeNode *thenNode = tree->data.children[0];
+            struct TreeNode *elseNode = tree->data.children[1];
+            struct instr *if_else_code = NULL;
+            if (thenNode && thenNode->instruction) {
+                if_else_code = append(if_else_code, thenNode->instruction);
+            }
+            if_else_code = append(if_else_code, gen(O_GOTO, tree->follow, none, none));
+            if_else_code = append(if_else_code, gen(D_LABEL, tree->onFalse, none, none));
+            if (elseNode && elseNode->instruction) {
+                if_else_code = append(if_else_code, elseNode->instruction);
+            }
+            tree->instruction = if_else_code;
+            break;
         case TLO_LIST:
         case STMTS_LIST:
-        case IFBODY_CSB_ELSE:
         case CLASSMEMDECLS_LIST:
         case DOWHILE_CSB:
             tree->instruction = append(tree->data.children[0]->instruction, tree->data.children[1]->instruction);
