@@ -467,7 +467,7 @@ void generate_tac(struct TreeNode* tree) {
             struct instr *code = NULL;
             code = append(code, gen(D_LABEL, tree->first, none, none));
             code = append(code, cond->instruction);
-            code = append(code, gen(O_JIF, cond->address, cond->onFalse, none));
+            code = append(code, gen(O_JNIF, cond->address, cond->onFalse, none));
             code = append(code, then->instruction);
             code = append(code, gen(D_LABEL, tree->follow, none, none)); 
             tree->instruction = code;
