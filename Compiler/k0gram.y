@@ -535,6 +535,7 @@ postfixUnaryExpression
   | postfixUnaryExpression postfixUnaryOperator                         { $$ = make_tree_node(POSTFIXEXP, "postfix_expression", 2, $1, $2);  currentNode = $$; }
   | postfixUnaryExpression assignableSuffix                             { $$ = make_tree_node(POSTFIXEXP_ASSNBL, "assignable_postfix_expression", 2, $1, $2);  currentNode = $$; }
   | postfixUnaryExpression valueArguments                               { $$ = make_tree_node(FUNCALL, "function_call", 2, $1, $2); currentNode = $$; }
+  | parenIdentifier typeArguments valueArguments                        { $$ = make_tree_node(GEN_CONSTR_CALL, "generic_constructor_call", 3, $1, $2, $3); currentNode = $$; }
   ;
 
 rangeOperator
