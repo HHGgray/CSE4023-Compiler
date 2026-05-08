@@ -605,13 +605,13 @@ void comp_decl_assn_lists(struct TreeNode* decl, struct TreeNode* assn) {
     }
 }
 
-struct member* search_members(typeptr class, char* key) {
+int search_members(typeptr class, char* key) {
     for (unsigned i = 0; i < class->info.class.nMembers; i++) {
         if (strcmp(class->info.class.members[i].name, key) == 0) {
-            return &(class->info.class.members[i]);
+            return i;
         }
     }
-    return NULL;
+    return -1;
 }
 
 /** Takes a syntax tree and recursively (bottom-up) adds type information to nodes
@@ -895,12 +895,12 @@ void populate_types(struct TreeNode* tree) {
                     yyerror("Semantic Error: cannot access members of non-object");
                     failSemanticAnalysis();
                 }
-                struct member* member = search_members(obj->type->info.obj.class, suff->data.children[0]->data.token->text);
-                if (member == NULL) {
+                int memIndex = search_members(obj->type->info.obj.class, suff->data.children[0]->data.token->text);
+                if (memIndex == -1) {
                     yyerror("Semantic Error: class does not have member of name");
                     failSemanticAnalysis();
                 }
-                tree->type = member->type;
+                tree->type = obj->type->info.obj.class->info.class.members[memIndex].type;
             }
             break;
         case PREFIXEXP:

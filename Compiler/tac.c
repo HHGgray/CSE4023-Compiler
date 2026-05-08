@@ -9,13 +9,14 @@ extern void failCodeGen();
 extern void* safe_alloc(size_t);
 extern char* concat(char*,char*);
 extern char* cpy(char*);
+extern int search_members(typeptr class, char* name);
 
 char *regionnames[] = {"global", "string", "loc", "class", "lab", "const", "", "temp", "param", "none"};
 char *regionname(int i) { return regionnames[i-R_GLOBAL]; }
 char *opcodenames[] = {
     "ADD","SUB", "MUL", "DIV", "MOD", "NEG", "INC", "DEC", 
     "CLT", "CLE", "CGT", "CGE", "CEQ", "CNE", "DISJ", "CONJ","NOT",
-    "ASN", "ADDR", "LCONT", "SCONT", "ALC",
+    "ASN", "ADDR", "LCONT", "SCONT", "ALC", "IND",
     "GOTO", "JLT", "JLE", "JGT", "JGE", "JEQ", "JNE", "JIF", "JNIF",
     "PARM", "CALL", "RETURN",
     "GLOB", "PROC", "LOC", "LAB", "END", "PROT"
@@ -417,7 +418,7 @@ void generate_tac(struct TreeNode* tree) {
             struct addr newObj = {R_TEMP, .u.offset = localcounter * WORDSIZE}; // create new temp address
             localcounter++; // next temp address will be after))
             struct addr objSize = {R_CONST, .u.value=sym->type->info.class.nMembers * WORDSIZE};
-            tree->instruction = append(tree->instruction, gen(O_ALC, newObj, objSize, none));
+            tree->instruction = append(tree->instruction, gen(O_ALC, newObj, objSize, none)); // allocate memory for object
             tree->instruction = append(tree->instruction, tree->data.children[1]->instruction);
             tree->instruction = append(tree->instruction, gen(D_END, name, none, none));
             break;
@@ -626,6 +627,25 @@ void generate_tac(struct TreeNode* tree) {
                 tree->address = (struct addr){R_TEMP, .u.offset = localcounter * WORDSIZE};
                 localcounter++;
                 tree->instruction = append(tree->instruction, gen(opcode, tree->address, tree->data.children[0]->address, none));
+            }
+            break;
+        case POSTFIXEXP_ASSNBL:
+            tree->instruction = tree->data.children[0]->instruction;
+            if (tree->data.children[1]->rule == NAVSUFF_ID) {
+                typeptr objType = tree->data.children[0]->type;
+                int memIndex = search_members(objType->info.obj.class, tree->data.children[1]->data.children[0]->data.token->text);
+                tree->address = (struct addr){R_TEMP, .u.offset = localcounter * WORDSIZE};
+                localcounter++;
+                struct addr index = {R_CONST, .u.value = memIndex};
+                tree->instruction = append(tree->instruction, gen(O_IND, tree->address, tree->data.children[0]->address, index));
+            }
+            else if (tree->data.children[1]->rule == INDEXSUFF) {
+                tree->instruction = append(tree->instruction, tree->data.children[1]->instruction);
+                tree->address = (struct addr){R_TEMP, .u.offset = localcounter * WORDSIZE};
+                localcounter++;
+                // increment index to account for array header (size)
+                tree->instruction = append(tree->instruction, gen(O_INC, tree->address, tree->data.children[1]->address, none));
+                tree->instruction = append(tree->instruction, gen(O_IND, tree->address, tree->data.children[0]->address, tree->address));
             }
             break;
         case PREFIXEXP:

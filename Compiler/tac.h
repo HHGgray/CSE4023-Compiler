@@ -4,12 +4,12 @@
 #define WORDSIZE 8
 
 struct addr {
-  int region;
-  union {
-  int offset;
-  int value;
-  char *name;
-  } u;
+    int region;
+    union {
+        int offset;
+        int value;
+        char *name;
+    } u;
 };
 
 /* Regions: */
@@ -55,6 +55,7 @@ enum opcode {
     O_LCONT,
     O_SCONT,
     O_ALC,
+    O_IND, // get array element from index
     O_GOTO, // jumps
     O_JLT, 
     O_JLE,
