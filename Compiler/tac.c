@@ -193,7 +193,13 @@ void assign_first(struct TreeNode *t) {
     switch (t->rule) {
         case WHILE_CSB:
         case WHILE_SEMI:
+            sprintf(labname, "while%d", labelcounter);
+            t->first = genlabel(labname);
+            break;
         case DOWHILE_CSB:
+            sprintf(labname, "do_while%d", labelcounter);
+            t->first = genlabel(labname);
+            break;
         case IFEXPR:
             sprintf(labname, "if%d", labelcounter);
             t->first = genlabel(labname);
@@ -479,7 +485,7 @@ void generate_tac(struct TreeNode* tree) {
             struct instr *code2 = NULL;
             code2 = append(code2, gen(D_LABEL, tree->first, none, none));
             code2 = append(code2, condi->instruction);
-            code2 = append(code2, gen(O_JIF, condi->address, condi->onFalse, none));
+            code2 = append(code2, gen(O_JNIF, condi->address, condi->onFalse, none));
             code2 = append(code2, body->instruction);
             code2 = append(code2, gen(O_GOTO, tree->first, none, none));
             code2 = append(code2, gen(D_LABEL, tree->follow, none, none));
@@ -499,10 +505,20 @@ void generate_tac(struct TreeNode* tree) {
             }
             tree->instruction = if_else_code;
             break;
+        case DOWHILE_CSB:
+            struct TreeNode *do_body = tree->data.children[0];
+            struct TreeNode *while_cond = tree->data.children[1];
+            struct instr *do_while_code = NULL;
+            do_while_code = append(do_while_code, gen(D_LABEL, tree->first, none, none));
+            do_while_code = append(do_while_code, do_body->instruction);
+            do_while_code = append(do_while_code, while_cond->instruction);
+            do_while_code = append(do_while_code, gen(O_JNIF, while_cond->address, tree->first, none));
+            do_while_code = append(do_while_code, gen(D_LABEL, tree->follow, none, none));
+            tree->instruction = do_while_code;
+            break;
         case TLO_LIST:
         case STMTS_LIST:
         case CLASSMEMDECLS_LIST:
-        case DOWHILE_CSB:
             tree->instruction = append(tree->data.children[0]->instruction, tree->data.children[1]->instruction);
             tree->address = none;
             break;
