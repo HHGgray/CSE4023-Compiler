@@ -69,14 +69,14 @@ const typeptr char_n_typeptr = &(struct typeinfo){OBJ_TYPE, {.obj = {&char_class
 struct typeinfo char_class = {CLASS_TYPE, {.class = {"Char", 0, NULL, 0, char_typeptr, char_n_typeptr}}};
 typeptr char_classptr = &char_class;
 
-struct member string_members[1];
+struct member string_members[] = {{"length", false, int_typeptr}};
 struct typeinfo string_class;
 const typeptr string_typeptr = &(struct typeinfo){ OBJ_TYPE, {.obj = {&string_class, NULL, false}} }; // type of string objects
 const typeptr string_n_typeptr = &(struct typeinfo){OBJ_TYPE, {.obj = {&string_class, NULL, true}}}; // type of string? objects
 struct typeinfo string_class = {CLASS_TYPE, {.class = {"String", 1, string_members, 0, string_typeptr, string_n_typeptr}}};
 typeptr string_classptr = &string_class;
 
-struct member array_members[1];
+struct member array_members[] = {{"size", false, int_typeptr}};
 struct typeinfo array_class = {CLASS_TYPE, {.class = {"Array", 1, array_members, 1, NULL, NULL}}};
 typeptr array_classptr = &array_class;
 
@@ -89,7 +89,7 @@ typeptr any_classptr = &any_class;
 struct typeinfo range_class;
 const typeptr range_typeptr = &(struct typeinfo){ OBJ_TYPE, {.obj = {&range_class, NULL, false}}}; // type of IntRange objects
 const typeptr range_n_typeptr = &(struct typeinfo){ OBJ_TYPE, {.obj = {&range_class, NULL, true}}}; // type of IntRange? objects}
-struct member range_members[3];
+struct member range_members[] = {{"start", false, int_typeptr}, {"endInclusive", false, int_typeptr}, {"step", false, int_typeptr}};
 struct typeinfo range_class = {CLASS_TYPE, {.class = {"IntRange", 3, range_members, 0, range_typeptr, range_n_typeptr}}};
 typeptr range_classptr = &range_class;
 
@@ -98,14 +98,6 @@ char* typeName[] = {
     "Function",
     "Class",
 };
-
-void init_types() {
-    string_members[0] = (struct member){"length", false, int_typeptr};
-    array_members[0] = (struct member){"size",false, int_typeptr};
-    range_members[0] = (struct member){"start", false, int_typeptr};
-    range_members[1] = (struct member){"endInclusive", false, int_typeptr};
-    range_members[2] = (struct member){"step", false, int_typeptr};
-}
 
 typeptr make_type(int base) {
     typeptr rv;
@@ -254,10 +246,19 @@ typeptr make_functype(struct TreeNode* funcDetails, struct sym_table* st) {
     return rv;
 }
 
-typeptr make_classtype(struct TreeNode* params, struct TreeNode* body) {
+typeptr make_classtype(struct TreeNode* classDetails) {
     typeptr rv = make_type(CLASS_TYPE);
     if (rv == NULL) return NULL;
 
+    struct TreeNode* params = NULL;
+    struct TreeNode* body = NULL;
+    if (classDetails->rule == CLASSBODY_PARAMS) {
+        params = classDetails->data.children[0];
+        body = classDetails->data.children[1];
+    }
+    else {
+        body = classDetails->data.children[0];
+    }
     // TODO: check if type args; if so, count & don't make obj types
 
     typeptr obj = make_type(OBJ_TYPE);
@@ -271,24 +272,63 @@ typeptr make_classtype(struct TreeNode* params, struct TreeNode* body) {
     rv->info.class.objectType = obj;
     rv->info.class.nullableObjectType = nullobj;
 
-    struct TreeNode* declList = body;
-    if (declList->rule == CLASSMEMDECLS_EMPTY) {
-        rv->info.class.nMembers = 0;
-        rv->info.class.members = NULL;
+    typeptr cstr = make_type(FUNC_TYPE);
+    cstr->info.func.st = classDetails->symtab;
+    cstr->info.func.defined = 1;
+    cstr->info.func.retType = obj;
+    rv->info.class.constructor = cstr;
+
+    rv->info.class.nMembers = 0;
+    rv->info.class.members = NULL;
+
+    // count member parameters
+    struct TreeNode* paramList = params;
+    if (paramList != NULL && paramList->rule != CLASSPARAMS_EMPTY) {
+        rv->info.class.nMembers++;
+        cstr->info.func.nparams++;
+        while (paramList->rule == CLASSPARAMS_LIST) {
+            cstr->info.func.nparams++;
+            switch (paramList->data.children[1]->rule) {
+                case CLASSPARAM_VAL_ASSN:
+                case CLASSPARAM_VAR_ASSN:
+                case CLASSPARAM_VAL:
+                case CLASSPARAM_VAR:
+                    rv->info.class.nMembers++;
+            }
+            paramList = paramList->data.children[0];
+        }
     }
-    else {
-        rv->info.class.nMembers = 1;
+
+    // count member declarations
+    struct TreeNode* declList = body;
+    if (declList->rule != CLASSMEMDECLS_EMPTY) {
+        rv->info.class.nMembers += 1;
         while (declList->rule == CLASSMEMDECLS_LIST) {
             rv->info.class.nMembers++;
             declList = declList->data.children[0];
         }
+    }
+
+    // allocate member array
+    if (rv->info.class.nMembers > 0) {
         rv->info.class.members = (struct member*)safe_alloc(sizeof(struct member) * rv->info.class.nMembers);
-        declList = body;
-        for (unsigned i = rv->info.class.nMembers-1; i > 0; i--) {
+    }
+    // and constructor parameter array
+    if (cstr->info.func.nparams > 0) {
+        cstr->info.func.parameters = (paramlist)safe_alloc(sizeof(struct param) * rv->info.func.nparams);
+    }
+
+    // add members
+    unsigned i = rv->info.class.nMembers - 1; // member index
+
+    declList = body;
+    if (declList->rule != CLASSMEMDECLS_EMPTY) {
+        while (declList->rule == CLASSMEMDECLS_LIST) {
             struct TreeNode* decl = declList->data.children[1];
             SymbolTableEntry sym = lookup_current(decl->symtab, decl->data.children[0]->data.token->text);
             rv->info.class.members[i] = (struct member){sym->s, sym->isMutable, sym->type};
             declList = declList->data.children[0];
+            i++;
         }
 
         SymbolTableEntry sym;
@@ -303,6 +343,38 @@ typeptr make_classtype(struct TreeNode* params, struct TreeNode* body) {
         }
         sym = lookup_current(declList->symtab, declList->data.children[0]->data.token->text);
         rv->info.class.members[0] = (struct member){sym->s, sym->isMutable, sym->type};
+    }
+
+    unsigned j = cstr->info.func.nparams-1;
+    paramList = params;
+    if (paramList != NULL && paramList->rule != CLASSPARAMS_EMPTY) {
+        while (paramList->rule == CLASSPARAMS_LIST) {
+            struct TreeNode* param = paramList->data.children[1];
+            cstr->info.func.parameters[j].name = param->data.children[0]->data.token->text;
+            cstr->info.func.parameters[j].type = param->type;
+            j--;
+            switch (param->rule) {
+                case CLASSPARAM_VAL_ASSN:
+                case CLASSPARAM_VAR_ASSN:
+                case CLASSPARAM_VAL:
+                case CLASSPARAM_VAR:
+                    SymbolTableEntry sym = lookup_current(param->symtab, param->data.children[0]->data.token->text);
+                    rv->info.class.members[i] = (struct member){sym->s, sym->isMutable, sym->type};
+                    i--;
+            }
+            paramList = paramList->data.children[0];
+        }
+
+        cstr->info.func.parameters[j].name = paramList->data.children[0]->data.token->text;
+        cstr->info.func.parameters[j].type = paramList->type;
+        switch (paramList->rule) {
+            case CLASSPARAM_VAL_ASSN:
+            case CLASSPARAM_VAR_ASSN:
+            case CLASSPARAM_VAL:
+            case CLASSPARAM_VAR:
+                SymbolTableEntry sym = lookup_current(paramList->symtab, paramList->data.children[0]->data.token->text);
+                rv->info.class.members[i] = (struct member){sym->s, sym->isMutable, sym->type};
+        }
     }
     return rv;
 }
@@ -348,21 +420,21 @@ typeptr make_generictype(struct TreeNode* objectDef) {
     return rv;
 }
 
-void checkFunParams(SymbolTableEntry funSym, struct TreeNode* args) {
-    int nParams = funSym->type->info.func.nparams;
+void checkFunParams(typeptr funType, struct TreeNode* args) {
+    int nParams = funType->info.func.nparams;
     char error[128];
     if (nParams == 0) {
         if (args->rule == VALARGS_EMPTY) return;
-        sprintf(error, "Semantic Error: too many arguments to function %s", funSym->s);
+        sprintf(error, "Semantic Error: too many arguments to function");
         yyerror(error);
         failSemanticAnalysis();
     }
     // TODO: compare name-assigned args to params of same name (currently only order matters)
     struct TreeNode* argList = args;
-    paramlist params = funSym->type->info.func.parameters;
+    paramlist params = funType->info.func.parameters;
     for (unsigned i = nParams-1; i > 0; i++) {
         if (argList->rule != VALARGS_LIST) {
-            sprintf(error, "Semantic Error: not enough arguments to function %s", funSym->s);
+            sprintf(error, "Semantic Error: not enough arguments to function");
             yyerror(error);
             failSemanticAnalysis();
         }
@@ -378,7 +450,7 @@ void checkFunParams(SymbolTableEntry funSym, struct TreeNode* args) {
         argList = argList->data.children[0];
     }
     if (argList->rule == VALARGS_LIST) {
-        sprintf(error, "Semantic Error: too many arguments to function %s", funSym->s);
+        sprintf(error, "Semantic Error: too many arguments to function");
         yyerror(error);
         failSemanticAnalysis();
     }
@@ -548,7 +620,6 @@ struct member* search_members(typeptr class, char* key) {
 void populate_types(struct TreeNode* tree) {
     char error[128];
     if (tree == NULL) return;
-    init_types();
     currentNode = tree;
     if (currentNode->rule < KFILE) {
         yylineno = currentNode->data.token->lineno;
@@ -578,7 +649,6 @@ void populate_types(struct TreeNode* tree) {
             tree->type = bool_typeptr;
             break;
         case STR_EMPTY:
-        case STR_LIST:
         case LineStrText:
         case LineStrEscapedChar:
             tree->type = string_typeptr;
@@ -605,21 +675,26 @@ void populate_types(struct TreeNode* tree) {
                     yyerror(error);
                     failSemanticAnalysis();
                 }
-                if (sym->type->basetype != FUNC_TYPE) {
+                typeptr funType = sym->type;
+                if (funType->basetype == CLASS_TYPE) {
+                    // constructor
+                    funType = funType->info.class.constructor;
+                }
+                if (funType->basetype != FUNC_TYPE) {
                     // type error
                     sprintf(error, "Type Error: symbol %s is not a function", tree->data.children[0]->data.token->text);
                     yyerror(error);
                     failSemanticAnalysis();
                 }
-                if (!sym->type->info.func.defined) {
+                if (!funType->info.func.defined) {
                     // function not defined error
                     sprintf(error, "Semantic Error: function %s has been declared but not defined", tree->data.children[0]->data.token->text);
                     yyerror(error);
                     failSemanticAnalysis();
                 }
-                checkFunParams(sym, tree->data.children[1]);
-                tree->data.children[0]->type = sym->type;
-                tree->type = sym->type->info.func.retType;
+                checkFunParams(funType, tree->data.children[1]);
+                tree->data.children[0]->type = funType;
+                tree->type = funType->info.func.retType;
             }
             else {
                 // deal with method calls on objects
@@ -755,17 +830,12 @@ void populate_types(struct TreeNode* tree) {
             sym->type = tree->data.children[0]->type;
             break;
         case CLASSDECL:
-            if (tree->data.children[1]->rule == CLASSBODY_PARAMS) {
-                tree->data.children[0]->type = make_classtype(tree->data.children[1]->data.children[0], tree->data.children[1]->data.children[1]);
-            }
-            else {
-                tree->data.children[0]->type = make_classtype(NULL, tree->data.children[1]->data.children[0]);
-            }
+            tree->data.children[0]->type = make_classtype(tree->data.children[1]);
             sym = lookup_all(tree->symtab, tree->data.children[0]->data.token->text);
             sym->type = tree->data.children[0]->type;
             break;
         case CLASSDECL_EMPTY:
-            tree->data.children[0]->type = make_classtype(NULL, NULL);
+            tree->data.children[0]->type = make_classtype(NULL);
             sym = lookup_all(tree->symtab, tree->data.children[0]->data.token->text);
             sym->type = tree->data.children[0]->type;
             break;

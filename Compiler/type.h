@@ -45,10 +45,11 @@ typedef struct typeinfo {
         struct classinfo {
             char* name;
             int nMembers; // number of members
-            memberlist members; // member array including fields & methods
+            memberlist members; // member array (including methods, which will be labels)
             int nTypeArgs; // number of type arguments (e.g. 1 for Array)
             struct typeinfo* objectType;
             struct typeinfo* nullableObjectType;
+            struct typeinfo* constructor;
         }class;
     }info;
 }*typeptr;
@@ -57,7 +58,7 @@ typedef struct typeinfo {
 typeptr make_type(int);
 typeptr make_functype(struct TreeNode* funcDetails, struct sym_table* st);
 typeptr make_functype_builtin(char* name, struct sym_table* st, typeptr returntype, int nparams, paramlist params);
-typeptr make_classtype(struct TreeNode* params, struct TreeNode* body);
+typeptr make_classtype(struct TreeNode*);
 typeptr make_generictype(struct TreeNode* objectDef);
 char* get_typename(typeptr t);
 

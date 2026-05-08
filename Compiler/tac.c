@@ -391,18 +391,35 @@ void generate_tac(struct TreeNode* tree) {
             break;
         case FUNDECL:
             sprintf(labname, "p_%s", tree->data.children[0]->data.token->text);
-            struct addr label = genlabel(labname);
+            name = genlabel(labname);
             sym = lookup_current(tree->symtab, tree->data.children[0]->data.token->text);
-            sym->address = label;
-            tree->data.children[1]->address = label;
+            sym->address = name;
+            tree->data.children[1]->address = name;
             // TODO: add instruction to jump to follow label (do not execute function on declaration)
             struct addr params = {R_CONST, .u.value=sym->type->info.func.nparams};
             struct addr locals = {R_CONST, .u.value=localcounter};
-            tree->instruction = gen(D_PROC, label, params, locals);
+            tree->instruction = gen(D_PROC, name, params, locals);
             tree->instruction = append(tree->instruction, tree->data.children[1]->instruction);
             tree->instruction = append(tree->instruction, gen(D_END, name, none, none));
             // reset counters
             localcounter = oldlocal;
+            break;
+        case CLASSDECL:
+            sprintf(labname, "p_%s", tree->data.children[0]->data.token->text);
+            name = genlabel(labname);
+            sym = lookup_current(tree->symtab, tree->data.children[0]->data.token->text);
+            sym->address = name;
+            tree->data.children[1]->address = name;
+            typeptr functype = sym->type->info.class.constructor;
+            struct addr c_params = {R_CONST, .u.value=functype->info.func.nparams};
+            struct addr c_locals = {R_CONST, .u.value=localcounter};
+            tree->instruction = gen(D_PROC, name, c_params, c_locals);
+            struct addr newObj = {R_TEMP, .u.offset = localcounter * WORDSIZE}; // create new temp address
+            localcounter++; // next temp address will be after))
+            struct addr objSize = {R_CONST, .u.value=sym->type->info.class.nMembers * WORDSIZE};
+            tree->instruction = append(tree->instruction, gen(O_ALC, newObj, objSize, none));
+            tree->instruction = append(tree->instruction, tree->data.children[1]->instruction);
+            tree->instruction = append(tree->instruction, gen(D_END, name, none, none));
             break;
         // passthrough 1st child
         case BLOCK:
@@ -413,14 +430,12 @@ void generate_tac(struct TreeNode* tree) {
         // passthrough 2nd child
         case FUNBODY:
         case CLASSBODY_PARAMS:
-        case CLASSDECL:
             tree->instruction = tree->data.children[1]->instruction;
             break;
         // passthrough 3rd child
         case FUNBODY_RETTYPE:
             tree->instruction = tree->data.children[2]->instruction;
             break;
-        // append left with right
         case IFEXPR:
             struct TreeNode *cond  = tree->data.children[0];
             struct TreeNode *then = tree->data.children[1];
@@ -444,6 +459,7 @@ void generate_tac(struct TreeNode* tree) {
             code2 = append(code2, gen(D_LABEL, tree->follow, none, none));
             tree->instruction = code2;
             break;
+        // append left with right
         case TLO_LIST:
         case STMTS_LIST:
         case IFBODY_CSB_ELSE:
