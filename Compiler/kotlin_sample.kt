@@ -13,7 +13,7 @@ fun main() {
    z = foo(5)
    var x: IntRange = IntRange(1,10,1)
    var c : String =  "Hello, World!\n"
-   if (x.start < 1) {
+   if (x.endInclusive <= 10) {
       println(c);
    }
    else {

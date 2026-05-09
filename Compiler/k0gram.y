@@ -514,14 +514,24 @@ semis
 
 expression
   : expression DISJ expression %prec DISJ                                         { $$ = make_tree_node(EXPR_DISJ, "or_expression", 2, $1, $3);  currentNode = $$; }
+  | identifier DISJ expression %prec DISJ                                         { $$ = make_tree_node(EXPR_DISJ, "or_expression", 2, $1, $3);  currentNode = $$; }
   | expression CONJ expression %prec CONJ                                         { $$ = make_tree_node(EXPR_CONJ, "and_expression", 2, $1, $3);  currentNode = $$; }
+  | identifier CONJ expression %prec CONJ                                         { $$ = make_tree_node(EXPR_CONJ, "and_expression", 2, $1, $3);  currentNode = $$; }
   | expression equalityOperator expression %prec EQEQ                             { $$ = make_tree_node(EXPR_EQ, "equality_expression", 3, $1, $2, $3);  currentNode = $$; }
+  | identifier equalityOperator expression %prec EQEQ                             { $$ = make_tree_node(EXPR_EQ, "equality_expression", 3, $1, $2, $3);  currentNode = $$; }
   | expression comparisonOperator expression %prec LANGLE                           { $$ = make_tree_node(EXPR_COMP, "comparison_expression", 3, $1, $2, $3);  currentNode = $$; }
+  | identifier comparisonOperator expression %prec LANGLE                           { $$ = make_tree_node(EXPR_COMP, "comparison_expression", 3, $1, $2, $3);  currentNode = $$; }
   | expression IN expression %prec IN                                           { $$ = make_tree_node(EXPR_IN, "in_expression", 2, $1, $3);  currentNode = $$; }
+  | identifier IN expression %prec IN                                           { $$ = make_tree_node(EXPR_IN, "in_expression", 2, $1, $3);  currentNode = $$; }
   | expression QUEST_NO_WS COLON expression %prec QUEST_NO_WS                            { $$ = make_tree_node(EXPR_ELVIS, "elvis_expression", 2, $1, $4);  currentNode = $$; }
+  | identifier QUEST_NO_WS COLON expression %prec QUEST_NO_WS                            { $$ = make_tree_node(EXPR_ELVIS, "elvis_expression", 2, $1, $4);  currentNode = $$; }
   | expression rangeOperator expression %prec RANGE                                { $$ = make_tree_node(EXPR_RANGE, "range_expression", 3, $1, $2, $3);  currentNode = $$; }
+  | identifier rangeOperator expression %prec RANGE                                { $$ = make_tree_node(EXPR_RANGE, "range_expression", 3, $1, $2, $3);  currentNode = $$; }
   | expression additiveOperator expression %prec ADD                             { $$ = make_tree_node(EXPR_ADD, "add_expression", 3, $1, $2, $3);  currentNode = $$; }
+  | identifier additiveOperator expression %prec ADD                             { $$ = make_tree_node(EXPR_ADD, "add_expression", 3, $1, $2, $3);  currentNode = $$; }
   | expression multiplicativeOperator expression %prec MULT                       { $$ = make_tree_node(EXPR_MULT, "multiply_expression", 3, $1, $2, $3);  currentNode = $$; }
+  | identifier multiplicativeOperator expression %prec MULT                       { $$ = make_tree_node(EXPR_MULT, "multiply_expression", 3, $1, $2, $3);  currentNode = $$; }
+  
   | prefixUnaryExpression                                               { $$ = $1;  currentNode = $$; }
   ;
 

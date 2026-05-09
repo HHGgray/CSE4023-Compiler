@@ -474,13 +474,12 @@ void print_oprd(FILE* file, struct mach_oprd oprd) {
             fprintf(file, "$%d", oprd.oprd.imm);
             break;
         case IND:
-
             fprintf(file, "%d", oprd.oprd.ind.disp);
             if (oprd.oprd.ind.dispGlobal != NULL) {
                 fprintf(file, "+%s", oprd.oprd.ind.dispGlobal);
             }
             fprintf(file, "(%%%s", reg_names[oprd.oprd.ind.base]);
-            if (oprd.oprd.ind.index > 0) {
+            if (oprd.oprd.ind.index >= 0) {
                 fprintf(file, ", %%%s", reg_names[oprd.oprd.ind.index]);
                 if (oprd.oprd.ind.scale != 1) {
                     fprintf(file, ", %d", oprd.oprd.ind.scale);
