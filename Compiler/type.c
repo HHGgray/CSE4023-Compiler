@@ -77,7 +77,9 @@ struct typeinfo string_class = {CLASS_TYPE, {.class = {"String", 1, string_membe
 typeptr string_classptr = &string_class;
 
 struct member array_members[] = {{"size", false, int_typeptr}};
-struct typeinfo array_class = {CLASS_TYPE, {.class = {"Array", 1, array_members, 1, NULL, NULL}}};
+struct param array_params[] = {{"size", int_typeptr}};
+struct typeinfo array_cstr = {FUNC_TYPE, {.func = {"Array", 1, NULL, 1, array_params, NULL}}};
+struct typeinfo array_class = {CLASS_TYPE, {.class = {"Array", 1, array_members, 1, NULL, NULL, &array_cstr}}};
 typeptr array_classptr = &array_class;
 
 struct typeinfo any_class;
@@ -90,7 +92,9 @@ struct typeinfo range_class;
 const typeptr range_typeptr = &(struct typeinfo){ OBJ_TYPE, {.obj = {&range_class, NULL, false}}}; // type of IntRange objects
 const typeptr range_n_typeptr = &(struct typeinfo){ OBJ_TYPE, {.obj = {&range_class, NULL, true}}}; // type of IntRange? objects}
 struct member range_members[] = {{"start", false, int_typeptr}, {"endInclusive", false, int_typeptr}, {"step", false, int_typeptr}};
-struct typeinfo range_class = {CLASS_TYPE, {.class = {"IntRange", 3, range_members, 0, range_typeptr, range_n_typeptr}}};
+struct param range_params[] = {{"start", int_typeptr}, {"endInclusive", int_typeptr}, {"step", int_typeptr}};
+struct typeinfo range_cstr = {FUNC_TYPE, {.func = {"IntRange", 1, NULL, 3, range_params, range_typeptr}}};
+struct typeinfo range_class = {CLASS_TYPE, {.class = {"IntRange", 3, range_members, 0, range_typeptr, range_n_typeptr, &range_cstr}}};
 typeptr range_classptr = &range_class;
 
 char* typeName[] = {
@@ -379,17 +383,17 @@ typeptr make_classtype(struct TreeNode* classDetails) {
     return rv;
 }
 
-typeptr make_generictype(struct TreeNode* objectDef) {
+typeptr make_generictype(struct TreeNode* class, struct TreeNode* typeArgs) {
     typeptr rv = make_type(OBJ_TYPE);
     if (rv == NULL) return NULL;
     
     // get class type
-    rv->info.obj.class = objectDef->data.children[0]->type;
+    rv->info.obj.class = class->type;
 
     // Make typearg list
     int nTypeArgs = rv->info.obj.class->info.class.nTypeArgs;
     rv->info.obj.typeArgs = (typeptr*)safe_alloc(nTypeArgs * sizeof(typeptr));
-    struct TreeNode* typeList = objectDef->data.children[1];
+    struct TreeNode* typeList = typeArgs;
     for (unsigned i = nTypeArgs-1; i > 0; i--) {
         // check typeList still has types left
         if (typeList->rule != TYPE_ARGUMENTS) {
@@ -432,7 +436,7 @@ void checkFunParams(typeptr funType, struct TreeNode* args) {
     // TODO: compare name-assigned args to params of same name (currently only order matters)
     struct TreeNode* argList = args;
     paramlist params = funType->info.func.parameters;
-    for (unsigned i = nParams-1; i > 0; i++) {
+    for (unsigned i = nParams-1; i > 0; i--) {
         if (argList->rule != VALARGS_LIST) {
             sprintf(error, "Semantic Error: not enough arguments to function");
             yyerror(error);
@@ -678,29 +682,59 @@ void populate_types(struct TreeNode* tree) {
                 typeptr funType = sym->type;
                 if (funType->basetype == CLASS_TYPE) {
                     // constructor
-                    funType = funType->info.class.constructor;
+                    if (!funType->info.class.constructor->info.func.defined) {
+                        // function not defined error
+                        sprintf(error, "Semantic Error: function %s has been declared but not defined", tree->data.children[0]->data.token->text);
+                        yyerror(error);
+                        failSemanticAnalysis();
+                    }
+                    checkFunParams(funType->info.class.constructor, tree->data.children[1]);
+                    tree->type = funType->info.class.objectType;
                 }
-                if (funType->basetype != FUNC_TYPE) {
-                    // type error
-                    sprintf(error, "Type Error: symbol %s is not a function", tree->data.children[0]->data.token->text);
-                    yyerror(error);
-                    failSemanticAnalysis();
+                else {
+                    if (funType->basetype != FUNC_TYPE) {
+                        // type error
+                        sprintf(error, "Type Error: symbol %s is not a function", tree->data.children[0]->data.token->text);
+                        yyerror(error);
+                        failSemanticAnalysis();
+                    }
+                    if (!funType->info.func.defined) {
+                        // function not defined error
+                        sprintf(error, "Semantic Error: function %s has been declared but not defined", tree->data.children[0]->data.token->text);
+                        yyerror(error);
+                        failSemanticAnalysis();
+                    }
+                    checkFunParams(funType, tree->data.children[1]);
+                    tree->data.children[0]->type = funType;
+                    tree->type = funType->info.func.retType;
                 }
-                if (!funType->info.func.defined) {
-                    // function not defined error
-                    sprintf(error, "Semantic Error: function %s has been declared but not defined", tree->data.children[0]->data.token->text);
-                    yyerror(error);
-                    failSemanticAnalysis();
-                }
-                checkFunParams(funType, tree->data.children[1]);
-                tree->data.children[0]->type = funType;
-                tree->type = funType->info.func.retType;
-            }
-            else if (tree->data.children[0]->rule == TYPE_USER_ARGS) {
-
             }
             else {
                 // deal with method calls on objects
+            }
+            break;
+        case GEN_CONSTR_CALL:
+            if (tree->data.children[0]->rule == IDENTIFIER) {
+                sym = lookup_all(tree->data.children[0]->symtab, tree->data.children[0]->data.token->text);
+                if (!sym) {
+                    // symbol not defined error
+                    sprintf(error, "Semantic Error: there is no class %s", tree->data.children[0]->data.token->text);
+                    yyerror(error);
+                    failSemanticAnalysis();
+                }
+                typeptr classType = sym->type;
+                if (classType->basetype != CLASS_TYPE) {
+                    // symbol not defined error
+                    sprintf(error, "Semantic Error: %s is not a class", tree->data.children[0]->data.token->text);
+                    yyerror(error);
+                    failSemanticAnalysis();
+                }
+                // constructor
+                checkFunParams(classType->info.class.constructor, tree->data.children[2]);
+                tree->type = make_generictype(tree->data.children[0], tree->data.children[1]);
+            }
+            else {
+                // deal with composite generics?
             }
             break;
         case ASSN_ID:
@@ -810,7 +844,7 @@ void populate_types(struct TreeNode* tree) {
         case VARDECL:
             typeptr classType = tree->data.children[1]->type;
             if (classType->info.class.nTypeArgs > 0) {
-                tree->data.children[0]->type = make_generictype(tree->data.children[1]);
+                tree->data.children[0]->type = make_generictype(tree->data.children[1]->data.children[0], tree->data.children[1]->data.children[1]);
             }
             else if (tree->data.children[1]->rule == NTYPE_USER || tree->data.children[1]->rule == NTYPE_PAREN) {
                 tree->data.children[0]->type = classType->info.class.nullableObjectType;
@@ -906,6 +940,20 @@ void populate_types(struct TreeNode* tree) {
                 tree->type = obj->type->info.obj.class->info.class.members[memIndex].type;
             }
             break;
+        case ID_COMPOSITE:
+            struct TreeNode* obj_id = tree->data.children[0];
+            struct TreeNode* suff_id = tree->data.children[1];
+            if (obj_id->type->basetype != OBJ_TYPE) {
+                yyerror("Semantic Error: cannot access members of non-object");
+                failSemanticAnalysis();
+            }
+            int memIndex = search_members(obj_id->type->info.obj.class, suff_id->data.token->text);
+            if (memIndex == -1) {
+                yyerror("Semantic Error: class does not have member of name");
+                failSemanticAnalysis();
+            }
+            tree->type = obj_id->type->info.obj.class->info.class.members[memIndex].type;
+            break;
         case PREFIXEXP:
             tree->type = tree->data.children[1]->type;
             if (tree->data.children[0]->rule == PREFIX_NEG || tree->data.children[0]->rule == PREFIX_POS) {
@@ -951,7 +999,7 @@ void populate_types(struct TreeNode* tree) {
             if (!(is_number(tree->data.children[0]->type) && is_number(tree->data.children[2]->type))) {
                 // error: should be numbers
                 char* lstr = get_typename(tree->data.children[0]->type);
-                char* rstr = get_typename(tree->data.children[1]->type);
+                char* rstr = get_typename(tree->data.children[2]->type);
                 sprintf(error, "Type Error: comparison operator not valid on %s and %s", lstr, rstr);
                 yyerror(error);
                 free(lstr);

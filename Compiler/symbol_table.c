@@ -279,6 +279,8 @@ void populate_k0_tab(SymbolTable table) {
     stringSym->type = string_classptr;
     SymbolTableEntry arraySym = add_to_table("Array", table);
     arraySym->type = array_classptr;
+    SymbolTableEntry rangeSym = add_to_table("IntRange", table);
+    rangeSym->type = range_classptr;
     add_to_table("Function", table);
 
     SymbolTableEntry println = add_to_table("println", table);

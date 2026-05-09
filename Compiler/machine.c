@@ -364,8 +364,12 @@ struct mach_instr* generate_machine_code_rec(struct instr* tac) {
             break;
         case O_CALL:
             code = mach_gen_m(M_CALL, tac->dest);  // call function
+            last = code;
             // "pop" parameters
-            last = mach_append(code, mach_gen_ir(M_ADD, paramspace, RSP));
+            if (tac->src2.region != R_NONE) {
+                last = mach_append(last, mach_gen_rm(M_MOV, RAX, tac->src2));
+            }
+            last = mach_append(last, mach_gen_ir(M_ADD, paramspace, RSP));
             paramspace = 0;
             break;
         case D_LABEL:

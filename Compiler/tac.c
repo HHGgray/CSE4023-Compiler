@@ -526,10 +526,10 @@ void generate_tac(struct TreeNode* tree) {
         case FUNCALL:
             tree->instruction = tree->data.children[1]->instruction;
             typeptr func = tree->data.children[0]->type;
-            if (func->basetype == CLASS) func = func->info.class.constructor;
+            if (func->basetype == CLASS_TYPE) func = func->info.class.constructor;
             struct TreeNode* node = tree->data.children[1];
             // backwards order params to make first param last on stack
-            for (unsigned i = func->info.func.nparams-1; i > 0; i++) {
+            for (unsigned i = func->info.func.nparams-1; i > 0; i--) {
                 struct TreeNode* param = node->data.children[1];
                 tree->instruction = append(tree->instruction, gen(O_PARM, param->address, none, none));
                 node = node->data.children[0];
@@ -727,6 +727,15 @@ void generate_tac(struct TreeNode* tree) {
                 tree->instruction = append(tree->instruction, gen(O_INC, tree->address, tree->data.children[1]->address, none));
                 tree->instruction = append(tree->instruction, gen(O_IND, tree->address, tree->data.children[0]->address, tree->address));
             }
+            break;
+        case ID_COMPOSITE:
+            tree->instruction = tree->data.children[0]->instruction;
+            typeptr objType = tree->data.children[0]->type;
+            int memIndex = search_members(objType->info.obj.class, tree->data.children[1]->data.token->text);
+            tree->address = (struct addr){R_TEMP, .u.offset = localcounter * WORDSIZE};
+            localcounter++;
+            struct addr index = {R_CONST, .u.value = memIndex};
+            tree->instruction = append(tree->instruction, gen(O_IND, tree->address, tree->data.children[0]->address, index));
             break;
         case PREFIXEXP:
             tree->instruction = tree->data.children[1]->instruction;

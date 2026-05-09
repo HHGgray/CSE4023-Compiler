@@ -59,7 +59,7 @@ typeptr make_type(int);
 typeptr make_functype(struct TreeNode* funcDetails, struct sym_table* st);
 typeptr make_functype_builtin(char* name, struct sym_table* st, typeptr returntype, int nparams, paramlist params);
 typeptr make_classtype(struct TreeNode*);
-typeptr make_generictype(struct TreeNode* objectDef);
+typeptr make_generictype(struct TreeNode* class, struct TreeNode* typeArgs);
 char* get_typename(typeptr t);
 
 extern struct sym_table* global_table;
@@ -73,6 +73,7 @@ extern typeptr char_classptr;
 extern typeptr string_classptr;
 extern typeptr bool_classptr;
 extern typeptr array_classptr;
+extern typeptr range_classptr;
 
 extern const typeptr string_typeptr;
 extern const typeptr unit_typeptr;

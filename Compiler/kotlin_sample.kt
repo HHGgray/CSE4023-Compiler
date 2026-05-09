@@ -11,13 +11,13 @@ fun foo(x: Int): Int {
 fun main() {
    var z : Int
    z = foo(5)
-   var x: Array<Int>
+   var x: IntRange = IntRange(1,10,1)
    var c : String =  "Hello, World!\n"
-   if (z <= 5) {
+   if (x.start < 1) {
       println(c);
    }
    else {
-      println("wowee");
+      println("wowee\n");
    }
 }
 
