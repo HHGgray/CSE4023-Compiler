@@ -10,7 +10,8 @@ extern void* safe_alloc(size_t);
 extern char* concat(char*,char*);
 extern char* cpy(char*);
 extern int search_members(typeptr class, char* name);
-
+extern typeptr int_typeptr;
+extern int types_equal(typeptr, typeptr);
 
 #define WORDSIZE 8
 
@@ -678,15 +679,27 @@ void generate_tac(struct TreeNode* tree) {
         case EXPR_EQ:
             tree->address = (struct addr){R_TEMP, .u.offset = localcounter * WORDSIZE};
             localcounter++;
+            tree->instruction = append(tree->data.children[0]->instruction, tree->data.children[2]->instruction);
             opcode = get_opcode_from_op(tree->data.children[1]->rule);
             switch(tree->data.children[1]->rule) {
                 case EQEQ:
-                    // TODO: call equal()
+                    if (types_equal(int_typeptr, tree->data.children[0]->type)) {
+                        tree->instruction = append(tree->instruction, gen(O_CEQ, tree->address, tree->data.children[0]->address, tree->data.children[2]->address));
+                    }
+                    else {
+                        // TODO: figure out equal function
+                    }
+                    break;
                 case EXCL_EQ:
-                    // TODO: call equal(), then append "not"
+                    if (types_equal(int_typeptr, tree->data.children[0]->type)) {
+                        tree->instruction = append(tree->instruction, gen(O_CNE, tree->address, tree->data.children[0]->address, tree->data.children[2]->address));
+                    }
+                    else {
+                        // TODO: call equal(), then append "not"
+                    }
+                    break;
                 case EQEQEQ:
                 case EXCL_EQEQ:
-                    tree->instruction = append(tree->data.children[0]->instruction, tree->data.children[2]->instruction);
                     struct addr t1 = {R_TEMP, .u.offset = localcounter * WORDSIZE};
                     localcounter++;
                     struct addr t2 = {R_TEMP, .u.offset = localcounter * WORDSIZE};

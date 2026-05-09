@@ -13,10 +13,12 @@ fun main() {
    z = foo(5)
    var x: IntRange = IntRange(1,10,1)
    var c : String =  "Hello, World!\n"
-   println("done\n");
 
-   if (z > 4) {
+   if (z != 5) {
       println(c);
+   }
+   else {
+      println("nope\n")
    }
 }
 

@@ -316,8 +316,8 @@ struct mach_instr* generate_machine_code_rec(struct instr* tac) {
             last = mach_append(last, mach_gen_rm(M_MOV, RAX, tac->dest));   // move rax into destination
             break;
         case O_CLT: case O_CLE: case O_CGT: case O_CGE: case O_CEQ: case O_CNE:
-            code = mach_gen_mr(M_MOV, tac->src1, RDX);  // move operand 1 into rax
-            last = mach_append(code, mach_gen_mr(M_MOV, tac->src2, RDI));   // move operand 2 into rax
+            code = mach_gen_mr(M_MOV, tac->src1, RDX);  // move operand 1 into rdx
+            last = mach_append(code, mach_gen_mr(M_MOV, tac->src2, RDI));   // move operand 2 into rdi
             last = mach_append(last, mach_gen_rr(M_SUB, RAX, RAX));     // clear rax for set
             last = mach_append(last, mach_gen_rr(M_CMP, RDI, RDX));     // compare op1 - op2
             last = mach_append(last, mach_gen_r(get_set_op(tac->opcode), AL)); // set al if cmp true
