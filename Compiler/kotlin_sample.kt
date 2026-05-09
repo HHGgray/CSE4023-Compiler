@@ -13,11 +13,12 @@ fun main() {
    z = foo(5)
    var x: IntRange = IntRange(1,10,1)
    var c : String =  "Hello, World!\n"
-   if (x.endInclusive <= 10) {
+   println("done\n");
+
+   if (z > 4) {
       println(c);
    }
-   else {
-      println("wowee\n");
-   }
 }
+
+val hex : Int = 34;
 
