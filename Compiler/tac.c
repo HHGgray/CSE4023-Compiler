@@ -213,6 +213,10 @@ void assign_first(struct TreeNode *t) {
                 t->first = genlabel(labname);
             }
             break;
+        case FUNDECL:
+            sprintf(labname, "p_%s", t->data.children[0]->data.token->text);
+            t->first = (struct addr){R_LABEL, .u.name=cpy(labname)};
+            break;
         case STMTS_LIST:
         case SSTMTS_LIST:
             t->first = t->data.children[0]->first;
@@ -293,7 +297,13 @@ void assign_follow(struct TreeNode *t, struct addr follow) {
             cond_w->onFalse = t->follow;
             assign_follow(do_w, cond_w->first);
             assign_follow(cond_w, t->follow);
+            break;
         }
+        case FUNDECL:
+            sprintf(labname, "p_%s_cleanup", t->data.children[0]->data.token->text);
+            follow = (struct addr){R_LABEL, .u.name=cpy(labname)};
+            t->follow = follow;
+            break;
     }
     for (int i = 0; i < t->childCount; i++) {
         assign_follow(t->data.children[i], follow);
@@ -406,6 +416,7 @@ void generate_tac(struct TreeNode* tree) {
     SymbolTableEntry sym = NULL;
     struct addr name;
     char labname[32];
+
     // create instructions & result address based on grammar rule
     switch(tree->rule) {
         case KFILE:
@@ -476,7 +487,7 @@ void generate_tac(struct TreeNode* tree) {
             code = append(code, cond->instruction);
             code = append(code, gen(O_JNIF, cond->address, cond->onFalse, none));
             code = append(code, then->instruction);
-            code = append(code, gen(D_LABEL, tree->follow, none, none)); 
+            // code = append(code, gen(D_LABEL, tree->follow, none, none)); 
             tree->instruction = code;
             break;
         case FOR_CSB:
@@ -489,7 +500,7 @@ void generate_tac(struct TreeNode* tree) {
             code2 = append(code2, gen(O_JNIF, condi->address, condi->onFalse, none));
             code2 = append(code2, body->instruction);
             code2 = append(code2, gen(O_GOTO, tree->first, none, none));
-            code2 = append(code2, gen(D_LABEL, tree->follow, none, none));
+            // code2 = append(code2, gen(D_LABEL, tree->follow, none, none));
             tree->instruction = code2;
             break;
         case IFBODY_CSB_ELSE:
@@ -514,7 +525,7 @@ void generate_tac(struct TreeNode* tree) {
             do_while_code = append(do_while_code, do_body->instruction);
             do_while_code = append(do_while_code, while_cond->instruction);
             do_while_code = append(do_while_code, gen(O_JNIF, while_cond->address, tree->first, none));
-            do_while_code = append(do_while_code, gen(D_LABEL, tree->follow, none, none));
+            // do_while_code = append(do_while_code, gen(D_LABEL, tree->follow, none, none));
             tree->instruction = do_while_code; 
             break;
         case TLO_LIST:

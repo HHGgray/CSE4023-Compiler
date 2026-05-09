@@ -12,14 +12,23 @@ fun main() {
    var z : Int
    z = foo(5)
    var x: IntRange = IntRange(1,10,1)
-   var c : String =  "Hello, World!\n"
+   var c : String =  "Hello, World!"
 
    if (z != 5) {
       println(c);
    }
    else {
-      println("nope\n")
+      if (x.step == 1) {
+         println("ok then");
+      }
+      println("nope")
    }
+
+   if (z == 0) {
+      println("cool we did it");
+   }
+
+   c = "oh well";
 }
 
 val hex : Int = 34;

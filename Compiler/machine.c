@@ -178,6 +178,8 @@ struct mach_instr* append_println(struct mach_instr* code) {
     last = mach_append(last, mach_gen_rr(M_SUB, RAX, RAX));
     last = mach_append(last, mach_gen_mr(M_MOV, (struct addr){R_PARAM, .u.offset=0}, reg_args[0]));
     last = mach_append(last, mach_gen_l(M_CALL, "printf"));
+    last = mach_append(last, mach_gen_ir(M_MOV, '\n', reg_args[0]));
+    last = mach_append(last, mach_gen_l(M_CALL, "putchar"));
     last = mach_append(last, mach_gen_r(M_POP, RBP));
     last = mach_append(last, mach_gen_emp(M_RET));
     return last;
