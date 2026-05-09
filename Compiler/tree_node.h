@@ -124,7 +124,6 @@ enum RuleNumber {
     COLLECTION,
     COLLECTION_EMPTY,
     EXPRLIST,
-    STR_LIT,
     STR_EMPTY,
     IFEXPR,
     IFBODY_CSB,
