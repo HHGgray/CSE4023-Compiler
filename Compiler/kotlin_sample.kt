@@ -24,11 +24,17 @@ fun main() {
       println("nope")
    }
 
+   while (z > 0) {
+      println("try again");
+      z--;
+   }
+
    if (z == 0) {
       println("cool we did it");
    }
 
    c = "oh well";
+   println(c)
 }
 
 val hex : Int = 34;

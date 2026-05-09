@@ -730,7 +730,8 @@ void generate_tac(struct TreeNode* tree) {
                 opcode = get_opcode_from_op(tree->data.children[1]->rule);
                 tree->address = (struct addr){R_TEMP, .u.offset = localcounter * WORDSIZE};
                 localcounter++;
-                tree->instruction = append(tree->instruction, gen(opcode, tree->address, tree->data.children[0]->address, none));
+                tree->instruction = append(tree->instruction, gen(O_ASN, tree->address, tree->data.children[0]->address, none));
+                tree->instruction = append(tree->instruction, gen(opcode, tree->data.children[0]->address, none, none));
             }
             break;
         case POSTFIXEXP_ASSNBL:

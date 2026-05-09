@@ -265,18 +265,18 @@ struct mach_instr* generate_machine_code_rec(struct instr* tac) {
             last = mach_append(last, mach_gen_rm(M_MOV, RAX, tac->dest));   // move rax into destination
             break;
         case O_INC:
-            code = mach_gen_mr(M_MOV, tac->src1, RAX);  // move operand into rax
-            last = mach_append(last, mach_gen_r(M_INC, RAX)); // increment rax
-            last = mach_append(last, mach_gen_rm(M_MOV, RAX, tac->dest));   // move rax into destination
+            code = mach_gen_mr(M_MOV, tac->dest, RAX);  // move operand into rax
+            last = mach_append(code, mach_gen_r(M_INC, RAX)); // increment rax
+            last = mach_append(last, mach_gen_rm(M_MOV, RAX, tac->dest));   // update original var
             break;
         case O_DEC:
-            code = mach_gen_mr(M_MOV, tac->src1, RAX);  // move operand into rax
-            last = mach_append(last, mach_gen_r(M_DEC, RAX)); // decrement rax
-            last = mach_append(last, mach_gen_rm(M_MOV, RAX, tac->dest));   // move rax into destination
+            code = mach_gen_mr(M_MOV, tac->dest, RAX);  // move operand into rax
+            last = mach_append(code, mach_gen_r(M_DEC, RAX)); // decrement rax
+            last = mach_append(last, mach_gen_rm(M_MOV, RAX, tac->dest));   // update original var
             break;
         case O_NEG:
             code = mach_gen_mr(M_MOV, tac->src1, RAX);  // move operand into rax
-            last = mach_append(last, mach_gen_r(M_NEG, RAX)); // negate rax
+            last = mach_append(code, mach_gen_r(M_NEG, RAX)); // negate rax
             last = mach_append(last, mach_gen_rm(M_MOV, RAX, tac->dest));   // move rax into destination
             break;
         case O_MUL:
